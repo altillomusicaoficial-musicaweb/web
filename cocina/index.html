@@ -118,6 +118,8 @@ main{padding-block:22px 80px;padding-inline:18px;max-width:1500px;margin:0 auto}
 .seg{display:inline-flex;border:2px solid var(--rule);border-radius:999px;overflow:hidden;background:var(--card)}
 .seg button{border:0;background:transparent;padding:6px 12px;font:500 .72rem var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.rp-seg button{padding:8px 16px;font-size:.8rem}
+.rp-seg button[aria-pressed="true"]{background:var(--red);color:var(--on-red)}
 .empty{border:2px dashed var(--hair);border-radius:12px;padding:16px;color:var(--ink-3);font:italic 1.05rem var(--f-serif);text-align:center}
 .lbl{font:500 .68rem var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
 .loading{display:grid;place-items:center;min-height:50vh;text-align:center}
@@ -830,9 +832,13 @@ const GIG_CHECKS=['Contrato o acuerdo cerrado','Rider técnico enviado','Backlin
 const COLS=['cajones','items','goals','songs','gigs','stickers','prods','envios','ventas','videos','refs'];
 let S={cajones:{},items:{},goals:{},songs:{},gigs:{},stickers:{},prods:{},envios:{},ventas:{},videos:{},refs:{}};
 const loaded=new Set();
-const F={who:'all',cal:'mes',proj:'all',stk:null,calMonth:null,calDay:null,showDone:{},rtab:'vid',vgrp:'principal',rtag:null};
-try{const p=JSON.parse(localStorage.getItem('altillo-cocina-prefs')||'{}');['who','cal','proj','cajView'].forEach(k=>{if(p[k])F[k]=p[k]});if(p.who)F.whoSet=true}catch(e){}
-const savePrefs=()=>{F.whoSet=true;try{localStorage.setItem('altillo-cocina-prefs',JSON.stringify({who:F.who,cal:F.cal,proj:F.proj,cajView:F.cajView}))}catch(e){}};
+/* redes divididas por proyecto: lo que no dice nada (datos antiguos) es de ALTILLO LAB */
+const RPROJ={lab:'ALTILLO LAB',musica:'Altillo Música'};
+const rpOf=o=>o&&o.rp==='musica'?'musica':'lab';
+const inRp=o=>rpOf(o)===F.rp;
+const F={who:'all',cal:'mes',proj:'all',stk:null,calMonth:null,calDay:null,showDone:{},rtab:'vid',vgrp:'principal',rtag:null,rp:'lab'};
+try{const p=JSON.parse(localStorage.getItem('altillo-cocina-prefs')||'{}');['who','cal','proj','cajView','rp'].forEach(k=>{if(p[k])F[k]=p[k]});if(!RPROJ[F.rp])F.rp='lab';if(p.who)F.whoSet=true}catch(e){}
+const savePrefs=()=>{F.whoSet=true;try{localStorage.setItem('altillo-cocina-prefs',JSON.stringify({who:F.who,cal:F.cal,proj:F.proj,cajView:F.cajView,rp:F.rp}))}catch(e){}};
 const arr=c=>Object.entries(S[c]).map(([id,d])=>Object.assign({},d,{id}));
 const get=(c,id)=>id&&S[c][id]?Object.assign({},S[c][id],{id}):null;
 const cajList=()=>arr('cajones').sort((a,b)=>(a.order??0)-(b.order??0));
@@ -1707,7 +1713,7 @@ function scStat(t,durT){const a=nAll(t),w=nWords(t),im=nImg(t),v=Math.round(w/2.
   return `<b id="sc-n">${a}</b><span id="sc-t">${a===1?'palabra':'palabras'} en total (${w} habladas, ${a-w} en corchetes)<br>Voz ≈ ${fmtDur(v)} · ${im} ${im===1?'imagen':'imágenes'} [ ] × ${IMG_S} s ≈ ${fmtDur(is)} · <strong>duración estimada ≈ ${fmtDur(v+is)}</strong>${durT>0?' · objetivo '+fmtDur(durT):''}</span>`}
 const nWords=s=>(String(s||'').replace(/\[[^\]]*\]/g,' ').match(/[\p{L}\p{N}'’-]+/gu)||[]).length;
 const vList=()=>arr('videos');
-const vKids=id=>vList().filter(v=>v.parent===id).sort((a,b)=>(a.date||'9999')<(b.date||'9999')?-1:(a.date||'9999')>(b.date||'9999')?1:(a.created||0)-(b.created||0));
+const vKids=id=>vList().filter(v=>v.parent===id&&rpOf(v)===rpOf(S.videos[id])).sort((a,b)=>(a.date||'9999')<(b.date||'9999')?-1:(a.date||'9999')>(b.date||'9999')?1:(a.created||0)-(b.created||0));
 const escTot=v=>(v.esc||[]).reduce((a,r)=>a+(Number(r.dur)||0),0);
 function vProg(v){const sh=v.shots||[],sd=sh.filter(x=>x.d).length,e=v.esc||[],nw=nWords(v.script),ro=(v.rot||[]).length;
   return [['Guion',nw>0,nw?nw+' pal.':''],['Escaleta',e.length>0,e.length?e.length+' · '+fmtDur(escTot(v)):''],['Planos',sh.length>0&&sd===sh.length,sh.length?sd+'/'+sh.length:''],['Rótulos',ro>0,ro?String(ro):''],['Portada',!!v.coverOk,v.coverOk?'lista':(v.coverT||v.coverN||v.coverUrl)?'en marcha':''],['Metricool',v.mc==='prog'||v.mc==='pub',v.mc==='pub'?'publicado':v.mc==='prog'?'programado':'']]}
@@ -1722,12 +1728,13 @@ function vcard(v,o={}){const col=VROLE_C[v.role]||'c7',st=v.stage??0,s=get('song
   </article>`}
 function rbar(extra){const tab=F.rtab==='insp'?'insp':'vid';
   return `<div class="toolbar"><div class="seg" role="group" aria-label="Sección de redes"><button data-act="rtab" data-v="vid" aria-pressed="${tab==='vid'}">Vídeos</button><button data-act="rtab" data-v="insp" aria-pressed="${tab==='insp'}">Inspiración</button></div>${extra||''}</div>`}
+function rpbar(){return `<div class="toolbar rp-bar"><div class="seg rp-seg" role="group" aria-label="Redes de qué proyecto">${Object.entries(RPROJ).map(([k,l])=>`<button data-act="rproj" data-v="${k}" aria-pressed="${F.rp===k}">${esc(l)} · ${vList().filter(v=>rpOf(v)===k).length+arr('refs').filter(r=>rpOf(r)===k).length}</button>`).join('')}</div></div>`}
 function vRedes(){const insp=F.rtab==='insp';
   const act=insp?`<button class="btn red" data-act="new-ref" data-w>+ Referencia</button>`:`<button class="btn red" data-act="new-video" data-role="principal" data-w>+ Vídeo principal</button><button class="btn" data-act="new-video" data-role="gancho" data-w>+ Gancho</button>`;
-  return vhd('Las redes','Todo lo que hace falta para cerrar cada vídeo, y lo que nos inspira',act)+(insp?vInsp():vVideos());}
-function vVideos(){const vs=vList(),grp=F.vgrp==='fase'?'fase':'principal';
+  return vhd('Las redes · '+esc(RPROJ[F.rp]),F.rp==='musica'?'Las redes del proyecto musical de Altillo: cada vídeo y lo que nos inspira':'Todo lo que hace falta para cerrar cada vídeo de ALTILLO LAB, y lo que nos inspira',act)+rpbar()+(insp?vInsp():vVideos());}
+function vVideos(){const vs=vList().filter(inRp),grp=F.vgrp==='fase'?'fase':'principal';
   const bar=rbar(`<span class="lbl">Ver</span><div class="seg" role="group" aria-label="Agrupar"><button data-act="vgrp" data-v="principal" aria-pressed="${grp==='principal'}">Por vídeo principal</button><button data-act="vgrp" data-v="fase" aria-pressed="${grp==='fase'}">Por fase</button></div>`);
-  if(!vs.length)return bar+`<div class="empty" style="padding:36px">Aún no hay vídeos. Empieza por un <b>vídeo principal</b> y cuélgale después sus ganchos, explicaciones y teasers.<div class="row-btns" style="justify-content:center;margin-top:14px"><button class="btn red" data-act="new-video" data-role="principal" data-w>+ Vídeo principal</button></div></div>`;
+  if(!vs.length)return bar+`<div class="empty" style="padding:36px">Aún no hay vídeos en ${esc(RPROJ[F.rp])}. Empieza por un <b>vídeo principal</b> y cuélgale después sus ganchos, explicaciones y teasers.<div class="row-btns" style="justify-content:center;margin-top:14px"><button class="btn red" data-act="new-video" data-role="principal" data-w>+ Vídeo principal</button></div></div>`;
   const byD=(a,b)=>(a.date||'9999')<(b.date||'9999')?-1:(a.date||'9999')>(b.date||'9999')?1:(a.created||0)-(b.created||0);
   if(grp==='fase')return bar+`<div class="vkan" data-keep-scroll="vkan">${VST.map((l,k)=>{const ls=vs.filter(v=>(v.stage??0)===k).sort(byD);return `<div class="vcol"><h3>${l}<small>${ls.length}</small></h3>${ls.map(v=>vcard(v,{par:1})).join('')||'<div class="empty" style="padding:10px">—</div>'}</div>`}).join('')}</div>`;
   const prs=vs.filter(v=>v.role==='principal').sort(byD),pid=new Set(prs.map(p=>p.id));
@@ -1741,13 +1748,13 @@ function rcard(r){const used=vList().filter(v=>(v.refs||[]).includes(r.id)).leng
     ${r.like?`<p class="rf-like">${esc(r.like)}</p>`:'<p class="hint" style="margin:0">Sin apuntar qué nos gusta.</p>'}
     ${(r.tags||[]).length?`<div class="rtags">${r.tags.map(k=>`<span class="chip">${esc(RTAGS[k]||k)}</span>`).join('')}</div>`:''}
     ${r.url?`<div><a class="btn sm" data-open href="${esc(r.url)}" target="_blank" rel="noopener">Abrir ↗</a></div>`:''}</article>`}
-function vInsp(){const rs=arr('refs').sort((a,b)=>(b.created||0)-(a.created||0)),used=new Set(rs.flatMap(r=>r.tags||[]));
+function vInsp(){const rs=arr('refs').filter(inRp).sort((a,b)=>(b.created||0)-(a.created||0)),used=new Set(rs.flatMap(r=>r.tags||[]));
   if(F.rtag&&!used.has(F.rtag))F.rtag=null;
   const shown=F.rtag?rs.filter(r=>(r.tags||[]).includes(F.rtag)):rs;
   const tg=Object.entries(RTAGS).filter(([k])=>used.has(k));
   return rbar()+`<form class="rf-add" data-form="ref-add" autocomplete="off"><input class="in" id="ref-url" type="text" inputmode="url" placeholder="Pega el enlace de un reel, TikTok o vídeo que os inspire…" aria-label="Enlace de la referencia"><button class="btn red" type="submit" data-w>Guardar</button></form>`
    +(tg.length?`<div class="toolbar"><span class="lbl">Qué miramos</span><div class="rtags"><button class="chip" data-act="rfil" data-v="" aria-pressed="${!F.rtag}">Todo · ${rs.length}</button>${tg.map(([k,l])=>`<button class="chip" data-act="rfil" data-v="${k}" aria-pressed="${F.rtag===k}">${esc(l)} · ${rs.filter(r=>(r.tags||[]).includes(k)).length}</button>`).join('')}</div></div>`:'')
-   +(shown.length?`<div class="rgrid">${shown.map(rcard).join('')}</div>`:'<div class="empty" style="padding:30px">Aún no hay referencias. Pega arriba el enlace de un reel que os guste y apunta qué os gusta de él: el gancho, el ritmo, los rótulos…</div>');}
+   +(shown.length?`<div class="rgrid">${shown.map(rcard).join('')}</div>`:'<div class="empty" style="padding:30px">Aún no hay referencias en '+esc(RPROJ[F.rp])+'. Pega arriba el enlace de un reel que os guste y apunta qué os gusta de él: el gancho, el ritmo, los rótulos…</div>');}
 /* ---- hoja del vídeo ---- */
 function lGrow(el){if(!el)return;el.style.height='auto';el.style.height=el.scrollHeight+'px'}
 function lGrowAll(root){(root||document).querySelectorAll('textarea.lta').forEach(lGrow)}
@@ -1756,7 +1763,7 @@ function lsEdit(k,fn){if(!SH)return;const l=(SH.draft[k]||[]).map(r=>Object.assi
 function lsAdd(k,rows){lsEdit(k,l=>{(rows||[k==='shots'&&l.length&&l[l.length-1].esc?{esc:l[l.length-1].esc}:{}]).forEach(r=>l.push(Object.assign({id:uid('x')},r)))});setTimeout(()=>{const e=$$('#sheet [data-ls="'+k+'"][data-lk="t"]'),x=e[e.length-1];if(x)x.focus()},0)}
 
 /* ---------- escribir a la vez: lo que cambia la otra persona entra solo en la ficha abierta ---------- */
-const LIVE_LAB={title:'el título',idea:'la idea',hook:'el gancho',script:'el guion',esc:'la escaleta',shots:'los planos',rot:'los rótulos',cap:'el texto de publicación',cta:'la llamada a la acción',audio:'el audio',note:'las notas',like:'lo que nos gusta',adapt:'cómo lo adaptamos',coverT:'la portada',coverN:'la portada',stage:'la fase',date:'la fecha',who:'quién lo hace',links:'los enlaces',checks:'los pasos',mc:'Metricool',tags:'las etiquetas'};
+const LIVE_LAB={title:'el título',idea:'la idea',hook:'el gancho',script:'el guion',esc:'la escaleta',shots:'los planos',rot:'los rótulos',cap:'el texto de publicación',cta:'la llamada a la acción',audio:'el audio',note:'las notas',like:'lo que nos gusta',adapt:'cómo lo adaptamos',coverT:'la portada',coverN:'la portada',stage:'la fase',date:'la fecha',who:'quién lo hace',links:'los enlaces',checks:'los pasos',mc:'Metricool',tags:'las etiquetas',rp:'el proyecto'};
 const otherName=()=>({D:'Ariana',A:'David'}[CFG.me]||'La otra persona');
 function livePill(){if(!connected())return '';const l=SH&&SH.live;return `<div class="cowr" id="live-pill" aria-live="polite"><i></i><span>${l?esc(l):'En directo · si '+esc(otherName())+' escribe a la vez, sus cambios se unen solos a los tuyos'}</span></div>`}
 function mapPos(o,n,pos){let p=0;while(p<o.length&&p<n.length&&o[p]===n[p])p++;let s=0;while(s<o.length-p&&s<n.length-p&&o[o.length-1-s]===n[n.length-1-s])s++;
@@ -1791,9 +1798,10 @@ function videoSheet(d){const tab=SH.tab||'res',pr=vProg(d),mark={guion:0,esc:1,p
   const tabs=`<div class="vtabs" role="group" aria-label="Partes del vídeo">${T.map(([k,l])=>`<button type="button" data-act="v-tab" data-v="${k}" aria-pressed="${tab===k}">${l}${mark[k]!=null&&pr[mark[k]][1]?' ✓':''}</button>`).join('')}</div>`;
   const f={res:vTabRes,guion:vTabGuion,esc:vTabEsc,planos:vTabPlanos,rot:vTabRot,port:vTabPort,pub:vTabPub}[tab]||vTabRes;
   return `${livePill()}<textarea class="ta ttl-in" id="f-title" data-f="title" rows="1" placeholder="Título de trabajo del vídeo">${esc(d.title)}</textarea>${tabs}${f(d)}`}
-function vTabRes(d){const prs=vList().filter(v=>v.role==='principal'&&v.id!==SH.id),kids=SH.isNew?[]:vKids(SH.id),par=get('videos',d.parent),refs=(d.refs||[]).map(id=>get('refs',id)).filter(Boolean),free=arr('refs').filter(r=>!(d.refs||[]).includes(r.id));
+function vTabRes(d){const prs=vList().filter(v=>v.role==='principal'&&v.id!==SH.id&&rpOf(v)===rpOf(d)),kids=SH.isNew?[]:vKids(SH.id),par=get('videos',d.parent),refs=(d.refs||[]).map(id=>get('refs',id)).filter(Boolean),free=arr('refs').filter(r=>!(d.refs||[]).includes(r.id)&&rpOf(r)===rpOf(d));
   const tasks=SH.isNew?[]:arr('items').filter(i=>i.video===SH.id).sort(byDate);
-  return `<div class="grid2"><div class="fld"><label for="f-vrole">Tipo de vídeo</label><select class="sel" id="f-vrole" data-f="role">${opts(VROLE,d.role||'principal')}</select></div><div class="fld"><label for="f-vfmt">Formato</label><select class="sel" id="f-vfmt" data-f="fmt">${opts(VFMT,d.fmt||'reel')}</select></div></div>
+  return `<div class="fld"><label for="f-vrp">Redes de</label><select class="sel" id="f-vrp" data-f="rp">${opts(RPROJ,rpOf(d))}</select></div>
+  <div class="grid2"><div class="fld"><label for="f-vrole">Tipo de vídeo</label><select class="sel" id="f-vrole" data-f="role">${opts(VROLE,d.role||'principal')}</select></div><div class="fld"><label for="f-vfmt">Formato</label><select class="sel" id="f-vfmt" data-f="fmt">${opts(VFMT,d.fmt||'reel')}</select></div></div>
   ${(d.role||'principal')!=='principal'?`<div class="fld"><label for="f-vpar">Sale del vídeo principal</label><select class="sel" id="f-vpar" data-f="parent">${opts(Object.fromEntries(prs.map(p=>[p.id,p.title||'(sin título)'])),d.parent,'Ninguno (suelto)')}</select>${par?`<button type="button" class="btn sm" data-act="video" data-id="${par.id}" style="align-self:flex-start">Abrir «${esc(par.title||'')}»</button>`:''}</div>`:''}
   <div class="grid3"><div class="fld"><label for="f-vst">Fase</label><select class="sel" id="f-vst" data-f="stage">${opts(Object.fromEntries(VST.map((l,k)=>[k,l])),String(d.stage??0))}</select></div>
     <div class="fld"><label for="f-vdate">Publicación</label><input class="in" type="date" id="f-vdate" data-f="date" value="${esc(d.date||'')}"></div>
@@ -1855,6 +1863,7 @@ function vTabPub(d){return `<div class="fld"><span class="lbl">Metricool</span><
 function refSheet(d){const vs=SH.isNew?[]:vList().filter(v=>(v.refs||[]).includes(SH.id)),free=vList().filter(v=>!(v.refs||[]).includes(SH.id));
   return `${livePill()}<textarea class="ta ttl-in" id="f-title" data-f="title" rows="1" placeholder="Qué es (p. ej. Reel con el gancho de…)">${esc(d.title)}</textarea>
   <div class="fld"><label for="f-rurl">Enlace</label><div style="display:flex;gap:6px"><input class="in" id="f-rurl" data-f="url" type="url" inputmode="url" value="${esc(d.url||'')}" placeholder="https://www.instagram.com/reel/…">${d.url?`<a class="btn sm" data-open href="${esc(d.url)}" target="_blank" rel="noopener">Abrir ↗</a>`:''}</div></div>
+  <div class="fld"><label for="f-rrp">Redes de</label><select class="sel" id="f-rrp" data-f="rp">${opts(RPROJ,rpOf(d))}</select></div>
   <div class="grid2"><div class="fld"><label for="f-rplat">Dónde está</label><select class="sel" id="f-rplat" data-f="plat">${opts(RPLAT,d.plat||'instagram')}</select></div><div class="fld"><label for="f-rauth">Quién lo hace</label><input class="in" id="f-rauth" data-f="author" value="${esc(d.author||'')}" placeholder="@cuenta" autocomplete="off"></div></div>
   <div class="fld"><span class="lbl">Qué miramos</span><div class="rtags">${Object.entries(RTAGS).map(([k,l])=>`<button type="button" class="chip" data-act="rtag" data-v="${k}" aria-pressed="${(d.tags||[]).includes(k)}">${esc(l)}</button>`).join('')}</div></div>
   <div class="fld"><label for="f-rlike">Qué nos gusta y por qué funciona</label><textarea class="ta" id="f-rlike" data-f="like" placeholder="El gancho, el ritmo de corte, los rótulos, el humor…">${esc(d.like)}</textarea></div>
@@ -1864,7 +1873,7 @@ function refSheet(d){const vs=SH.isNew?[]:vList().filter(v=>(v.refs||[]).include
     <select class="sel" id="f-useref" aria-label="Usar en un vídeo"><option value="">+ Usarla en un vídeo…</option>${free.map(v=>`<option value="${v.id}">${esc(v.title||'(sin título)')}</option>`).join('')}</select>
     <div><button type="button" class="btn sm" data-act="new-video" data-role="principal" data-ref="${SH.id}" data-w>Crear un vídeo a partir de ella</button></div></div>`}`}
 function newVideo(p){const par=p.parent&&S.videos[p.parent]?S.videos[p.parent]:null,role=p.role||'principal';
-  const d={title:'',role,parent:role==='principal'?null:(par?p.parent:null),fmt:par?(par.fmt||'reel'):'reel',stage:0,date:null,who:F.who!=='all'?F.who:(par&&par.who)||null,song:par?(par.song||null):null,durT:null,idea:'',hook:'',script:'',esc:[],shots:[],rot:[],coverT:'',coverN:'',coverUrl:'',coverOk:false,cap:'',tags:'',cta:'',audio:'',links:[],files:[],note:'',refs:p.ref?[p.ref]:[],checks:VCHK_PUB.map(t=>({t,d:false})),created:Date.now()};
+  const d={title:'',role,parent:role==='principal'?null:(par?p.parent:null),fmt:par?(par.fmt||'reel'):'reel',stage:0,date:null,who:F.who!=='all'?F.who:(par&&par.who)||null,song:par?(par.song||null):null,durT:null,idea:'',hook:'',script:'',esc:[],shots:[],rot:[],coverT:'',coverN:'',coverUrl:'',coverOk:false,cap:'',tags:'',cta:'',audio:'',links:[],files:[],note:'',refs:p.ref?[p.ref]:[],checks:VCHK_PUB.map(t=>({t,d:false})),rp:par?rpOf(par):F.rp,created:Date.now()};
   if(SH)flushSheet();openSheet('video','videos',uid('vd'),d,true);}
 function refFromUrl(v){let u=v.trim();if(!/^https?:\/\//i.test(u))u='https://'+u;let x;try{x=new URL(u)}catch(e){return null}
   const h=x.hostname.replace(/^www\./,''),plat=/instagram\./.test(h)?'instagram':/tiktok\./.test(h)?'tiktok':/youtu/.test(h)?'youtube':'web';
@@ -2226,13 +2235,14 @@ const ACT={
   install:async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;render()},
   export:()=>exportJson(),
   rtab:t=>{F.rtab=t.dataset.v;render()},
+  rproj:t=>{F.rp=RPROJ[t.dataset.v]?t.dataset.v:'lab';F.rtag=null;try{const p=JSON.parse(localStorage.getItem('altillo-cocina-prefs')||'{}');p.rp=F.rp;localStorage.setItem('altillo-cocina-prefs',JSON.stringify(p))}catch(e){}render()},
   vgrp:t=>{F.vgrp=t.dataset.v;render()},
   rfil:t=>{F.rtag=t.dataset.v||null;render()},
   video:t=>{const v=get('videos',t.dataset.id);if(v)openSheet('video','videos',v.id,v)},
   'new-video':t=>newVideo(t.dataset),
   vstage:t=>{const v=S.videos[t.dataset.id],n=Number(t.dataset.v);if(v&&(v.stage??0)!==n)write('videos',t.dataset.id,Object.assign({},v,{stage:n}))},
   ref:t=>{const r=get('refs',t.dataset.id);if(r)openSheet('ref','refs',r.id,r)},
-  'new-ref':()=>openSheet('ref','refs',uid('rf'),{title:'',url:'',plat:'instagram',author:'',tags:[],like:'',adapt:'',files:[],created:Date.now()},true),
+  'new-ref':()=>openSheet('ref','refs',uid('rf'),{title:'',url:'',plat:'instagram',author:'',tags:[],like:'',adapt:'',files:[],rp:F.rp,created:Date.now()},true),
   rtag:t=>{if(!SH)return;const k=t.dataset.v,l=SH.draft.tags||[];SH.draft.tags=l.includes(k)?l.filter(x=>x!==k):l.concat(k);touch(true);drawSheet()},
   'v-tab':t=>{if(!SH)return;SH.tab=t.dataset.v;drawSheet();const b=$('#sheet .sh-b');if(b)b.scrollTop=0},
   'ls-add':t=>lsAdd(t.dataset.ls),
@@ -2285,9 +2295,9 @@ document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();const
   if(k==='cfg'){saveCfgForm();}
   if(k==='caj-add'){const inp=$('input',f),v=inp.value.trim();if(!v)return;addQuick(v,{cajon:f.dataset.id});inp.value='';}
   if(k==='goal-add'){const inp=$('input',f),v=inp.value.trim();if(!v)return;const g=S.goals[f.dataset.id];addQuick(v,{goal:f.dataset.id});inp.value='';}
-  if(k==='ref-add'){const inp=$('input',f),v=inp.value.trim();if(!v)return;const o=/^\S+\.\S+$/.test(v)?refFromUrl(v):null;if(!o){const id=uid('rf');write('refs',id,{title:v.replace(/\s+/g,' ').slice(0,80),url:'',plat:'instagram',author:'',tags:[],like:v.length>80?v:'',adapt:'',files:[],created:Date.now()});inp.value='';toast('Guardado como referencia sin enlace.','Abrir',()=>openSheet('ref','refs',id,get('refs',id)));return}
-    const dup=arr('refs').find(r=>r.url===o.url);inp.value='';if(dup){openSheet('ref','refs',dup.id,dup);toast('Ya la teníais guardada.');return}
-    const id=uid('rf');write('refs',id,{title:o.title,url:o.url,plat:o.plat,author:'',tags:[],like:'',adapt:'',files:[],created:Date.now()});openSheet('ref','refs',id,get('refs',id));}
+  if(k==='ref-add'){const inp=$('input',f),v=inp.value.trim();if(!v)return;const o=/^\S+\.\S+$/.test(v)?refFromUrl(v):null;if(!o){const id=uid('rf');write('refs',id,{title:v.replace(/\s+/g,' ').slice(0,80),url:'',plat:'instagram',author:'',tags:[],like:v.length>80?v:'',adapt:'',files:[],rp:F.rp,created:Date.now()});inp.value='';toast('Guardado como referencia sin enlace.','Abrir',()=>openSheet('ref','refs',id,get('refs',id)));return}
+    const dup=arr('refs').find(r=>r.url===o.url);inp.value='';if(dup){openSheet('ref','refs',dup.id,dup);toast(rpOf(dup)===F.rp?'Ya la teníais guardada.':'Ya la teníais guardada en '+RPROJ[rpOf(dup)]+'.');return}
+    const id=uid('rf');write('refs',id,{title:o.title,url:o.url,plat:o.plat,author:'',tags:[],like:'',adapt:'',files:[],rp:F.rp,created:Date.now()});openSheet('ref','refs',id,get('refs',id));}
   if(k==='sk-add'){const v=$('#sk-new').value.trim();if(!v)return;write('stickers',uid('stk'),{label:v,color:COLORS[arr('stickers').length%COLORS.length]});setTimeout(drawSheet,0);}
 });
 document.addEventListener('input',e=>{const t=e.target;
