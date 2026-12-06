@@ -1899,8 +1899,8 @@ function vAjustes(){
       <p class="hint">La clave se guarda solo en este móvil y solo puede tocar el repo de datos.</p></details>
   </section>
   <section class="panel"><h3>¿Quién usa este móvil?</h3>${me}<p class="hint">Aparece en el historial de cambios y la comanda se abre con tus tareas.</p></section>
-  <section class="panel"><h3>Instalar en el móvil</h3>${installEvt?'<button class="btn red" data-act="install">Instalar la app</button>':''}
-    <p><b>iPhone:</b> abre esta página en Safari, pulsa Compartir y luego «Añadir a pantalla de inicio».</p><p><b>Android:</b> en Chrome, menú ⋮ y «Instalar aplicación».</p><p class="hint">Funciona sin cobertura: lo que apuntes se sube en cuanto vuelva la conexión.</p></section>
+  <section class="panel"><h3>Instalar en el móvil o el ordenador</h3>${installEvt?'<button class="btn red" data-act="install">Instalar la app</button>':''}
+    <p><b>iPhone:</b> abre esta página en Safari, pulsa Compartir y luego «Añadir a pantalla de inicio».</p><p><b>Android:</b> en Chrome, menú ⋮ y «Instalar aplicación».</p><p><b>Ordenador (Chrome o Edge):</b> pulsa el icono de instalar a la derecha de la barra de direcciones, o menú ⋮ → «Enviar, guardar y compartir» → «Instalar página como aplicación». Se abre en su propia ventana, con icono en el escritorio, el Dock o la barra de tareas.</p><p><b>Mac con Safari:</b> menú Archivo → «Añadir al Dock».</p><p class="hint">Funciona sin cobertura: lo que apuntes se sube en cuanto vuelva la conexión.</p></section>
   <section class="panel"><h3>Apariencia</h3><button class="btn" data-act="theme">Cambiar a modo ${THEME==='dark'?'claro':'oscuro'}</button></section>
   <section class="panel"><h3>Copia de seguridad</h3><div class="row-btns"><button class="btn" data-act="export">Descargar copia (.json)</button><label class="btn upl">Importar copia<input type="file" id="imp" accept="application/json,.json"></label></div><p class="hint">Importar añade o sustituye tarjetas con el mismo identificador. No borra nada.</p></section>
   </div>`;

@@ -21,6 +21,12 @@ Se publica en **https://altillomusica.com/cocina/** y se instala en el móvil co
 3. Pégala en Ajustes y pulsa **Guardar y conectar**.
 4. Instala: en iPhone, Safari → Compartir → «Añadir a pantalla de inicio». En Android, Chrome → ⋮ → «Instalar aplicación».
 
+## Instalar en el ordenador
+
+En Chrome o Edge, abre https://altillomusica.com/cocina/ y pulsa el icono de instalar a la derecha de la barra de direcciones (o ⋮ → «Enviar, guardar y compartir» → «Instalar página como aplicación»). En Safari para Mac: Archivo → «Añadir al Dock». Se abre en su propia ventana con el icono ✳.
+
+La app instalada sigue tirando de internet: la página se pide siempre primero a la red (así llegan las mejoras) y los datos van y vienen de GitHub en directo, sin caché. La copia guardada solo se usa si no hay conexión. Si ya estaba conectada en ese navegador, la app instalada comparte la misma clave; si no, se conecta en Ajustes igual que un móvil.
+
 ## Apuntar rápido
 
 En el botón **+** (o la barra roja en ordenador) se escribe en lenguaje normal:
