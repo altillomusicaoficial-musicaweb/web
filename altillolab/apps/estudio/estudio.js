@@ -196,7 +196,7 @@ function parar(silencio){
   clearInterval(reloj); cancelAnimationFrame(cuadro);
   const r = rep;
   if(r.grabando){
-    Object.keys(r.pend).forEach(m => notaFuera(+m));
+    Object.values(r.pend).forEach(g => notaFuera(g.o, g.f));
     if(r.audio) terminarAudio(Math.min(vAhora(), r.bucle ? r.bucle[1] : r.fin));
   }
   rep = null;
@@ -225,30 +225,51 @@ const sonando = {};
 function setEscala(){ const e = ESCALAS.find(x => x.id === proy.escala) || ESCALAS[0]; return new Set(e.s.map(x => (x + proy.tonica) % 12)); }
 function ajustarNota(m, set){ set = set || setEscala(); for(const d of [0, -1, 1, -2, 2]) if(set.has(((m + d) % 12 + 12) % 12)) return m + d; return m; }
 function asegurarClip(cj, p){ if(!cj.clips[p.id] || (p.tipo === 'midi' && !cj.clips[p.id].notas)) cj.clips[p.id] = p.tipo === 'midi' ? {notas:[]} : {}; return cj.clips[p.id]; }
-function notaDentro(m, vel){
-  const p = pistaSel(); if(!p || p.tipo !== 'midi'){ if(!notaDentro.aviso){ notaDentro.aviso = 1; toast('Elige una pista de teclado para tocar'); setTimeout(() => notaDentro.aviso = 0, 3000); } return; }
-  const c = ctx(); mezclar(); if(sonando[m]) notaFuera(m);
-  const real = (p.inst !== 'bateria' && proy.ajustar) ? ajustarNota(m) : m;
+// f: pista forzada (los pads del canal 10 van a la batería aunque esté elegida otra pista)
+function notaDentro(m, vel, f){
+  const p = f ? pistaDe(f) : pistaSel(); if(!p || p.tipo !== 'midi'){ if(!notaDentro.aviso){ notaDentro.aviso = 1; toast('Elige una pista de teclado para tocar'); setTimeout(() => notaDentro.aviso = 0, 3000); } return; }
+  const c = ctx(); mezclar(); const clave = (f ? f + '|' : '') + m; if(sonando[clave]) notaFuera(m, f);
+  const real = p.inst === 'bateria' ? notaBateria(m) : (proy.ajustar ? ajustarNota(m) : m);
   const vz = p.inst === 'bateria' ? (S.golpe(c, nodo(p), real, c.currentTime, vel), null) : S.voz(c, nodo(p), p.inst, real, c.currentTime, null, vel);
-  sonando[m] = {vz, real};
-  if(rep && rep.grabando && !rep.audio && rep.pistaRec === p.id) rep.pend[m] = {v:vAhora(), m:real, vel};
+  sonando[clave] = {vz, real};
+  if(rep && rep.grabando && !rep.audio && (rep.pistaRec === p.id || f)) rep.pend[clave] = {v:vAhora(), m:real, vel, pid:p.id, o:m, f};
+  if(!rep && rollo && rollo.p.id === p.id) escribirPaso(real, vel, clave);
   document.querySelectorAll(`[data-nota="${m}"]`).forEach(x => x.classList.add('pulsada'));
 }
-function notaFuera(m){
-  const s = sonando[m]; if(s){ if(s.vz) s.vz.soltar(); delete sonando[m]; }
+function notaFuera(m, f){
+  const clave = (f ? f + '|' : '') + m, s = sonando[clave]; if(s){ if(s.vz) s.vz.soltar(); delete sonando[clave]; }
   document.querySelectorAll(`[data-nota="${m}"]`).forEach(x => x.classList.remove('pulsada'));
-  if(!rep || !rep.pend[m]) return;
-  const g = rep.pend[m]; delete rep.pend[m];
+  if(rollo && rollo.acorde){ rollo.acorde.dedos.delete(clave); if(!rollo.acorde.dedos.size){ rollo.paso = rollo.acorde.col + rollo.acorde.d; rollo.acorde = null; pintarRollo(); } }
+  if(!rep || !rep.pend[clave]) return;
+  const g = rep.pend[clave]; delete rep.pend[clave];
   let v = g.v; if(v < rep.vIni){ if(v > rep.vIni - .35) v = rep.vIni; else return; }
   const P = CP(), pos = posCancion(v), ini = inicios();
   let k = -1; for(let i = 0; i < ini.length; i++) if(pos >= ini[i] - 1e-7 && pos < ini[i] + largo(proy.cajones[i]) - 1e-7){ k = i; break; }
   if(k < 0) return;
-  const cj = proy.cajones[k], L = largo(cj), p = pistaDe(rep.pistaRec); if(!p) return;
+  const cj = proy.cajones[k], L = largo(cj), p = pistaDe(g.pid); if(!p) return;
   let pp = pos - ini[k], d = Math.max(vAhora() - g.v, 1 / P.sub / 2);
   if(proy.cuadrar > 0){ const q = (proy.cuadrar === 2 && P.sub === 4) ? 2 : P.sub; pp = Math.round(pp * q) / q; if(pp >= L - 1e-7) pp = rep.bucle ? 0 : L - 1 / q; d = Math.max(1 / q, Math.round(d * q) / q); }
   if(p.inst === 'bateria') d = 1 / P.sub;
   asegurarClip(cj, p).notas.push({p:pp, d:Math.min(d, L), m:g.m, v:g.vel, _v:vAhora()});
   clearTimeout(notaFuera.t); notaFuera.t = setTimeout(() => { pintarTabla(); guardar(); }, 250);
+}
+// cualquier nota que llegue a una pista de batería se lleva a una de sus piezas (pads General MIDI o teclas)
+const GM_BAT = {35:36,40:38,41:45,43:45,44:42,47:45,48:45,50:45,49:51,52:51,53:51,55:51,57:51,59:51,58:75,60:63,61:64,62:63,65:64,66:64,67:56,68:56,69:70,71:75,72:75,73:70,74:70,76:75,77:75,78:70,79:70,80:54,81:54};
+function notaBateria(m){
+  if(S.PIEZAS.some(z => z.midi === m)) return m;
+  if(GM_BAT[m]) return GM_BAT[m];
+  const n = S.PIEZAS.length; return S.PIEZAS[((m - 36) % n + n) % n].midi;
+}
+// con el editor de notas abierto y parado, cada nota que tocas se escribe en la línea amarilla y la línea avanza
+function escribirPaso(m, vel, clave){
+  const {p, cj, bat, filas} = rollo, P = CP(), cols = largo(cj) * P.sub, clip = asegurarClip(cj, p);
+  if(!bat){ while(m > filas[0]) m -= 12; while(m < filas[filas.length - 1]) m += 12; }
+  if(!rollo.acorde){ if(rollo.paso >= cols) rollo.paso = 0; marcar(); rollo.acorde = {col:rollo.paso, d:bat ? 1 : Math.min(rollo.dur, cols - rollo.paso), dedos:new Set()}; }
+  const a = rollo.acorde, pp = a.col / P.sub;
+  clip.notas = clip.notas.filter(n => !(n.m === m && Math.abs(n.p - pp) < 1e-6));
+  clip.notas.push({p:pp, d:a.d / P.sub, m, v:Math.max(.3, vel || .8)});
+  a.dedos.add(clave);
+  pintarRollo(); pintarTabla(); pintarHerr(); guardar();
 }
 
 /* ---------- micro, grabación de audio y afinador ---------- */
@@ -433,13 +454,15 @@ let rollo = null;
 function abrirRollo(){
   const p = pistaSel(), cj = cajonSel(); if(!p || p.tipo !== 'midi') return;
   const bat = p.inst === 'bateria';
-  rollo = {p, cj, bat, dur:bat ? 1 : 2, filas: bat ? S.PIEZAS.map(z => z.midi) : Array.from({length:49}, (_, i) => 84 - i), FH: bat ? 26 : 18, CW:26};
+  rollo = {p, cj, bat, paso:0, acorde:null, dur:bat ? 1 : 2, filas: bat ? S.PIEZAS.map(z => z.midi) : Array.from({length:49}, (_, i) => 84 - i), FH: bat ? 26 : 18, CW:26};
   $('#rolloTitulo').textContent = `${p.nombre} · ${cj.nombre}`;
   $('#rolloMandos').innerHTML = `
     ${bat ? '' : `<select id="rDur" aria-label="Duración de la nota nueva"><option value="1">1 casilla</option><option value="2" selected>2 casillas</option><option value="4">4 casillas</option><option value="8">8 casillas</option><option value="16">16 casillas</option></select>`}
     <button class="btn sm" data-r="oir">▶ Oír el cajón</button>
     <button class="btn contorno sm" data-r="cuadrar">Cuadrar</button>
     ${bat ? '' : `<button class="btn contorno sm" data-r="tono">A la tonalidad</button><button class="btn contorno sm" data-r="oct-1">Octava −</button><button class="btn contorno sm" data-r="oct1">Octava +</button>`}
+    <button class="btn contorno sm" data-r="silencio" title="Deja un hueco y avanza la línea amarilla">Silencio →</button>
+    <button class="btn contorno sm" data-r="inicio" title="Lleva la línea amarilla al principio">⇤ Al principio</button>
     <button class="btn contorno sm" data-r="vaciar">Vaciar</button>`;
   pintarRollo(true); $('#rollo').classList.add('abierto');
 }
@@ -453,6 +476,7 @@ function pintarRollo(centrar){
   let h = '';
   if(!bat) filas.forEach((m, i) => { const pc = m % 12; if(!set.has(pc)) h += `<div class="banda" style="top:${i * FH}px"></div>`; else if(pc === proy.tonica) h += `<div class="banda tono" style="top:${i * FH}px"></div>`; });
   clip.notas.forEach((n, i) => { const f = filas.indexOf(n.m); if(f < 0) return; h += `<div class="nota" data-i="${i}" style="left:${n.p * P.sub * CW}px;top:${f * FH + 1}px;width:${Math.max(6, n.d * P.sub * CW - 1)}px"></div>`; });
+  h += `<div class="paso" style="left:${Math.min(rollo.paso, cols) * CW}px" title="Aquí se escribe la próxima nota que toques"></div>`;
   li.innerHTML = h;
   if(centrar && !bat){ const ms = clip.notas.map(n => n.m), medio = ms.length ? (Math.min(...ms) + Math.max(...ms)) / 2 : 60 + proy.tonica; vista.scrollTop = Math.max(0, filas.indexOf(Math.round(medio)) * FH - vista.clientHeight / 2); }
 }
@@ -466,12 +490,14 @@ function clicRollo(e){
     if(f < 0 || f >= filas.length || col < 0 || col >= largo(cj) * P.sub) return;
     const m = filas[f], d = Math.min(rollo.dur, largo(cj) * P.sub - col) / P.sub;
     clip.notas.push({p:col / P.sub, d:bat ? 1 / P.sub : d, m, v:.8});
+    rollo.paso = col + (bat ? 1 : Math.round(d * P.sub));
     const c = ctx(); mezclar(); S.nota(c, nodo(p), p.inst, m, c.currentTime, .35, .8);
   }
   pintarRollo(); pintarTabla(); pintarHerr(); guardar();
 }
 function accionRollo(a){
   const {p, cj} = rollo, P = CP(), clip = asegurarClip(cj, p), L = largo(cj);
+  if(a === 'inicio' || a === 'silencio'){ rollo.acorde = null; rollo.paso = a === 'inicio' ? 0 : (rollo.paso + (rollo.bat ? 1 : rollo.dur)) % (L * P.sub); pintarRollo(); return; }
   if(a === 'oir'){ if(rep) parar(); else { const b = proy.bucle; proy.bucle = true; arrancar(false); proy.bucle = b; } return; }
   marcar();
   if(a === 'cuadrar') clip.notas.forEach(n => { n.p = Math.min(L - 1 / P.sub, Math.round(n.p * P.sub) / P.sub); n.d = Math.max(1 / P.sub, Math.round(n.d * P.sub) / P.sub); });
@@ -639,17 +665,48 @@ async function panelAjustes(el){
     <label class="mando">Compensar <input type="number" id="ajLat" min="0" max="500" step="5" value="${latenciaMs()}"> ms</label>
     <div class="botones"><button class="btn contorno sm" id="ajLatAuto">Volver al automático</button></div>
     <h3>Teclado MIDI</h3>
-    <p>Conecta el teclado por USB antes de abrir la página y toca «Conectar teclado MIDI» debajo del lienzo. Funciona en Chrome, Edge y Firefox; en Safari y en iPhone no.</p>`;
+    <p>Conecta el teclado por USB antes de abrir la página y toca «Conectar teclado MIDI» debajo del lienzo. La primera vez el navegador te pide permiso; luego se conecta sola. Las teclas suenan en la pista elegida y los pads van a la pista de batería. Con REC se graba lo que tocas; con el editor de notas abierto, cada nota se escribe en la línea amarilla. Funciona en Chrome y Edge (Firefox pide un permiso extra); en Safari y en iPhone no.</p>`;
 }
 /* ---------- teclado MIDI ---------- */
-async function conectarMidi(){
-  if(!navigator.requestMIDIAccess){ $('#estadoMidi').textContent = 'Este navegador no tiene MIDI. Prueba con Chrome.'; return; }
-  try{
-    const acc = await navigator.requestMIDIAccess();
-    const enganchar = () => { let n = 0; acc.inputs.forEach(inp => { n++; inp.onmidimessage = e => { const [st, d1, d2] = e.data, tipo = st & 240; if(tipo === 144 && d2 > 0) notaDentro(d1, Math.max(.25, d2 / 127)); else if(tipo === 128 || (tipo === 144 && d2 === 0)) notaFuera(d1); }; }); $('#estadoMidi').textContent = n ? `${n} teclado${n > 1 ? 's' : ''} conectado${n > 1 ? 's' : ''}` : 'No veo ningún teclado: enchúfalo y vuelve a tocar el botón.'; };
-    acc.onstatechange = enganchar; enganchar();
-  }catch(e){ $('#estadoMidi').textContent = 'El navegador no ha dado permiso para el MIDI.'; }
+// Web MIDI: Chrome y Edge (y Firefox con permiso). Necesita https o localhost.
+let accesoMidi = null, pedal = false;
+const sostenidas = new Map();
+function soltarMidi(m, f){ const k = (f || '') + '|' + m; if(pedal) sostenidas.set(k, [m, f]); else notaFuera(m, f); }
+function nombreNota(m){ return NOTAS[m % 12] + (Math.floor(m / 12) - 1); }
+function mensajeMidi(e, nombre){
+  const [st, d1, d2] = e.data, tipo = st & 240, canal = st & 15;
+  if(st >= 240) return; // reloj, sensado activo...
+  const bat = canal === 9 ? proy.pistas.find(p => p.tipo === 'midi' && p.inst === 'bateria') : null, f = bat && bat.id !== sel.pista ? bat.id : undefined;
+  if(tipo === 144 && d2 > 0){
+    sostenidas.delete((f || '') + '|' + d1); notaDentro(d1, Math.max(.25, d2 / 127), f);
+    $('#estadoMidi').textContent = `${nombre} · ${canal === 9 ? 'pad' : nombreNota(d1)}`; $('#estadoMidi').classList.add('vivo'); clearTimeout(mensajeMidi.t); mensajeMidi.t = setTimeout(() => $('#estadoMidi').classList.remove('vivo'), 160);
+  }
+  else if(tipo === 128 || (tipo === 144 && d2 === 0)) soltarMidi(d1, f);
+  else if(tipo === 176 && d1 === 64){ pedal = d2 >= 64; if(!pedal){ sostenidas.forEach(([m, ff]) => notaFuera(m, ff)); sostenidas.clear(); } }
+  else if(tipo === 176 && (d1 === 120 || d1 === 123)){ pedal = false; sostenidas.clear(); Object.keys(sonando).forEach(k => { const i = k.lastIndexOf('|'); notaFuera(+k.slice(i + 1), i > 0 ? k.slice(0, i) : undefined); }); }
 }
+function engancharMidi(){
+  const nombres = [];
+  accesoMidi.inputs.forEach(inp => {
+    if(/through/i.test(inp.name || '')) return;
+    const nombre = (inp.name || 'Teclado').replace(/\s*(MIDI|Port|Puerto)\s*\d*$/i, '').trim() || 'Teclado';
+    nombres.push(nombre); inp.onmidimessage = e => mensajeMidi(e, nombre);
+  });
+  const unicos = [...new Set(nombres)];
+  $('#estadoMidi').textContent = unicos.length ? '● ' + unicos.join(', ') : 'No veo ningún teclado. Enchúfalo por USB y se conecta solo.';
+  $('#estadoMidi').classList.toggle('ok', unicos.length > 0);
+  $('#bMidi').textContent = unicos.length ? 'Teclado MIDI conectado' : 'Conectar teclado MIDI';
+}
+async function conectarMidi(callado){
+  if(!navigator.requestMIDIAccess){ if(!callado) $('#estadoMidi').textContent = 'Este navegador no lee MIDI. Abre el Estudio en Chrome o Edge.'; return; }
+  if(!window.isSecureContext){ if(!callado) $('#estadoMidi').textContent = 'El MIDI solo funciona con la página en https.'; return; }
+  try{
+    accesoMidi = accesoMidi || await navigator.requestMIDIAccess();
+    accesoMidi.onstatechange = engancharMidi; engancharMidi();
+  }catch(e){ if(!callado) $('#estadoMidi').textContent = 'El navegador no ha dado permiso para el MIDI. Mira el candado de la barra de direcciones.'; }
+}
+// si ya diste permiso otra vez, se conecta sola al abrir
+(async () => { try{ const q = navigator.permissions && await navigator.permissions.query({name:'midi'}); if(q && q.state === 'granted') conectarMidi(true); }catch(e){} })();
 
 /* ---------- eventos ---------- */
 function cambio(fn){ marcar(); fn(); pintarTodo(); guardar(); }
@@ -772,5 +829,5 @@ window.addEventListener('focus', avisarFuera);
   if(txt){ await cargarAudios(); pintarTabla(); }
   if(!txt) guardar();
 })();
-window.__estudio = {get proy(){ return proy; }, renderizar, midi, arrancar, parar, notaDentro, notaFuera, pegarFuera, get rep(){ return rep; }};
+window.__estudio = {get proy(){ return proy; }, renderizar, midi, mensajeMidi, abrirRollo, get rollo(){ return rollo; }, arrancar, parar, notaDentro, notaFuera, pegarFuera, get rep(){ return rep; }};
 })();

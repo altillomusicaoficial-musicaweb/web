@@ -179,3 +179,7 @@ body::after{opacity:.05;mix-blend-mode:overlay}
 .vacio{color:#8a8578}
 .toast{background:#111;color:var(--mostaza);border:1px solid #444}
 @media (max-width:1320px){.muelle{background:#1b1b1b;border-top-color:var(--borde)}}
+/* teclado MIDI */
+.estado-midi.ok{color:var(--mostaza)}
+.estado-midi.vivo{color:var(--tomate)}
+.rollo-lienzo .paso{position:absolute;top:0;bottom:0;width:2px;background:var(--mostaza);z-index:3;pointer-events:none;box-shadow:0 0 8px rgba(245,183,0,.7)}
