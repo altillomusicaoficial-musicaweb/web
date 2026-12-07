@@ -5,7 +5,7 @@
 
 :root{
   --crema:#ede5d0; --crema-2:#e4dbc3; --papel:#f4eedd; --tomate:#d4261a; --tomate-osc:#9e1810;
-  --tinta:#17140f; --linea:#b6aa92; --mostaza:#F5B700; --coral:#E8694F; --azul:#1B2845;
+  --tinta:#17140f; --linea:#b6aa92; --claro:#fffaf0; --mostaza:#F5B700; --coral:#E8694F; --azul:#1B2845;
   --display:"Anton", Impact, "Arial Narrow", sans-serif;
   --serif:"Instrument Serif", Georgia, "Times New Roman", serif;
   --mono:"Courier Prime", "Courier New", Courier, monospace;
@@ -64,3 +64,18 @@ button,input,select,textarea{font:inherit;color:inherit}
 textarea.txt{min-height:70px;resize:vertical}
 .vacio{font-family:var(--serif);font-style:italic;font-size:1.3rem;color:#6d6352;padding:18px 0}
 .lab-pie{border-top:1.5px solid var(--tinta);margin-top:60px;padding:22px 0 40px;font-size:.8rem}
+
+[hidden]{display:none!important}
+/* Dentro del Estudio (cajonera), las apps se ven en el mismo oscuro tipo Ableton */
+html.incrustada{--claro:#3a3a3a;--crema:#232323;--crema-2:#2c2c2c;--papel:#2e2e2e;--tinta:#d8d3c6;--linea:#4b4b4b;color-scheme:dark}
+html.incrustada .cinta{--tinta:#17140f;color:#17140f}
+html.incrustada body::after{opacity:.05;mix-blend-mode:overlay}
+html.incrustada input.txt,html.incrustada select.txt,html.incrustada textarea.txt,html.incrustada .campo input,html.incrustada .campo select,html.incrustada .campo textarea{background:#161616;border-color:#0f0f0f}
+html.incrustada .btn.contorno,html.incrustada .icono{background:#3a3a3a;border-color:#0f0f0f}
+html.incrustada .btn.contorno:hover,html.incrustada .icono:hover{background:#4a4a4a;color:#fff}
+html.incrustada .carta{border-color:#0f0f0f;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+html.incrustada .vacio{color:#8a8578}
+/* Lo pulsado, en amarillo como en Ableton */
+html.incrustada :is(.chip:not(.vivo):not(.emo),.sel-escala button,.alternar button,.maquinas button,.barra-sel .btn,.fuente button,.fundamentales button)[aria-pressed="true"]{background:var(--mostaza);color:#111;border-color:#0f0f0f}
+/* Paneles que ya eran oscuros (mapa, patrón, camino, salida): recuperan sus colores de siempre */
+html.incrustada :is(.mapa,.patron,.camino-caja,.salida){--tinta:#181818;--crema:#ede5d0;--crema-2:#e4dbc3;--papel:#f4eedd;--claro:#fffaf0}

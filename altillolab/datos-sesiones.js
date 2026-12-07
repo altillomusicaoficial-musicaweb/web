@@ -141,9 +141,17 @@ window.ALTILLO_LAB = {
       desc: 'Sube cada versión de tu canción, deja apuntes en el minuto que quieras cambiar y lleva los pendientes a la siguiente.' },
     { t: 'Armonía con conejo', url: 'apps/armonia/index.html', para: 'Básico, medio y avanzado',
       desc: 'Círculo de quintas, escalas y los acordes que salen de cada una, con un conejo que salta por las notas.' },
-    { t: 'Biblioteca', url: '', estado: 'Próximamente', para: 'Para cuando no salga la letra',
-      desc: 'Referencias literarias y un botón que saca un fragmento al azar para tirar del hilo.' },
-    { t: 'Música con la cámara', url: 'apps/camara/index.html', estado: 'En obras', para: 'Para jugar con el cuerpo',
-      desc: 'Te mueves delante del móvil y cada zona de la imagen suena. La está montando David.' }
+    { t: 'Estudio', url: 'apps/estudio/index.html', para: 'Tu cuaderno de maquetas',
+      desc: 'Pistas de voz y de teclado, cajones para hacer bucles, tonalidad, tempo y afinador. Desde dentro se abren las demás herramientas.' },
+    { t: 'Termograma', url: 'apps/termograma/index.html', para: 'Para elegir el color de un acorde',
+      desc: 'Mapa de calor de los acordes, de los que descansan a los que piden salida, en piano y guitarra.' },
+    { t: 'Atlas de estilos', url: 'apps/atlas/index.html', para: 'Para saber qué buscas',
+      desc: 'Estilos con su patrón rítmico que suena, origen, armonía, referencias y emociones.' },
+    { t: 'Biblioteca no creativa', url: 'apps/biblioteca/index.html', para: 'Para cuando no salga la letra',
+      desc: 'Periódicos, prospectos, partes del tiempo e internet, con un botón de aleatoriedad y máquinas para cortar y tachar.' },
+    { t: 'Teleprompter', url: 'apps/teleprompter/index.html', para: 'Para cantar sin papel',
+      desc: 'La letra en grande y a tiempo con la música: con tu audio, siguiendo al Estudio o con reloj.' },
+    { t: 'Bitácora', url: 'apps/bitacora/index.html', para: 'Para que no se escape ninguna idea',
+      desc: 'Notas rápidas, escritura a mano, dibujos, fotos del cuaderno de papel, colores, sinestesias y un mapa de conexiones.' }
   ]
 };

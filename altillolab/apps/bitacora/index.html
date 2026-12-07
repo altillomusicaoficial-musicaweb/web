@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bitácora · AltilloLAB</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ede5d0'/%3E%3Crect x='4' y='4' width='12' height='12' fill='%23d4261a'/%3E%3Crect x='16' y='16' width='12' height='12' fill='%23d4261a'/%3E%3C/svg%3E">
+<meta name="description" content="Cuaderno de bitácora para soltar ideas: notas rápidas, escritura a mano, dibujos, fotos del cuaderno de papel, colores, sinestesias y un mapa de conexiones.">
+<link rel="stylesheet" href="../marca.css">
+<style>
+/* Layout: arriba la caja de «soltar» (escribir rápido, elegir color, dibujar o hacer foto al cuaderno);
+   debajo tres pestañas: Muro (todas las entradas como papeles sueltos), Mapa (conexiones entre ideas) y Recordar
+   (rescatar ideas viejas y juntar dos al azar). Cada entrada se abre en una ficha; el lienzo de dibujo ocupa la pantalla. */
+.incrustada .lab-bar,.incrustada .lab-pie,.incrustada .lab-hero p.intro{display:none}
+.incrustada .lab-hero{padding-top:14px}
+.lab-hero .cinta{white-space:normal;max-width:100%}
+
+.soltar{display:grid;gap:12px;margin-bottom:26px}
+.soltar textarea{min-height:96px;font:400 1.05rem/1.45 var(--mono)}
+.fila-s{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.paleta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pinta{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--tinta);background:var(--c);cursor:pointer;padding:0;flex:none;position:relative}
+.pinta.nada{background:repeating-linear-gradient(45deg,transparent 0 4px,var(--linea) 4px 6px)}
+.pinta[aria-pressed="true"]{outline:3px solid var(--tomate);outline-offset:2px}
+.pinta-libre{width:30px;height:30px;padding:0;border:1.5px dashed var(--tinta);background:none;cursor:pointer;border-radius:50%}
+.nombre-color{font:700 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;min-width:6em}
+.sin{flex:1;min-width:min(100%,260px)}
+.acciones-s{display:flex;gap:8px;flex-wrap:wrap}
+.acciones-s label.btn{cursor:pointer}
+.ayuda{font-size:.76rem;opacity:.8;max-width:80ch}
+.ayuda code{background:var(--crema-2);padding:0 4px}
+
+.pestanas{display:flex;gap:0;border:1.5px solid var(--tinta);width:max-content;max-width:100%;overflow-x:auto;margin-bottom:16px}
+.pestanas button{border:0;border-right:1.5px solid var(--tinta);background:var(--claro);padding:.65em 1.1em;cursor:pointer;font:700 .78rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.pestanas button:last-child{border-right:0}
+.pestanas button[aria-pressed="true"]{background:var(--tomate);color:#fff4e4}
+
+.filtros{display:grid;gap:10px;margin-bottom:18px}
+.filtros .fila-s .txt{max-width:320px}
+.chip{min-height:34px;padding:.3em .75em;border:1.5px solid var(--tinta);background:var(--claro);cursor:pointer;font:700 .7rem/1.1 var(--mono)}
+.chip[aria-pressed="true"]{background:var(--tinta);color:var(--crema)}
+.chip.etq{border-style:dashed}
+
+.muro{columns:250px;column-gap:18px}
+.nota{break-inside:avoid;display:block;width:100%;margin:6px 0 20px;background:var(--papel);border:1.5px solid var(--tinta);box-shadow:4px 4px 0 var(--tinta);position:relative;padding:20px 14px 12px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:transform .15s}
+.nota:nth-child(3n+1){transform:rotate(-.6deg)}
+.nota:nth-child(3n+2){transform:rotate(.5deg)}
+.nota:hover{transform:translate(-2px,-2px) rotate(0)}
+.nota .tira{position:absolute;top:-9px;left:14px;width:70px;height:17px;background:var(--c,transparent);transform:rotate(-3deg);opacity:.92}
+.nota .tira.vacia{display:none}
+.nota .cab{display:flex;justify-content:space-between;gap:8px;font:700 .64rem/1.2 var(--mono);letter-spacing:.05em;text-transform:uppercase;opacity:.75;margin-bottom:6px}
+.nota .tit{font:400 1.35rem/1 var(--display);text-transform:uppercase;margin-bottom:6px;overflow-wrap:anywhere}
+.nota .cuerpo{font-size:.92rem;line-height:1.45;overflow-wrap:anywhere;max-height:16em;overflow:hidden}
+.nota img{display:block;width:100%;height:auto;border:1px solid var(--linea);background:#fbf7ec}
+.nota .sinest{font-family:var(--serif);font-style:italic;font-size:1.05rem;line-height:1.15;margin-top:8px}
+.nota .pie{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;font:700 .64rem var(--mono)}
+.nota .pie span{border:1px solid var(--linea);padding:1px 5px}
+.nota .estrella{position:absolute;top:6px;right:8px;color:var(--tomate);font-size:1.1rem}
+.nota.grande{max-width:520px;transform:rotate(-.8deg);cursor:default}
+.nota.grande .cuerpo{max-height:none;font-size:1.05rem}
+mark{color:#17140f;padding:0 2px;background:#ffe066}
+mark[data-c="rosa"]{background:#ffb3d1}
+mark[data-c="verde"]{background:#a8ecc6}
+mark[data-c="azul"]{background:#b5dcff}
+
+/* mapa de conexiones */
+.mapa-barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.mapa-caja{overflow:auto;border:1.5px solid var(--tinta);height:min(72vh,720px);background:var(--papel) radial-gradient(circle,var(--linea) 1px,transparent 1.4px) 0 0/28px 28px;-webkit-overflow-scrolling:touch}
+.mapa-caja svg{display:block}
+.nodo{cursor:grab;touch-action:none}
+.nodo rect.fondo{fill:#fbf7ec;stroke:#17140f;stroke-width:1.5}
+.nodo.primero rect.fondo{stroke:var(--tomate);stroke-width:4}
+.nodo text{font:700 13px var(--mono);fill:#17140f}
+.nodo text.fecha{font:400 10px var(--mono);fill:#6d6352}
+.enlace{cursor:pointer}
+.enlace line.ver{stroke:var(--tomate);stroke-width:2.5}
+.enlace.sel line.ver{stroke:var(--mostaza);stroke-width:5}
+.enlace line.toque{stroke:transparent;stroke-width:18}
+.enlace text{font:italic 400 15px var(--serif);fill:var(--tinta);paint-order:stroke;stroke:var(--papel);stroke-width:5px}
+.panel-enlace{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;padding:10px;border:1.5px dashed var(--tinta)}
+.panel-enlace .txt{max-width:320px}
+
+/* recordar */
+.recordar{display:grid;gap:34px}
+.recordar h3{font-size:clamp(1.8rem,4vw,2.5rem)}
+.recordar .sub{font-size:.85rem;margin:4px 0 12px;max-width:62ch}
+.pareja{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:center}
+.pareja .y{font:400 3rem/1 var(--serif);font-style:italic;color:var(--tomate)}
+@media (max-width:640px){.pareja{grid-template-columns:1fr}.pareja .y{text-align:center}}
+.lista-corta{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px}
+
+/* ficha */
+.modal{position:fixed;inset:0;z-index:200;background:rgba(23,20,15,.6);display:none;align-items:flex-start;justify-content:center;padding:max(12px,env(safe-area-inset-top,0px)) 12px 12px;overflow:auto}
+.modal.abierto{display:flex}
+.ficha{width:min(980px,100%);display:grid;gap:14px;margin:auto 0}
+.ficha-cab{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ficha-cab .tit{flex:1;min-width:200px;font:400 1.6rem/1 var(--display);text-transform:uppercase;border:0;border-bottom:1.5px dashed var(--linea);background:transparent;padding:4px 0}
+.ficha-dos{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.ficha-dos{grid-template-columns:1fr}}
+.barra-txt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.marca-btn{width:30px;height:30px;border:1.5px solid var(--tinta);cursor:pointer;padding:0;font:700 .8rem var(--mono);color:#17140f}
+.editor{min-height:220px;border:1.5px solid var(--tinta);background:var(--claro);padding:12px 14px;font:400 1.02rem/1.55 var(--mono);outline:none;overflow-wrap:anywhere;white-space:pre-wrap}
+.editor:focus{box-shadow:inset 0 0 0 2px var(--tomate)}
+.editor:empty::before{content:attr(data-vacio);opacity:.5}
+.ficha-img img{display:block;width:100%;height:auto;border:1.5px solid var(--tinta);background:#fbf7ec}
+.meta{display:grid;gap:12px}
+.meta .campo .label{display:block}
+.conexiones{display:flex;gap:6px;flex-wrap:wrap}
+.conexiones .chip small{opacity:.7;font-weight:400;margin-left:4px}
+.conectar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.conectar input{grid-column:1/-1}
+.estrella-btn[aria-pressed="true"]{background:var(--tomate);color:#fff4e4;border-color:var(--tomate)}
+.botones{display:flex;gap:8px;flex-wrap:wrap}
+.peligro.confirmar{background:var(--tomate);color:#fff4e4;border-color:var(--tomate)}
+
+/* lienzo a pantalla completa */
+.lienzo{position:fixed;inset:0;z-index:300;background:#2a2722;display:none;flex-direction:column;color:#ede5d0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.lienzo.abierto{display:flex}
+.herramientas{touch-action:manipulation;display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 10px;background:#17140f;border-bottom:1.5px solid #4a4336}
+.herramientas .grupo{display:flex;gap:4px;align-items:center;padding-right:8px;margin-right:2px;border-right:1px solid #4a4336}
+.herramientas .grupo:last-child{border-right:0;margin-left:auto}
+.hb{min-width:40px;height:40px;padding:0 9px;border:1.5px solid #5a5246;background:#2d281f;color:#ede5d0;cursor:pointer;font:700 .68rem/1 var(--mono);letter-spacing:.04em;text-transform:uppercase}
+.hb[aria-pressed="true"]{background:var(--mostaza);color:#17140f;border-color:var(--mostaza)}
+.hb.ok{background:var(--tomate);border-color:var(--tomate);color:#fff4e4}
+.hb[disabled]{opacity:.4}
+.hb.tinta{width:30px;min-width:30px;height:30px;border-radius:50%;padding:0;background:var(--c);border-color:#ede5d0}
+.hb.tinta[aria-pressed="true"]{outline:3px solid var(--mostaza);outline-offset:2px}
+.hojas{flex:1;min-height:0;display:grid;place-items:center;padding:10px;overflow:hidden}
+.pila{position:relative;max-width:100%;max-height:100%;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.pila canvas{display:block;max-width:100%;max-height:100%}
+.pila canvas+canvas{position:absolute;inset:0;width:100%;height:100%}
+.pila canvas.tinta-c{touch-action:none;cursor:crosshair}
+@media (max-width:620px){
+  .herramientas{gap:4px;padding:6px}
+  .herramientas .grupo{border-right:0;padding-right:0;margin-right:4px}
+  .herramientas .grupo:last-child{margin-left:0;width:100%;justify-content:flex-end}
+  .hb{min-width:34px;height:34px;padding:0 7px;font-size:.6rem}
+  .hb.tinta{width:26px;min-width:26px;height:26px}
+  .lienzo .pista{display:none}
+}
+.lienzo .pista{font-size:.72rem;color:#b9ae97;padding:0 12px 8px;text-align:center}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140px);visibility:hidden;background:var(--tinta);color:var(--crema);padding:12px 18px;font:700 .8rem var(--mono);transition:transform .3s;z-index:400;max-width:calc(100vw - 32px)}
+.toast.ver{transform:translateX(-50%) translateY(0);visibility:visible}
+.guardado{font-size:.75rem;opacity:.75}
+@media (prefers-reduced-motion:reduce){.nota,.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="lab-bar">
+  <div class="wrap">
+    <a class="lab-logo" href="../../index.html">Altillo<span class="lab">LAB</span><span class="script">· bitácora</span></a>
+    <a class="lab-volver" href="../index.html">← Herramientas</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="lab-hero">
+    <span class="cinta">Para que no se escape nada</span>
+    <h1 class="display">Bitácora<span class="script">lo que se te ocurre, antes de que se vaya</span></h1>
+    <p class="intro">Suelta ideas en dos segundos, escribe o dibuja a mano con el dedo o el lápiz, hazle una foto a tu cuaderno de papel, ponle a cada cosa el color que te sugiera y conecta las ideas entre sí. Todo se queda en este navegador.</p>
+  </section>
+
+  <section class="carta soltar" aria-label="Soltar una idea">
+    <label class="label" for="rapida">Suelta una idea</label>
+    <textarea class="txt" id="rapida" placeholder="Lo que sea: una frase oída en el bus, un título, una melodía tarareada en palabras… Intro guarda; Mayús+Intro hace salto de línea."></textarea>
+    <div class="fila-s">
+      <span class="label">Color</span>
+      <div class="paleta" id="paletaRapida" role="group" aria-label="Color de la idea"></div>
+      <span class="nombre-color" id="nombreRapida">Sin color</span>
+    </div>
+    <div class="fila-s">
+      <input class="txt sin" id="sinRapida" maxlength="140" placeholder="Sinestesia (opcional): suena a Fa menor, sabe a naranja amarga, áspera como lija…" aria-label="Sinestesia">
+    </div>
+    <div class="acciones-s">
+      <button class="btn" id="guardarRapida">Guardar idea</button>
+      <button class="btn contorno" id="aMano">✎ A mano o dibujo</button>
+      <label class="btn contorno" for="fotoCamara">📷 Foto del cuaderno</label>
+      <label class="btn contorno" for="fotoArchivo">Subir imagen</label>
+      <input type="file" id="fotoCamara" accept="image/*" capture="environment" hidden>
+      <input type="file" id="fotoArchivo" accept="image/*" hidden>
+    </div>
+    <p class="ayuda">Truco: escribe <code>==así==</code> para subrayar al vuelo. La foto abre la cámara del móvil; en el ordenador te deja elegir una imagen. Después de la foto puedes subrayar encima.</p>
+  </section>
+
+  <div class="pestanas" role="group" aria-label="Vistas">
+    <button data-vista="muro" aria-pressed="true">Muro</button>
+    <button data-vista="mapa" aria-pressed="false">Mapa de conexiones</button>
+    <button data-vista="recordar" aria-pressed="false">Recordar</button>
+  </div>
+
+  <section id="vMuro">
+    <div class="filtros">
+      <div class="fila-s"><input class="txt" id="buscar" type="search" placeholder="Buscar en la bitácora…" aria-label="Buscar"></div>
+      <div class="fila-s" id="filtroTipo"></div>
+      <div class="fila-s"><span class="label">Por color</span><div class="paleta" id="filtroColor"></div></div>
+      <div class="fila-s" id="filtroEtq"></div>
+    </div>
+    <div class="muro" id="muro"></div>
+  </section>
+
+  <section id="vMapa" hidden>
+    <div class="mapa-barra">
+      <button class="btn sm" id="modoConectar" aria-pressed="false">Conectar ideas</button>
+      <button class="btn contorno sm" id="soloConectadas" aria-pressed="false">Solo las conectadas</button>
+      <button class="btn contorno sm" id="ordenar">Ordenar las sueltas</button>
+      <span class="ayuda" id="ayudaMapa">Arrastra los papeles para ordenarlos. Toca uno para abrirlo.</span>
+    </div>
+    <div class="mapa-caja" id="mapaCaja"><svg id="mapa" width="1400" height="900" viewBox="0 0 1400 900" aria-label="Mapa de conexiones entre ideas"></svg></div>
+    <div id="panelEnlace"></div>
+  </section>
+
+  <section id="vRecordar" class="recordar" hidden>
+    <div>
+      <h3 class="display">Rescatar una idea</h3>
+      <p class="sub">Saca al azar algo que apuntaste hace tiempo. Cuanto más vieja, más papeletas tiene.</p>
+      <div class="botones"><button class="btn" id="rescatar">Rescatar</button></div>
+      <div id="rescatada" style="margin-top:18px"></div>
+    </div>
+    <div>
+      <h3 class="display">¿Y si estas dos se conocen?</h3>
+      <p class="sub">Dos ideas que aún no están conectadas. A veces la canción está justo en medio.</p>
+      <div id="pareja"></div>
+      <div class="botones" style="margin-top:12px"><button class="btn contorno" id="otraPareja">Otras dos</button><button class="btn" id="conectarPareja">Conectarlas</button></div>
+    </div>
+    <div>
+      <h3 class="display">Para no olvidar</h3>
+      <p class="sub">Las que marcaste con estrella.</p>
+      <div class="lista-corta" id="estrellas"></div>
+    </div>
+    <div>
+      <h3 class="display">Tal semana como esta</h3>
+      <p class="sub">Lo que apuntaste hace una semana y hace un mes.</p>
+      <div class="lista-corta" id="haceTiempo"></div>
+    </div>
+  </section>
+
+  <section style="margin-top:44px;padding-top:20px;border-top:1.5px solid var(--tinta)">
+    <p class="label">Guardar y llevar</p>
+    <p class="ayuda" style="margin:6px 0 12px">La bitácora vive en este navegador y en este dispositivo. Para pasarla a otro o no perderla, baja una copia de vez en cuando.</p>
+    <div class="botones">
+      <button class="btn contorno sm" id="bajarCopia">Bajar copia completa</button>
+      <label class="btn contorno sm" for="subirCopia" style="cursor:pointer">Recuperar copia</label>
+      <input type="file" id="subirCopia" accept="application/json,.json" hidden>
+      <button class="btn contorno sm" id="bajarTexto">Bajar las notas en texto</button>
+      <span class="guardado" id="estadoGuardado"></span>
+    </div>
+  </section>
+
+  <footer class="lab-pie"><p>AltilloLAB · Bitácora. No sube nada a ningún sitio: las fotos y los dibujos se guardan en tu navegador. Desde una nota puedes mandar el texto al Teleprompter.</p></footer>
+</main>
+
+<!-- ficha de una entrada -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="fTitulo">
+  <div class="carta ficha" id="ficha"></div>
+</div>
+
+<!-- lienzo para escribir a mano, dibujar o pintar sobre una foto -->
+<div class="lienzo" id="lienzo" role="dialog" aria-modal="true" aria-label="Lienzo">
+  <div class="herramientas">
+    <div class="grupo" role="group" aria-label="Herramienta">
+      <button class="hb" data-herr="boli" aria-pressed="true">Boli</button>
+      <button class="hb" data-herr="rotu" aria-pressed="false">Subrayar</button>
+      <button class="hb" data-herr="goma" aria-pressed="false">Goma</button>
+    </div>
+    <div class="grupo" id="tintas" role="group" aria-label="Color de la tinta"></div>
+    <div class="grupo" role="group" aria-label="Grosor">
+      <button class="hb" data-grosor="3" aria-pressed="false">Fino</button>
+      <button class="hb" data-grosor="6" aria-pressed="true">Medio</button>
+      <button class="hb" data-grosor="13" aria-pressed="false">Gordo</button>
+    </div>
+    <div class="grupo" id="grupoFondo" role="group" aria-label="Papel">
+      <button class="hb" data-fondo="liso" aria-pressed="false">Liso</button>
+      <button class="hb" data-fondo="pauta" aria-pressed="true">Pauta</button>
+      <button class="hb" data-fondo="cuadricula" aria-pressed="false">Cuadros</button>
+      <button class="hb" data-fondo="pentagrama" aria-pressed="false">Pentagrama</button>
+    </div>
+    <div class="grupo" id="grupoLimpiar" role="group" aria-label="Foto" hidden>
+      <button class="hb" id="limpiar" aria-pressed="true" title="Blanquea el papel y oscurece la tinta">Limpiar papel</button>
+      <button class="hb" id="girar" title="Girar la foto 90°">Girar ↻</button>
+    </div>
+    <div class="grupo">
+      <button class="hb" id="deshacer" title="Deshacer">↶</button>
+      <button class="hb" id="rehacer" title="Rehacer">↷</button>
+      <button class="hb" id="borrarTodo">Borrar trazos</button>
+      <button class="hb" id="cancelarLienzo">Cancelar</button>
+      <button class="hb ok" id="guardarLienzo">Guardar</button>
+    </div>
+  </div>
+  <div class="hojas" id="hojas"><div class="pila" id="pila"><canvas id="cBase"></canvas><canvas id="cTinta" class="tinta-c"></canvas><canvas id="cVivo" style="pointer-events:none"></canvas></div></div>
+  <p class="pista" id="pistaLienzo">Escribe o dibuja con el dedo, el ratón o un lápiz. «Subrayar» pinta como un rotulador fosforito.</p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+if(window.self !== window.top) document.documentElement.classList.add('incrustada');
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), 2800); }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+/* ---------- colores: cada cual decide qué significa cada uno ---------- */
+const COLORES = [
+  ['', 'Sin color'], ['#d4261a', 'Tomate'], ['#E8694F', 'Coral'], ['#F5B700', 'Mostaza'], ['#e9d36a', 'Limón'],
+  ['#6f8f3a', 'Musgo'], ['#2f7f6f', 'Agua'], ['#8fb8d0', 'Cielo'], ['#1B2845', 'Noche'], ['#7a4fa0', 'Violeta'],
+  ['#e48fb0', 'Chicle'], ['#8a5a3b', 'Tierra'], ['#17140f', 'Tinta']
+];
+const nombreColor = c => { const x = COLORES.find(k => k[0].toLowerCase() === String(c || '').toLowerCase()); return x ? x[1] : (c ? 'Tu color' : 'Sin color'); };
+const TINTAS = ['#17140f', '#d4261a', '#1B2845', '#2f7f6f', '#7a4fa0', '#F5B700', '#ffffff'];
+const MARCAS = [['amarillo', '#ffe066'], ['rosa', '#ffb3d1'], ['verde', '#a8ecc6'], ['azul', '#b5dcff']];
+const TIPOS = [['todo', 'Todo'], ['nota', 'Notas'], ['dibujo', 'A mano'], ['foto', 'Fotos'], ['estrella', '★ Para no olvidar']];
+
+/* ---------- almacenamiento: IndexedDB (con plan B en memoria) ---------- */
+let db = null, E = [], L = [], memoria = false;
+function abrirDB(){
+  return new Promise((ok, ko) => {
+    let r; try{ r = indexedDB.open('altillolab-bitacora', 1); }catch(e){ ko(e); return; }
+    r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('entradas', {keyPath:'id'}); d.createObjectStore('meta'); };
+    r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error);
+  });
+}
+function tx(store, modo, fn){
+  if(!db) return Promise.resolve(null);
+  return new Promise((ok, ko) => { const t = db.transaction(store, modo), s = t.objectStore(store); const r = fn(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => ko(t.error); });
+}
+function marcarGuardado(){ $('#estadoGuardado').textContent = memoria ? 'Ojo: este navegador no deja guardar; se perderá al cerrar.' : 'Guardado en este navegador · ' + new Date().toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'}); }
+async function guardarEntrada(e){ e.editada = Date.now(); try{ await tx('entradas', 'readwrite', s => s.put(e)); }catch(err){ memoria = true; } marcarGuardado(); }
+async function borrarEntradaDB(id){ try{ await tx('entradas', 'readwrite', s => s.delete(id)); }catch(err){} }
+async function guardarEnlaces(){ try{ await tx('meta', 'readwrite', s => s.put(L, 'enlaces')); }catch(err){ memoria = true; } marcarGuardado(); }
+
+/* ---------- utilidades de texto ---------- */
+function textoAHtml(t){
+  return esc(t).replace(/==([^=\n][^\n]*?)==/g, '<mark data-c="amarillo">$1</mark>').replace(/\n/g, '<br>');
+}
+const PERMITIDAS = new Set(['B', 'STRONG', 'I', 'EM', 'MARK', 'BR', 'DIV', 'P', 'S', 'U']);
+function limpiarHtml(html){
+  const t = document.createElement('template'); t.innerHTML = html;
+  const andar = n => {
+    [...n.childNodes].forEach(h => {
+      if(h.nodeType === 3) return;
+      if(h.nodeType !== 1){ h.remove(); return; }
+      andar(h);
+      if(!PERMITIDAS.has(h.tagName)){ h.replaceWith(...h.childNodes); return; }
+      const c = h.getAttribute('data-c');
+      [...h.attributes].forEach(a => h.removeAttribute(a.name));
+      if(h.tagName === 'MARK') h.setAttribute('data-c', MARCAS.some(m => m[0] === c) ? c : 'amarillo');
+    });
+  };
+  andar(t.content);
+  return t.innerHTML;
+}
+function textoPlano(html){ const d = document.createElement('div'); d.innerHTML = String(html || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(div|p)>/gi, '\n'); return d.textContent.replace(/\n{3,}/g, '\n\n').trim(); }
+function tituloDe(e){
+  if(e.titulo) return e.titulo;
+  const t = textoPlano(e.html).split('\n').find(Boolean);
+  if(t) return t.length > 46 ? t.slice(0, 44) + '…' : t;
+  return e.tipo === 'foto' ? 'Foto del cuaderno' : 'A mano';
+}
+const fecha = ms => new Date(ms).toLocaleDateString('es-ES', {day:'numeric', month:'short', year: new Date(ms).getFullYear() === new Date().getFullYear() ? undefined : 'numeric'});
+const hora = ms => new Date(ms).toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'});
+
+/* URLs de imágenes, con caché para no fugar memoria */
+const urls = new Map();
+function urlImg(e){
+  if(!e.img) return '';
+  const k = e.id + ':' + e.editada, v = urls.get(e.id);
+  if(v && v.k === k) return v.u;
+  if(v) URL.revokeObjectURL(v.u);
+  const u = URL.createObjectURL(e.img); urls.set(e.id, {k, u}); return u;
+}
+
+/* ---------- estado de la interfaz ---------- */
+let colorRapido = '', vista = 'muro', filtro = {tipo:'todo', color:null, etq:null, q:''};
+const enlacesDe = id => L.filter(l => l.a === id || l.b === id);
+const entrada = id => E.find(e => e.id === id);
+
+function paleta(cont, actual, attr){
+  cont.innerHTML = COLORES.map(([c, n]) => `<button class="pinta ${c ? '' : 'nada'}" style="--c:${c || 'transparent'}" ${attr}="${c}" aria-pressed="${(actual || '') === c}" title="${n}" aria-label="${n}"></button>`).join('')
+    + `<input type="color" class="pinta-libre" ${attr}-libre value="${actual && actual.startsWith('#') && actual.length === 7 ? actual : '#d4261a'}" title="Otro color" aria-label="Elegir otro color">`;
+}
+function pintarSoltar(){ paleta($('#paletaRapida'), colorRapido, 'data-rapido'); $('#nombreRapida').textContent = nombreColor(colorRapido); }
+
+/* ---------- tarjeta (muro, recordar) ---------- */
+function tarjeta(e, grande){
+  const n = enlacesDe(e.id).length;
+  const cuerpo = e.img ? `<img src="${urlImg(e)}" alt="${esc(tituloDe(e))}" loading="lazy">` + (e.html ? `<div class="cuerpo" style="margin-top:8px">${e.html}</div>` : '')
+    : `<div class="cuerpo">${e.html || ''}</div>`;
+  return `<${grande ? 'article' : 'button'} class="nota ${grande ? 'grande' : ''}" data-abrir="${e.id}" style="--c:${e.color || 'transparent'}">
+    <span class="tira ${e.color ? '' : 'vacia'}"></span>${e.estrella ? '<span class="estrella" title="Para no olvidar">★</span>' : ''}
+    <span class="cab"><span>${fecha(e.creada)} · ${hora(e.creada)}</span><span>${e.tipo === 'nota' ? 'nota' : e.tipo === 'foto' ? 'foto' : 'a mano'}</span></span>
+    ${e.titulo ? `<span class="tit">${esc(e.titulo)}</span>` : ''}
+    ${cuerpo}
+    ${e.sin ? `<p class="sinest">${esc(e.sin)}</p>` : ''}
+    ${(e.etq && e.etq.length) || n ? `<span class="pie">${(e.etq || []).map(t => `<span>#${esc(t)}</span>`).join('')}${n ? `<span>⟷ ${n}</span>` : ''}</span>` : ''}
+    ${grande ? `<div class="botones" style="margin-top:12px"><button class="btn sm" data-abrir="${e.id}">Abrir</button></div>` : ''}
+  </${grande ? 'article' : 'button'}>`;
+}
+
+/* ---------- muro ---------- */
+function cumple(e){
+  if(filtro.tipo === 'estrella' && !e.estrella) return false;
+  if(['nota', 'dibujo', 'foto'].includes(filtro.tipo) && e.tipo !== filtro.tipo) return false;
+  if(filtro.color != null && (e.color || '') !== filtro.color) return false;
+  if(filtro.etq && !(e.etq || []).includes(filtro.etq)) return false;
+  if(filtro.q){
+    const t = [e.titulo, textoPlano(e.html), e.sin, (e.etq || []).join(' ')].join(' ').toLowerCase();
+    if(!filtro.q.toLowerCase().split(/\s+/).filter(Boolean).every(p => t.includes(p))) return false;
+  }
+  return true;
+}
+function pintarMuro(){
+  $('#filtroTipo').innerHTML = TIPOS.map(([id, n]) => `<button class="chip" data-tipo="${id}" aria-pressed="${filtro.tipo === id}">${n}</button>`).join('');
+  const usados = [...new Set(E.map(e => e.color || ''))];
+  $('#filtroColor').innerHTML = `<button class="chip" data-fcolor="*" aria-pressed="${filtro.color == null}">Todos</button>` +
+    usados.map(c => `<button class="pinta ${c ? '' : 'nada'}" style="--c:${c || 'transparent'}" data-fcolor="${c}" aria-pressed="${filtro.color === c}" title="${nombreColor(c)}" aria-label="${nombreColor(c)}"></button>`).join('');
+  const etqs = [...new Set(E.flatMap(e => e.etq || []))].sort();
+  $('#filtroEtq').innerHTML = etqs.length ? `<span class="label">Etiquetas</span>` + etqs.map(t => `<button class="chip etq" data-fetq="${esc(t)}" aria-pressed="${filtro.etq === t}">#${esc(t)}</button>`).join('') : '';
+  const lista = E.filter(cumple).sort((a, b) => b.creada - a.creada);
+  $('#muro').innerHTML = lista.map(e => tarjeta(e)).join('') || `<p class="vacio">${E.length ? 'Nada con ese filtro.' : 'La bitácora está en blanco. Suelta la primera idea arriba.'}</p>`;
+}
+
+/* ---------- crear entradas ---------- */
+function nuevaEntrada(datos){
+  const ahora = Date.now();
+  return Object.assign({id:uid(), tipo:'nota', titulo:'', html:'', color:'', sin:'', etq:[], estrella:false, creada:ahora, editada:ahora, img:null, base:null, trazos:[], fondo:'pauta', W:0, H:0, limpiar:true, giro:0, mx:null, my:null}, datos);
+}
+async function guardarRapida(){
+  const t = $('#rapida').value.trim(); if(!t){ $('#rapida').focus(); return; }
+  const e = nuevaEntrada({html:textoAHtml(t), color:colorRapido, sin:$('#sinRapida').value.trim()});
+  E.push(e); await guardarEntrada(e);
+  $('#rapida').value = ''; $('#sinRapida').value = '';
+  pintarTodo(); toast('Apuntado.');
+}
+
+/* ---------- ficha ---------- */
+let abierta = null, borrarArmado = false;
+function abrirFicha(id){
+  const e = entrada(id); if(!e) return; abierta = e; borrarArmado = false;
+  const otros = E.filter(x => x.id !== id && !enlacesDe(id).some(l => l.a === x.id || l.b === x.id)).sort((a, b) => b.creada - a.creada);
+  $('#ficha').innerHTML = `
+    <div class="ficha-cab">
+      <input class="tit" id="fTitulo" placeholder="Título (opcional)" value="${esc(e.titulo)}" maxlength="80" aria-label="Título">
+      <button class="btn contorno sm estrella-btn" id="fEstrella" aria-pressed="${!!e.estrella}">★ Para no olvidar</button>
+      <button class="icono" id="fCerrar" aria-label="Cerrar">✕</button>
+    </div>
+    <p class="label" style="opacity:.7">${e.tipo === 'nota' ? 'Nota' : e.tipo === 'foto' ? 'Foto' : 'A mano'} · ${fecha(e.creada)}, ${hora(e.creada)}</p>
+    <div class="ficha-dos">
+      <div>
+        ${e.img ? `<div class="ficha-img"><img src="${urlImg(e)}" alt=""></div>
+          <div class="botones" style="margin:10px 0 14px"><button class="btn sm" id="fPintar">✎ Escribir o subrayar encima</button><button class="btn contorno sm" id="fBajarImg">Bajar imagen</button></div>
+          <p class="label" style="margin-bottom:6px">Pasa a limpio lo que pone (opcional)</p>` : ''}
+        <div class="barra-txt" role="group" aria-label="Subrayar">
+          <span class="label">Subrayar</span>
+          ${MARCAS.map(([n, c]) => `<button class="marca-btn" data-marca="${n}" style="background:${c}" title="Subrayar en ${n}" aria-label="Subrayar en ${n}">A</button>`).join('')}
+          <button class="btn contorno sm" data-marca="quitar">Quitar</button>
+          <button class="btn contorno sm" data-negrita>Negrita</button>
+        </div>
+        <div class="editor" id="fEditor" contenteditable="true" data-vacio="${e.img ? 'Copia aquí el texto de la foto, o lo que te sugiere…' : 'Escribe…'}">${e.html || ''}</div>
+      </div>
+      <div class="meta">
+        <div class="campo"><span class="label">Color</span><div class="paleta" id="fPaleta"></div><span class="nombre-color" id="fNombreColor">${nombreColor(e.color)}</span></div>
+        <label class="campo"><span class="label">Sinestesia</span><input class="txt" id="fSin" value="${esc(e.sin)}" maxlength="140" placeholder="¿A qué suena, sabe, huele? ¿Qué textura tiene?"></label>
+        <label class="campo"><span class="label">Etiquetas (separadas por comas)</span><input class="txt" id="fEtq" value="${esc((e.etq || []).join(', '))}" placeholder="estribillo, deseo, la abuela"></label>
+        <div class="campo"><span class="label">Conectada con</span>
+          <div class="conexiones">${enlacesDe(id).map(l => { const o = entrada(l.a === id ? l.b : l.a); return o ? `<button class="chip" data-abrir="${o.id}">${esc(tituloDe(o))}${l.txt ? `<small>· ${esc(l.txt)}</small>` : ''}</button>` : ''; }).join('') || '<span class="ayuda">Todavía con nada.</span>'}</div>
+          ${otros.length ? `<div class="conectar"><select class="txt" id="fOtra" aria-label="Conectar con otra idea">${otros.map(o => `<option value="${o.id}">${esc(tituloDe(o))}</option>`).join('')}</select><button class="btn contorno sm" id="fConectar">Conectar</button><input class="txt" id="fPorque" maxlength="60" placeholder="Qué las une (opcional)"></div>` : ''}
+        </div>
+        <div class="botones">
+          <button class="btn" id="fGuardar">Guardar</button>
+          <button class="btn contorno sm" id="fTele">Llevar al Teleprompter</button>
+          <button class="btn contorno sm peligro" id="fBorrar">Borrar</button>
+        </div>
+      </div>
+    </div>`;
+  paleta($('#fPaleta'), e.color, 'data-fcol');
+  $('#modal').classList.add('abierto'); document.body.style.overflow = 'hidden';
+}
+function leerFicha(){
+  const e = abierta; if(!e) return;
+  e.titulo = $('#fTitulo').value.trim();
+  e.html = limpiarHtml($('#fEditor').innerHTML);
+  if(!textoPlano(e.html)) e.html = '';
+  e.sin = $('#fSin').value.trim();
+  e.etq = [...new Set($('#fEtq').value.split(',').map(s => s.trim().replace(/^#/, '')).filter(Boolean))];
+}
+async function cerrarFicha(guardar){
+  if(abierta && guardar){ leerFicha(); await guardarEntrada(abierta); }
+  abierta = null; $('#modal').classList.remove('abierto'); document.body.style.overflow = ''; pintarTodo();
+}
+function subrayar(color){
+  const s = getSelection(), ed = $('#fEditor');
+  if(!s.rangeCount || s.isCollapsed || !ed.contains(s.anchorNode)){ toast('Selecciona primero el trozo de texto.'); return; }
+  const r = s.getRangeAt(0);
+  if(color === 'quitar'){
+    ed.querySelectorAll('mark').forEach(m => { if(r.intersectsNode(m)) m.replaceWith(...m.childNodes); });
+    ed.normalize(); return;
+  }
+  const m = document.createElement('mark'); m.dataset.c = color;
+  try{ r.surroundContents(m); }catch(err){ m.appendChild(r.extractContents()); m.querySelectorAll('mark').forEach(x => x.replaceWith(...x.childNodes)); r.insertNode(m); }
+  s.removeAllRanges();
+}
+
+/* ---------- enlaces ---------- */
+async function conectar(a, b, txt){
+  if(a === b || L.some(l => (l.a === a && l.b === b) || (l.a === b && l.b === a))) return false;
+  L.push({id:uid(), a, b, txt:txt || ''}); await guardarEnlaces(); return true;
+}
+
+/* ---------- mapa de conexiones ---------- */
+const MW = 1400, MH = 900, NW = 180;
+let modoConectar = false, primero = null, soloConectadas = false, enlaceSel = null, arrastre = null;
+function altoNodo(e){ return e.img ? 128 : 56; }
+function colocar(e, k){
+  const ang = k * 2.39996, r = 70 + 34 * Math.sqrt(k) * 3;
+  e.mx = Math.max(10, Math.min(MW - NW - 10, MW / 2 - NW / 2 + Math.cos(ang) * r * 1.4));
+  e.my = Math.max(10, Math.min(MH - 140, MH / 2 - 30 + Math.sin(ang) * r * .8));
+}
+function cortar(t, n){ return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+function pintarMapa(){
+  const visibles = E.filter(e => !soloConectadas || enlacesDe(e.id).length);
+  let k = 0; visibles.forEach(e => { if(e.mx == null){ colocar(e, k++ + E.length % 7); guardarEntrada(e); } });
+  const svg = $('#mapa'); const ids = new Set(visibles.map(e => e.id));
+  const centro = e => [e.mx + NW / 2, e.my + altoNodo(e) / 2];
+  svg.innerHTML = L.filter(l => ids.has(l.a) && ids.has(l.b)).map(l => {
+    const [x1, y1] = centro(entrada(l.a)), [x2, y2] = centro(entrada(l.b));
+    return `<g class="enlace ${enlaceSel === l.id ? 'sel' : ''}" data-enlace="${l.id}"><line class="toque" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="ver" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>${l.txt ? `<text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 6}" text-anchor="middle">${esc(cortar(l.txt, 34))}</text>` : ''}</g>`;
+  }).join('') + visibles.map(e => {
+    const h = altoNodo(e);
+    return `<g class="nodo ${primero === e.id ? 'primero' : ''}" data-nodo="${e.id}" transform="translate(${e.mx},${e.my})">
+      <rect class="fondo" width="${NW}" height="${h}"/>
+      <rect width="8" height="${h}" fill="${e.color || '#b6aa92'}"/>
+      ${e.img ? `<image href="${urlImg(e)}" x="14" y="6" width="${NW - 20}" height="${h - 40}" preserveAspectRatio="xMidYMid slice"/>` : ''}
+      <text x="16" y="${h - 22}">${esc(cortar(tituloDe(e), 20))}</text>
+      <text class="fecha" x="16" y="${h - 8}">${fecha(e.creada)}${e.estrella ? ' ★' : ''}</text>
+    </g>`;
+  }).join('');
+  if(!visibles.length) svg.innerHTML = `<text x="40" y="60" style="font:italic 22px var(--serif);fill:#6d6352">${soloConectadas ? 'Aún no hay ideas conectadas.' : 'Cuando apuntes ideas aparecerán aquí.'}</text>`;
+  $('#modoConectar').setAttribute('aria-pressed', modoConectar);
+  $('#modoConectar').textContent = modoConectar ? 'Conectando: toca dos ideas' : 'Conectar ideas';
+  $('#soloConectadas').setAttribute('aria-pressed', soloConectadas);
+  $('#ayudaMapa').textContent = modoConectar ? (primero ? 'Ahora toca la segunda idea.' : 'Toca la primera idea.') : 'Arrastra los papeles para ordenarlos. Toca uno para abrirlo y una línea para nombrar la conexión.';
+  pintarPanelEnlace();
+}
+function pintarPanelEnlace(){
+  const l = L.find(x => x.id === enlaceSel), p = $('#panelEnlace');
+  if(!l){ p.innerHTML = ''; return; }
+  const a = entrada(l.a), b = entrada(l.b);
+  p.innerHTML = `<div class="panel-enlace"><b>${esc(tituloDe(a))} ⟷ ${esc(tituloDe(b))}</b>
+    <input class="txt" id="txtEnlace" value="${esc(l.txt)}" maxlength="60" placeholder="Qué las une">
+    <button class="btn sm" id="guardarEnlace">Guardar</button><button class="btn contorno sm" id="quitarEnlace">Quitar conexión</button><button class="btn contorno sm" id="cerrarEnlace">Cerrar</button></div>`;
+}
+function puntoSvg(ev){ const r = $('#mapa').getBoundingClientRect(); return [(ev.clientX - r.left) * MW / r.width, (ev.clientY - r.top) * MH / r.height]; }
+$('#mapa').addEventListener('pointerdown', ev => {
+  const g = ev.target.closest('[data-nodo]');
+  if(g){ const e = entrada(g.dataset.nodo), [x, y] = puntoSvg(ev); arrastre = {e, dx:x - e.mx, dy:y - e.my, x0:x, y0:y, mov:false, g}; g.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
+  const l = ev.target.closest('[data-enlace]');
+  if(l){ enlaceSel = l.dataset.enlace; pintarMapa(); }
+});
+$('#mapa').addEventListener('pointermove', ev => {
+  if(!arrastre) return;
+  const [x, y] = puntoSvg(ev);
+  if(Math.hypot(x - arrastre.x0, y - arrastre.y0) > 5) arrastre.mov = true;
+  if(!arrastre.mov) return;
+  const e = arrastre.e;
+  e.mx = Math.max(0, Math.min(MW - NW, x - arrastre.dx)); e.my = Math.max(0, Math.min(MH - altoNodo(e), y - arrastre.dy));
+  arrastre.g.setAttribute('transform', `translate(${e.mx},${e.my})`);
+  $$(`#mapa [data-enlace]`).forEach(gl => {
+    const lk = L.find(z => z.id === gl.dataset.enlace); if(!lk || (lk.a !== e.id && lk.b !== e.id)) return;
+    const A = entrada(lk.a), B = entrada(lk.b), x1 = A.mx + NW / 2, y1 = A.my + altoNodo(A) / 2, x2 = B.mx + NW / 2, y2 = B.my + altoNodo(B) / 2;
+    gl.querySelectorAll('line').forEach(ln => { ln.setAttribute('x1', x1); ln.setAttribute('y1', y1); ln.setAttribute('x2', x2); ln.setAttribute('y2', y2); });
+    const t = gl.querySelector('text'); if(t){ t.setAttribute('x', (x1 + x2) / 2); t.setAttribute('y', (y1 + y2) / 2 - 6); }
+  });
+});
+async function soltarNodo(){
+  if(!arrastre) return; const a = arrastre; arrastre = null;
+  if(a.mov){ guardarEntrada(a.e); return; }
+  if(modoConectar){
+    if(!primero){ primero = a.e.id; pintarMapa(); return; }
+    if(primero === a.e.id){ primero = null; pintarMapa(); return; }
+    const hecho = await conectar(primero, a.e.id); const nuevo = L[L.length - 1];
+    primero = null; enlaceSel = hecho ? nuevo.id : null; pintarMapa();
+    toast(hecho ? 'Conectadas. Ponle nombre a la conexión si quieres.' : 'Esas dos ya estaban conectadas.');
+    if(hecho) setTimeout(() => { const i = $('#txtEnlace'); if(i) i.focus(); }, 50);
+    return;
+  }
+  abrirFicha(a.e.id);
+}
+$('#mapa').addEventListener('pointerup', soltarNodo);
+$('#mapa').addEventListener('pointercancel', () => { arrastre = null; });
+
+/* ---------- recordar ---------- */
+let pareja = null;
+function rescatar(){
+  if(!E.length){ $('#rescatada').innerHTML = '<p class="vacio">Aún no hay nada que rescatar.</p>'; return; }
+  const ahora = Date.now(), pesos = E.map(e => 1 + (ahora - e.creada) / 864e5);
+  let r = Math.random() * pesos.reduce((a, b) => a + b, 0), k = 0;
+  while(r > pesos[k]){ r -= pesos[k]; k++; }
+  $('#rescatada').innerHTML = tarjeta(E[Math.min(k, E.length - 1)], true);
+}
+function nuevaPareja(){
+  pareja = null;
+  const libres = [];
+  for(let i = 0; i < E.length; i++) for(let j = i + 1; j < E.length; j++){
+    const a = E[i].id, b = E[j].id;
+    if(!L.some(l => (l.a === a && l.b === b) || (l.a === b && l.b === a))) libres.push([a, b]);
+  }
+  if(libres.length) pareja = libres[Math.floor(Math.random() * libres.length)];
+  $('#pareja').innerHTML = pareja ? `<div class="pareja">${tarjeta(entrada(pareja[0]))}<span class="y">y</span>${tarjeta(entrada(pareja[1]))}</div>` : '<p class="vacio">Hacen falta al menos dos ideas sin conectar.</p>';
+  $('#conectarPareja').hidden = !pareja;
+}
+function pintarRecordar(){
+  if(!$('#rescatada').innerHTML) rescatar();
+  if(!pareja || !entrada(pareja[0]) || !entrada(pareja[1])) nuevaPareja();
+  const est = E.filter(e => e.estrella).sort((a, b) => b.creada - a.creada);
+  $('#estrellas').innerHTML = est.map(e => tarjeta(e)).join('') || '<p class="vacio">Marca con ★ lo que no quieras perder de vista.</p>';
+  const ahora = Date.now(), dias = e => (ahora - e.creada) / 864e5;
+  const hace = E.filter(e => (dias(e) >= 6 && dias(e) <= 8) || (dias(e) >= 27 && dias(e) <= 33));
+  $('#haceTiempo').innerHTML = hace.map(e => tarjeta(e)).join('') || '<p class="vacio">Nada de hace una semana ni de hace un mes. Vuelve otro día.</p>';
+}
+
+/* ---------- vistas ---------- */
+function pintarTodo(){
+  if(vista === 'muro') pintarMuro();
+  if(vista === 'mapa') pintarMapa();
+  if(vista === 'recordar') pintarRecordar();
+}
+function verVista(v){
+  vista = v;
+  $$('.pestanas button').forEach(b => b.setAttribute('aria-pressed', b.dataset.vista === v));
+  $('#vMuro').hidden = v !== 'muro'; $('#vMapa').hidden = v !== 'mapa'; $('#vRecordar').hidden = v !== 'recordar';
+  try{ localStorage.setItem('altillolab-bitacora-vista', v); }catch(e){}
+  pintarTodo();
+  if(v === 'mapa' && E.length){ // centrar el mapa en las ideas (en el móvil se ve solo un trozo)
+    const caja = $('#mapaCaja'), xs = E.filter(e => e.mx != null), k = caja.clientWidth / MW > 1 ? 1 : $('#mapa').getBoundingClientRect().width / MW;
+    if(xs.length){ const cx = xs.reduce((a, e) => a + e.mx + NW / 2, 0) / xs.length, cy = xs.reduce((a, e) => a + e.my + 40, 0) / xs.length;
+      caja.scrollLeft = cx * k - caja.clientWidth / 2; caja.scrollTop = cy * k - caja.clientHeight / 2; }
+  }
+}
+
+/* ================= LIENZO: a mano, dibujo y fotos ================= */
+const cB = $('#cBase'), cT = $('#cTinta'), cV = $('#cVivo');
+const xB = cB.getContext('2d'), xT = cT.getContext('2d'), xV = cV.getContext('2d');
+let lz = null; // {entrada|null, W, H, foto:Image|null, trazos, rehacer, fondo, limpiar, giro}
+let herr = 'boli', tinta = '#17140f', grosor = 6, trazo = null, punteroActivo = null;
+const PAPEL = '#fbf7ec';
+
+function pintarHerramientas(){
+  $('#tintas').innerHTML = TINTAS.map(c => `<button class="hb tinta" data-tinta="${c}" style="--c:${c}" aria-pressed="${tinta === c}" aria-label="Tinta ${c}"></button>`).join('');
+  $$('[data-herr]').forEach(b => b.setAttribute('aria-pressed', b.dataset.herr === herr));
+  $$('[data-grosor]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.grosor === grosor));
+  if(lz){
+    $$('[data-fondo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fondo === lz.fondo));
+    $('#grupoFondo').hidden = !!lz.foto; $('#grupoLimpiar').hidden = !lz.foto;
+    $('#limpiar').setAttribute('aria-pressed', !!lz.limpiar);
+    $('#deshacer').disabled = !lz.trazos.length; $('#rehacer').disabled = !lz.rehacer.length;
+  }
+}
+function ajustarPila(){
+  // la hoja cabe entera en la pantalla, sin deformarse
+  const caja = $('#hojas').getBoundingClientRect(), r = lz.W / lz.H;
+  let w = caja.width - 20, h = w / r;
+  if(h > caja.height - 20){ h = caja.height - 20; w = h * r; }
+  const p = $('#pila'); p.style.width = Math.max(50, w) + 'px'; p.style.height = Math.max(50, h) + 'px';
+  cB.style.width = cB.style.height = '100%';
+}
+function pintarFondo(){
+  const W = lz.W, H = lz.H;
+  xB.setTransform(1, 0, 0, 1, 0, 0); xB.clearRect(0, 0, W, H);
+  if(lz.foto){
+    xB.save();
+    if(lz.giro % 180){ xB.translate(W / 2, H / 2); xB.rotate(lz.giro * Math.PI / 180); xB.drawImage(lz.foto, -H / 2, -W / 2, H, W); }
+    else{ xB.translate(W / 2, H / 2); xB.rotate(lz.giro * Math.PI / 180); xB.drawImage(lz.foto, -W / 2, -H / 2, W, H); }
+    xB.restore();
+    if(lz.limpiar) limpiarPapel(xB, W, H);
+    return;
+  }
+  xB.fillStyle = PAPEL; xB.fillRect(0, 0, W, H);
+  xB.strokeStyle = 'rgba(120,105,80,.28)'; xB.lineWidth = 1.5;
+  if(lz.fondo === 'pauta'){
+    for(let y = 110; y < H - 30; y += 58){ xB.beginPath(); xB.moveTo(40, y); xB.lineTo(W - 40, y); xB.stroke(); }
+    xB.strokeStyle = 'rgba(212,38,26,.35)'; xB.beginPath(); xB.moveTo(110, 30); xB.lineTo(110, H - 30); xB.stroke();
+  }else if(lz.fondo === 'cuadricula'){
+    for(let x = 40; x < W; x += 44){ xB.beginPath(); xB.moveTo(x, 0); xB.lineTo(x, H); xB.stroke(); }
+    for(let y = 40; y < H; y += 44){ xB.beginPath(); xB.moveTo(0, y); xB.lineTo(W, y); xB.stroke(); }
+  }else if(lz.fondo === 'pentagrama'){
+    xB.strokeStyle = 'rgba(60,50,35,.45)';
+    for(let y0 = 120; y0 < H - 120; y0 += 150) for(let i = 0; i < 5; i++){ const y = y0 + i * 14; xB.beginPath(); xB.moveTo(50, y); xB.lineTo(W - 50, y); xB.stroke(); }
+  }
+}
+function limpiarPapel(ctx, W, H){
+  // «modo escáner»: estira los niveles para que el papel quede blanco y la tinta oscura
+  const im = ctx.getImageData(0, 0, W, H), d = im.data, hist = new Uint32Array(256);
+  for(let i = 0; i < d.length; i += 4) hist[(d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8]++;
+  const total = W * H; let acc = 0, lo = 0, hi = 255;
+  for(let v = 0; v < 256; v++){ acc += hist[v]; if(acc > total * .004){ lo = v; break; } }
+  acc = 0; for(let v = 255; v >= 0; v--){ acc += hist[v]; if(acc > total * .4){ hi = v; break; } }
+  hi = Math.max(hi * .96, 60); lo = Math.max(0, Math.min(lo, hi - 70)); // el papel (lo más común y claro) pasa a blanco
+  const k = 255 / (hi - lo);
+  for(let i = 0; i < d.length; i += 4){
+    const y = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
+    for(let c = 0; c < 3; c++){ const v = (d[i + c] * .45 + y * .55 - lo) * k; d[i + c] = v < 0 ? 0 : v > 255 ? 255 : v; }
+  }
+  ctx.putImageData(im, 0, 0);
+}
+function anchoDe(t, pr){ return t.h === 'boli' ? t.w * (t.pen ? .35 + pr * 1.3 : 1) : t.h === 'rotu' ? t.w * 4.5 : t.w * 3.5; }
+function trazoEntero(ctx, t){
+  // rotulador y goma: un solo camino suavizado (así el fosforito no se oscurece donde se pisa)
+  const p = t.p; if(!p.length) return;
+  ctx.save();
+  ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = anchoDe(t, .5);
+  if(t.h === 'goma'){ ctx.globalCompositeOperation = 'destination-out'; ctx.strokeStyle = '#000'; }
+  else{ ctx.strokeStyle = t.c; ctx.globalAlpha = .38; ctx.lineCap = 'butt'; }
+  ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
+  if(p.length === 1) ctx.lineTo(p[0][0] + .1, p[0][1]);
+  for(let i = 1; i < p.length - 1; i++){ const mx = (p[i][0] + p[i + 1][0]) / 2, my = (p[i][1] + p[i + 1][1]) / 2; ctx.quadraticCurveTo(p[i][0], p[i][1], mx, my); }
+  if(p.length > 1) ctx.lineTo(p[p.length - 1][0], p[p.length - 1][1]);
+  ctx.stroke(); ctx.restore();
+}
+function tramoBoli(ctx, t, i){
+  const p = t.p, a = p[Math.max(0, i - 1)], b = p[i];
+  ctx.save(); ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = t.c; ctx.fillStyle = t.c;
+  ctx.lineWidth = anchoDe(t, b[2]);
+  ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); if(i === 0) ctx.lineTo(b[0] + .1, b[1]); ctx.stroke(); ctx.restore();
+}
+function pintarTrazo(ctx, t){ if(t.h === 'boli') for(let i = 0; i < t.p.length; i++) tramoBoli(ctx, t, i); else trazoEntero(ctx, t); }
+function repintarTinta(){ xT.clearRect(0, 0, lz.W, lz.H); lz.trazos.forEach(t => pintarTrazo(xT, t)); pintarHerramientas(); }
+function punto(ev){ const r = cT.getBoundingClientRect(); return [(ev.clientX - r.left) * lz.W / r.width, (ev.clientY - r.top) * lz.H / r.height, ev.pressure || .5]; }
+
+cT.addEventListener('pointerdown', ev => {
+  if(punteroActivo != null) return; // un dedo cada vez (la palma no pinta)
+  if(ev.pointerType === 'mouse' && ev.button !== 0) return;
+  punteroActivo = ev.pointerId; cT.setPointerCapture(ev.pointerId); ev.preventDefault();
+  trazo = {h:herr, c:tinta, w:grosor, pen:ev.pointerType === 'pen', p:[punto(ev)]};
+  if(herr === 'boli') tramoBoli(xT, trazo, 0); else if(herr === 'goma') trazoEntero(xT, trazo); else trazoEntero(xV, trazo);
+});
+cT.addEventListener('pointermove', ev => {
+  if(ev.pointerId !== punteroActivo || !trazo) return;
+  const evs = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [ev];
+  (evs.length ? evs : [ev]).forEach(e2 => {
+    trazo.p.push(punto(e2));
+    if(trazo.h === 'boli') tramoBoli(xT, trazo, trazo.p.length - 1);
+  });
+  if(trazo.h === 'goma'){ const n = trazo.p.length; trazoEntero(xT, {h:'goma', w:trazo.w, p:trazo.p.slice(Math.max(0, n - 4))}); }
+  if(trazo.h === 'rotu'){ xV.clearRect(0, 0, lz.W, lz.H); trazoEntero(xV, trazo); }
+});
+function acabarTrazo(ev){
+  if(ev.pointerId !== punteroActivo) return;
+  punteroActivo = null; if(!trazo) return;
+  // simplificar: quitar puntos casi iguales para guardar menos
+  trazo.p = trazo.p.filter((q, i, a) => !i || i === a.length - 1 || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) > .8).map(q => [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10, Math.round(q[2] * 100) / 100]);
+  lz.trazos.push(trazo); lz.rehacer = [];
+  if(trazo.h === 'rotu'){ xV.clearRect(0, 0, lz.W, lz.H); trazoEntero(xT, trazo); }
+  if(trazo.h === 'goma') repintarTinta();
+  trazo = null; pintarHerramientas();
+}
+cT.addEventListener('pointerup', acabarTrazo);
+cT.addEventListener('pointercancel', acabarTrazo);
+
+function cargarImagen(blob){
+  return new Promise((ok, ko) => { const u = URL.createObjectURL(blob), im = new Image(); im.onload = () => { ok(im); setTimeout(() => URL.revokeObjectURL(u), 1000); }; im.onerror = () => { URL.revokeObjectURL(u); ko(new Error('imagen')); }; im.src = u; });
+}
+async function reducir(file){
+  // la foto se guarda a 1600 px como mucho: suficiente para leer la letra y no llena el navegador
+  const im = await cargarImagen(file), max = 1600, k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+  const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+  c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+  return new Promise(ok => c.toBlob(ok, 'image/jpeg', .9));
+}
+async function abrirLienzo(e, fotoBlob){
+  let foto = null, base = fotoBlob || (e && e.base) || null;
+  if(base){ try{ foto = await cargarImagen(base); }catch(err){ toast('No se pudo abrir la imagen.'); return; } }
+  const vertical = innerWidth < innerHeight;
+  lz = {e:e || null, base, foto, trazos:e ? JSON.parse(JSON.stringify(e.trazos || [])) : [], rehacer:[], fondo:e ? e.fondo || 'pauta' : 'pauta', limpiar:e ? e.limpiar !== false : true, giro:e ? e.giro || 0 : 0};
+  dimensionar(vertical);
+  $('#lienzo').classList.add('abierto'); document.body.style.overflow = 'hidden';
+  $('#pistaLienzo').textContent = foto ? 'Subraya o escribe encima de la foto. «Limpiar papel» blanquea la hoja para que se lea mejor.' : 'Escribe o dibuja con el dedo, el ratón o un lápiz. «Subrayar» pinta como un fosforito.';
+  ajustarPila(); pintarFondo(); repintarTinta();
+}
+function dimensionar(vertical){
+  if(lz.foto){ const w = lz.foto.naturalWidth, h = lz.foto.naturalHeight; [lz.W, lz.H] = lz.giro % 180 ? [h, w] : [w, h]; }
+  else if(lz.e && lz.e.W){ lz.W = lz.e.W; lz.H = lz.e.H; }
+  else [lz.W, lz.H] = vertical ? [1200, 1600] : [1600, 1100];
+  [cB, cT, cV].forEach(c => { c.width = lz.W; c.height = lz.H; });
+}
+function cerrarLienzo(){ lz = null; $('#lienzo').classList.remove('abierto'); if(!$('#modal').classList.contains('abierto')) document.body.style.overflow = ''; }
+async function guardarLienzo(){
+  if(!lz.foto && !lz.trazos.length){ toast('La hoja está en blanco.'); return; }
+  const c = document.createElement('canvas'); c.width = lz.W; c.height = lz.H;
+  const x = c.getContext('2d'); x.drawImage(cB, 0, 0); x.drawImage(cT, 0, 0);
+  const img = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .88));
+  let e = lz.e;
+  const datos = {img, base:lz.base, trazos:lz.trazos, fondo:lz.fondo, limpiar:lz.limpiar, giro:lz.giro, W:lz.W, H:lz.H, tipo:lz.foto ? 'foto' : 'dibujo'};
+  if(e) Object.assign(e, datos);
+  else{ e = nuevaEntrada(Object.assign(datos, {color:colorRapido, sin:$('#sinRapida').value.trim(), html:$('#rapida').value.trim() ? textoAHtml($('#rapida').value.trim()) : ''})); E.push(e); $('#rapida').value = ''; $('#sinRapida').value = ''; }
+  await guardarEntrada(e);
+  const deFicha = abierta && abierta.id === e.id;
+  cerrarLienzo();
+  if(deFicha) abrirFicha(e.id); else { pintarTodo(); toast(datos.tipo === 'foto' ? 'Foto guardada en la bitácora.' : 'Guardado en la bitácora.'); }
+}
+async function fotoElegida(input){
+  const f = input.files && input.files[0]; input.value = ''; if(!f) return;
+  try{ const b = await reducir(f); abrirLienzo(null, b); }catch(err){ toast('No se pudo leer esa imagen.'); }
+}
+
+/* ---------- copias ---------- */
+const blobADatos = b => new Promise(ok => { if(!b){ ok(null); return; } const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
+const datosABlob = async d => d ? (await fetch(d)).blob() : null;
+function bajar(nombre, contenido, tipo){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([contenido], {type:tipo})); a.download = nombre;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+async function bajarCopia(){
+  const ent = await Promise.all(E.map(async e => Object.assign({}, e, {img:await blobADatos(e.img), base:await blobADatos(e.base)})));
+  bajar(`bitacora-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({app:'altillolab-bitacora', version:1, entradas:ent, enlaces:L}), 'application/json');
+  toast('Copia bajada. Guárdala donde no se pierda.');
+}
+async function subirCopia(input){
+  const f = input.files && input.files[0]; input.value = ''; if(!f) return;
+  try{
+    const j = JSON.parse(await f.text()); if(j.app !== 'altillolab-bitacora') throw new Error('no es una copia');
+    let n = 0;
+    for(const x of j.entradas || []){
+      const e = nuevaEntrada(Object.assign({}, x, {img:await datosABlob(x.img), base:await datosABlob(x.base)}));
+      const k = E.findIndex(y => y.id === e.id); if(k >= 0) E[k] = e; else E.push(e);
+      await tx('entradas', 'readwrite', s => s.put(e)).catch(() => {}); n++;
+    }
+    (j.enlaces || []).forEach(l => { if(!L.some(m => m.id === l.id || (m.a === l.a && m.b === l.b) || (m.a === l.b && m.b === l.a))) L.push(l); });
+    await guardarEnlaces(); pintarTodo(); toast(`Recuperadas ${n} entradas.`);
+  }catch(err){ toast('Ese archivo no es una copia de la Bitácora.'); }
+}
+function bajarTexto(){
+  const t = E.slice().sort((a, b) => a.creada - b.creada).map(e => {
+    const txt = textoPlano(e.html);
+    return `## ${tituloDe(e)}\n${fecha(e.creada)}, ${hora(e.creada)}${e.color ? ' · ' + nombreColor(e.color) : ''}${e.estrella ? ' · ★' : ''}\n\n${txt || (e.img ? '(imagen)' : '')}${e.sin ? `\n\n_Sinestesia: ${e.sin}_` : ''}${(e.etq || []).length ? '\n\n' + e.etq.map(x => '#' + x).join(' ') : ''}\n`;
+  }).join('\n');
+  bajar(`bitacora-${new Date().toISOString().slice(0, 10)}.md`, `# Bitácora\n\n${t}`, 'text/markdown');
+}
+
+/* ---------- clics ---------- */
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('button, [data-abrir]'); if(!b) return;
+  const d = b.dataset;
+  if(d.rapido !== undefined){ colorRapido = d.rapido; pintarSoltar(); return; }
+  if(d.fcol !== undefined && abierta){ abierta.color = d.fcol; paleta($('#fPaleta'), abierta.color, 'data-fcol'); $('#fNombreColor').textContent = nombreColor(abierta.color); return; }
+  if(d.vista){ verVista(d.vista); return; }
+  if(d.tipo){ filtro.tipo = d.tipo; pintarMuro(); return; }
+  if(d.fcolor !== undefined){ filtro.color = d.fcolor === '*' ? null : (filtro.color === d.fcolor ? null : d.fcolor); pintarMuro(); return; }
+  if(d.fetq !== undefined){ filtro.etq = filtro.etq === d.fetq ? null : d.fetq; pintarMuro(); return; }
+  if(d.marca){ subrayar(d.marca); return; }
+  if(d.negrita !== undefined){ document.execCommand('bold'); return; }
+  if(d.herr){ herr = d.herr; if(herr === 'rotu' && ['#17140f', '#1B2845', '#ffffff'].includes(tinta)) tinta = '#F5B700'; pintarHerramientas(); return; }
+  if(d.tinta){ tinta = d.tinta; pintarHerramientas(); return; }
+  if(d.grosor){ grosor = +d.grosor; pintarHerramientas(); return; }
+  if(d.fondo && lz){ lz.fondo = d.fondo; pintarFondo(); pintarHerramientas(); return; }
+  if(d.abrir && !b.closest('.ficha .conexiones') && b.tagName !== 'BUTTON' && b.closest('article')) return;
+  if(d.abrir){ if(abierta){ leerFicha(); await guardarEntrada(abierta); } abrirFicha(d.abrir); return; }
+  switch(b.id){
+    case 'guardarRapida': guardarRapida(); break;
+    case 'aMano': abrirLienzo(null); break;
+    case 'fCerrar': cerrarFicha(true); break;
+    case 'fGuardar': await cerrarFicha(true); toast('Guardado.'); break;
+    case 'fEstrella': abierta.estrella = !abierta.estrella; b.setAttribute('aria-pressed', abierta.estrella); break;
+    case 'fPintar': leerFicha(); await guardarEntrada(abierta); abrirLienzo(abierta); break;
+    case 'fBajarImg': if(abierta && abierta.img){ bajar(`bitacora-${abierta.id}.jpg`, abierta.img, 'image/jpeg'); } break;
+    case 'fConectar': { const o = $('#fOtra').value, ok = await conectar(abierta.id, o, $('#fPorque').value.trim()); leerFicha(); await guardarEntrada(abierta); abrirFicha(abierta.id); if(ok) toast('Conectadas.'); break; }
+    case 'fTele': {
+      leerFicha(); const t = textoPlano(abierta.html);
+      if(!t){ toast('Esta entrada no tiene texto. Si es una foto, pásala a limpio en el recuadro.'); break; }
+      try{ localStorage.setItem('altillolab-letra-entrante', JSON.stringify({texto:t, titulo:tituloDe(abierta), origen:'Bitácora', cuando:Date.now()})); toast('Listo: abre el Teleprompter y toca «Usarlo en una canción nueva».'); }catch(err){ toast('Este navegador no deja pasar el texto.'); }
+      break;
+    }
+    case 'fBorrar':
+      if(!borrarArmado){ borrarArmado = true; b.textContent = '¿Seguro? Toca otra vez'; b.classList.add('confirmar'); setTimeout(() => { borrarArmado = false; if(b.isConnected){ b.textContent = 'Borrar'; b.classList.remove('confirmar'); } }, 3500); break; }
+      { const id = abierta.id; E = E.filter(e => e.id !== id); L = L.filter(l => l.a !== id && l.b !== id); await borrarEntradaDB(id); await guardarEnlaces(); abierta = null; $('#modal').classList.remove('abierto'); document.body.style.overflow = ''; pintarTodo(); toast('Borrada.'); }
+      break;
+    case 'modoConectar': modoConectar = !modoConectar; primero = null; pintarMapa(); break;
+    case 'soloConectadas': soloConectadas = !soloConectadas; pintarMapa(); break;
+    case 'ordenar': { const sueltas = E.filter(e => !enlacesDe(e.id).length); sueltas.forEach((e, k) => { e.mx = 20 + (k % 6) * (NW + 14); e.my = MH - 150 - Math.floor(k / 6) * 140; if(e.my < 10) e.my = 10; guardarEntrada(e); }); pintarMapa(); toast('Las sueltas, abajo en fila.'); break; }
+    case 'guardarEnlace': { const l = L.find(x => x.id === enlaceSel); if(l){ l.txt = $('#txtEnlace').value.trim(); await guardarEnlaces(); pintarMapa(); } break; }
+    case 'quitarEnlace': L = L.filter(x => x.id !== enlaceSel); enlaceSel = null; await guardarEnlaces(); pintarMapa(); break;
+    case 'cerrarEnlace': enlaceSel = null; pintarMapa(); break;
+    case 'rescatar': rescatar(); break;
+    case 'otraPareja': nuevaPareja(); break;
+    case 'conectarPareja': if(pareja){ await conectar(pareja[0], pareja[1], ''); toast('Conectadas. Míralas en el mapa.'); pareja = null; pintarRecordar(); } break;
+    case 'deshacer': if(lz && lz.trazos.length){ lz.rehacer.push(lz.trazos.pop()); repintarTinta(); } break;
+    case 'rehacer': if(lz && lz.rehacer.length){ lz.trazos.push(lz.rehacer.pop()); repintarTinta(); } break;
+    case 'borrarTodo': if(lz && lz.trazos.length){ lz.rehacer = lz.trazos.slice().reverse(); lz.trazos = []; repintarTinta(); toast('Trazos borrados. Con ↷ vuelven.'); } break;
+    case 'limpiar': if(lz){ lz.limpiar = !lz.limpiar; pintarFondo(); pintarHerramientas(); } break;
+    case 'girar': if(lz && lz.foto){
+      if(lz.trazos.length){ toast('Gira la foto antes de escribir encima.'); break; }
+      lz.giro = (lz.giro + 90) % 360; dimensionar(); ajustarPila(); pintarFondo(); repintarTinta(); } break;
+    case 'cancelarLienzo': cerrarLienzo(); break;
+    case 'guardarLienzo': guardarLienzo(); break;
+    case 'bajarCopia': bajarCopia(); break;
+    case 'bajarTexto': bajarTexto(); break;
+  }
+});
+$('#modal').addEventListener('click', ev => { if(ev.target.id === 'modal') cerrarFicha(true); });
+// que el botón de subrayar no le robe la selección al texto (sobre todo en el móvil)
+['mousedown', 'pointerdown'].forEach(t => document.addEventListener(t, ev => { if(ev.target.closest('.barra-txt button')) ev.preventDefault(); }));
+document.addEventListener('input', ev => {
+  if(ev.target.matches('[data-rapido-libre]')){ colorRapido = ev.target.value; $$('#paletaRapida .pinta').forEach(p => p.setAttribute('aria-pressed', 'false')); $('#nombreRapida').textContent = 'Tu color'; }
+  if(ev.target.matches('[data-fcol-libre]') && abierta){ abierta.color = ev.target.value; $$('#fPaleta .pinta').forEach(p => p.setAttribute('aria-pressed', 'false')); $('#fNombreColor').textContent = 'Tu color'; }
+  if(ev.target.id === 'buscar'){ filtro.q = ev.target.value.trim(); pintarMuro(); }
+});
+$('#rapida').addEventListener('keydown', ev => { if(ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing){ ev.preventDefault(); guardarRapida(); } });
+$('#fotoCamara').addEventListener('change', ev => fotoElegida(ev.target));
+$('#fotoArchivo').addEventListener('change', ev => fotoElegida(ev.target));
+$('#subirCopia').addEventListener('change', ev => subirCopia(ev.target));
+document.addEventListener('keydown', ev => {
+  if(ev.key === 'Escape'){ if(lz) cerrarLienzo(); else if(abierta) cerrarFicha(true); }
+  if(lz && (ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z'){ ev.preventDefault(); $(ev.shiftKey ? '#rehacer' : '#deshacer').click(); }
+});
+addEventListener('resize', () => { if(lz) ajustarPila(); });
+// pegar una imagen (captura de pantalla, foto copiada) la mete en la bitácora
+document.addEventListener('paste', async ev => {
+  if(lz || abierta) return;
+  const it = [...(ev.clipboardData ? ev.clipboardData.items : [])].find(i => i.type.startsWith('image/'));
+  if(!it) return; ev.preventDefault();
+  try{ abrirLienzo(null, await reducir(it.getAsFile())); }catch(err){}
+});
+
+/* ---------- arranque ---------- */
+async function arrancar(){
+  try{
+    db = await abrirDB();
+    E = (await tx('entradas', 'readonly', s => s.getAll())) || [];
+    L = (await tx('meta', 'readonly', s => s.get('enlaces'))) || [];
+    const iniciada = await tx('meta', 'readonly', s => s.get('iniciada'));
+    if(!iniciada && !E.length){ await ejemplos(); await tx('meta', 'readwrite', s => s.put(true, 'iniciada')); }
+  }catch(err){ memoria = true; db = null; if(!E.length) await ejemplos(); }
+  marcarGuardado();
+  let v = 'muro'; try{ v = localStorage.getItem('altillolab-bitacora-vista') || 'muro'; }catch(e){}
+  pintarSoltar(); pintarHerramientas(); verVista(['muro', 'mapa', 'recordar'].includes(v) ? v : 'muro');
+}
+async function ejemplos(){
+  const h = 36e5, d = 864e5, ahora = Date.now();
+  const a = nuevaEntrada({titulo:'El metro de las 7', html:textoAHtml('Todo el vagón mirando abajo. ==Nadie canta en el metro== pero todos llevan cascos.'), color:'#8fb8d0', sin:'Suena a Re menor con lluvia fina', etq:['ciudad', 'ejemplo'], creada:ahora - 8 * d});
+  const b = nuevaEntrada({html:textoAHtml('Mi abuela: «quien canta su mal espanta».\nY yo cantando bajito para que no me oigan.'), color:'#8a5a3b', sin:'Huele a ropa tendida', etq:['arraigo', 'ejemplo'], estrella:true, creada:ahora - 2 * d});
+  const c = nuevaEntrada({html:textoAHtml('Un estribillo que solo diga una palabra, cinco veces, y que cada vez signifique algo distinto.'), color:'#F5B700', etq:['estribillo', 'ejemplo'], creada:ahora - 3 * h});
+  E.push(a, b, c);
+  L.push({id:uid(), a:a.id, b:b.id, txt:'cantar para no estar solo'});
+  for(const e of [a, b, c]) await guardarEntrada(e);
+  await guardarEnlaces();
+}
+arrancar();
+window.__bitacora = {get E(){ return E; }, get L(){ return L; }};
+</script>
+</body>
+</html>

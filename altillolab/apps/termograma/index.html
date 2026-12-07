@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Termograma · AltilloLAB</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ede5d0'/%3E%3Crect x='4' y='4' width='12' height='12' fill='%23d4261a'/%3E%3Crect x='16' y='16' width='12' height='12' fill='%23d4261a'/%3E%3C/svg%3E">
+<meta name="description" content="Mapa de calor de los acordes: de los que descansan a los que piden salida, con piano, guitarra y sonido.">
+<link rel="stylesheet" href="../marca.css">
+<style>
+/* Layout: selector de fundamental arriba; el mapa (panel oscuro, como una cámara térmica) con una fila por zona de temperatura;
+   al lado la ficha del acorde elegido con piano y guitarra; debajo, la curva de temperatura de una frase de acordes. */
+.incrustada .lab-bar,.incrustada .lab-pie,.incrustada .lab-hero p.intro{display:none}
+.incrustada .lab-hero{padding-top:14px}
+.fundamentales{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 18px;align-items:center}
+.fundamentales button{min-width:46px;min-height:42px;padding:0 .5em;border:1.5px solid var(--tinta);background:var(--claro);cursor:pointer;font:700 .85rem/1 var(--mono)}
+.fundamentales button[aria-pressed="true"]{background:var(--tinta);color:var(--crema)}
+.dos{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(16px,2.5vw,30px);align-items:start}
+@media (max-width:900px){.dos{grid-template-columns:1fr}}
+.mapa{background:var(--tinta);color:var(--crema);padding:clamp(12px,2vw,22px)}
+.escala-t{display:grid;gap:6px;margin-bottom:16px}
+.escala-t .barra{height:16px;position:relative;background:linear-gradient(90deg,rgb(27,40,69),rgb(70,116,140) 18%,rgb(214,214,184) 36%,rgb(245,183,0) 52%,rgb(232,105,79) 68%,rgb(212,38,26) 84%,rgb(112,14,10))}
+.escala-t .aguja{position:absolute;top:-5px;bottom:-5px;width:4px;background:#fff4e4;outline:1.5px solid var(--tinta);transform:translateX(-50%);transition:left .25s}
+.escala-t .extremos{display:flex;justify-content:space-between;font:700 .68rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.zona{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid #4a4336;align-items:start}
+.zona h3{font:400 1.25rem/1 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.zona .grados{font:400 .66rem/1.3 var(--mono);opacity:.7;margin-top:5px}
+.zona .celdas{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px}
+@media (max-width:560px){.zona{grid-template-columns:1fr;gap:6px}.zona .celdas{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}}
+.celda{min-height:58px;border:0;cursor:pointer;display:grid;align-content:center;justify-items:center;gap:3px;padding:6px 4px;position:relative;transition:transform .12s}
+.celda:hover{transform:scale(1.05);z-index:2}
+.celda .n{font:700 .86rem/1.05 var(--mono);text-align:center;overflow-wrap:anywhere}
+.celda .g{font:400 .62rem/1 var(--mono);opacity:.8}
+.celda[aria-pressed="true"]{outline:3px solid #fff4e4;outline-offset:2px;z-index:3}
+.celda.mia::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#fff4e4;outline:1.5px solid var(--tinta)}
+.celda.suena{animation:latido .5s ease-out}
+@keyframes latido{0%{transform:scale(1.12)}100%{transform:scale(1)}}
+.ficha h2{font:700 clamp(1.9rem,5vw,2.8rem)/1 var(--mono);color:var(--tomate);overflow-wrap:anywhere}
+.ficha .en{font:400 .9rem var(--mono);opacity:.7}
+.ficha .zona-txt{display:inline-block;font:700 .7rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:6px 9px;margin:10px 0 6px}
+.ficha .frase{font-family:var(--serif);font-style:italic;font-size:1.35rem;line-height:1.2;margin:6px 0 12px}
+.ficha .notas{font-size:.85rem}
+.instr{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:14px;align-items:end;margin:14px 0}
+.instr svg{display:block;width:100%;height:auto}
+.instr .label{margin-bottom:5px}
+@media (max-width:440px){.instr{grid-template-columns:1fr}.instr .gui{max-width:170px}}
+.botones{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.salida{font:700 .95rem var(--mono);margin-top:10px;min-height:1.5em}
+.mio{border-top:1.5px dashed var(--linea);margin-top:16px;padding-top:12px;display:grid;gap:6px}
+.mio input[type=range]{width:100%;accent-color:var(--tomate)}
+.mio .fila{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.8rem}
+.bloque{margin-top:clamp(28px,4vw,48px)}
+.bloque h3{font-size:clamp(1.8rem,4vw,2.4rem)}
+.frase-ac{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;min-height:150px;margin:14px 0;padding:12px;border:1.5px solid var(--tinta);background:var(--claro)}
+.paso{width:74px;display:grid;gap:4px;justify-items:center;position:relative}
+.paso .col{width:100%;display:flex;align-items:flex-end;height:96px}
+.paso .col i{display:block;width:100%;min-height:6px}
+.paso .n{font:700 .74rem/1.1 var(--mono);text-align:center;overflow-wrap:anywhere}
+.paso button{border:0;background:none;cursor:pointer;font:700 .8rem var(--mono);padding:2px 6px}
+.paso.suena .col i{outline:3px solid var(--tinta)}
+.nota-sub{font-size:.82rem;max-width:72ch;margin-top:10px}
+.nota-sub b{background:var(--mostaza);padding:1px 5px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);visibility:hidden;background:var(--tinta);color:var(--crema);padding:12px 18px;font:700 .8rem var(--mono);transition:transform .3s;z-index:100;max-width:calc(100vw - 32px)}
+.toast.ver{transform:translateX(-50%) translateY(0);visibility:visible}
+@media (prefers-reduced-motion:reduce){.celda,.celda.suena,.escala-t .aguja{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<header class="lab-bar">
+  <div class="wrap">
+    <a class="lab-logo" href="../../index.html">Altillo<span class="lab">LAB</span><span class="script">· termograma</span></a>
+    <a class="lab-volver" href="../index.html">← Herramientas</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="lab-hero">
+    <span class="cinta">Hermana de Armonía</span>
+    <h1 class="display">Termograma<span class="script">los acordes, de fríos a ardiendo</span></h1>
+    <p class="intro">Un mapa de calor de la tensión. A la izquierda de la escala están los acordes que descansan; a la derecha, los que necesitan salir de ahí. Toca uno para oírlo, míralo en piano y guitarra y prueba a dónde resuelve.</p>
+  </section>
+
+  <p class="label">Fundamental</p>
+  <div class="fundamentales" id="fundamentales" role="group" aria-label="Fundamental del acorde"></div>
+
+  <div class="dos">
+    <section class="mapa" aria-label="Mapa de calor de acordes">
+      <div class="escala-t">
+        <div class="extremos"><span>Reposo</span><span>Tensión</span></div>
+        <div class="barra"><span class="aguja" id="aguja"></span></div>
+      </div>
+      <div id="zonas"></div>
+    </section>
+
+    <aside class="carta ficha" id="ficha" aria-live="polite"></aside>
+  </div>
+
+  <section class="bloque">
+    <h3 class="display">La curva de tu frase</h3>
+    <p class="nota-sub">Añade acordes desde la ficha y mira cómo sube y baja la temperatura. Una canción respira cuando la curva se mueve: calienta, aguanta, suelta.</p>
+    <div class="frase-ac" id="frase"></div>
+    <div class="botones">
+      <button class="btn" id="tocarFrase">▶ Escuchar la frase</button>
+      <button class="btn contorno" id="alEstudio">Llevar al Estudio</button>
+      <button class="btn contorno" id="vaciar">Vaciar</button>
+    </div>
+  </section>
+
+  <section class="bloque">
+    <p class="nota-sub"><b>Ojo, esto es subjetivo.</b> La temperatura de cada acorde es una propuesta de oído, no una ley: cambia con el estilo, con lo que suena antes y con quien escucha. Un 7♯9 es tensión en un bolero y casa en un funk. Por eso cada acorde tiene su mando «¿y a ti?»: muévelo y el mapa se recoloca con tu criterio. El punto blanco marca los que has cambiado.</p>
+  </section>
+
+  <footer class="lab-pie"><p>AltilloLAB · Termograma. Va de la mano de <a href="../armonia/index.html">Armonía</a>: allí las escalas y sus acordes, aquí el color de cada uno. El sonido es un sintetizador sencillo del navegador.</p></footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../lab-sonido.js"></script>
+<script src="../lab-acordes.js"></script>
+<script>
+if(window.self !== window.top) document.documentElement.classList.add('incrustada');
+const A = LabAcordes, S = LabSonido, $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let est = {pc:0, sel:'maj7', mias:{}, frase:[{pc:0,id:'maj7'},{pc:9,id:'m7'},{pc:2,id:'m7b5'},{pc:7,id:'7b9'},{pc:0,id:'69'}]};
+try{ Object.assign(est, JSON.parse(localStorage.getItem('altillolab-termograma') || '{}')); }catch(e){}
+const guardar = () => { try{ localStorage.setItem('altillolab-termograma', JSON.stringify(est)); }catch(e){} };
+const temp = id => est.mias[id] != null ? est.mias[id] : A.POR_ID[id].t;
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), 2600); }
+
+function pintar(){
+  $('#fundamentales').innerHTML = A.NOTAS.map((n, pc) => `<button aria-pressed="${pc === est.pc}" data-pc="${pc}">${n}</button>`).join('');
+  const orden = [...A.CALIDADES].sort((a, b) => temp(a.id) - temp(b.id));
+  $('#zonas').innerHTML = A.ZONAS.map((z, k) => {
+    const hasta = A.ZONAS[k+1] ? A.ZONAS[k+1].de - 1 : 100;
+    const cs = orden.filter(c => A.zonaDe(temp(c.id)).id === z.id);
+    return `<div class="zona"><div><h3>${z.nombre}</h3><p class="grados">${z.de}°–${hasta}°</p></div>
+      <div class="celdas">${cs.map(c => `<button class="celda ${est.mias[c.id] != null ? 'mia' : ''}" data-id="${esc(c.id)}" aria-pressed="${c.id === est.sel}"
+        style="background:${A.color(temp(c.id))};color:${A.tinta(temp(c.id))}" title="${esc(c.nombre)}">
+        <span class="n">${A.nombre(est.pc, c.id)}</span><span class="g">${temp(c.id)}°</span></button>`).join('') || '<span class="grados">Nada aquí (con tus cambios).</span>'}</div></div>`;
+  }).join('');
+  pintarFicha(); pintarFrase();
+}
+function textoRes(c){
+  if(!c.res) return '';
+  let pc = est.pc; const partes = [A.nombre(est.pc, c.id)];
+  c.res.forEach(([salto, id]) => partes.push(A.nombre((est.pc + salto) % 12, id)));
+  return partes.join(' → ');
+}
+function pintarFicha(){
+  const c = A.POR_ID[est.sel] || A.CALIDADES[0], t = temp(c.id), z = A.zonaDe(t), midis = A.notas(est.pc, c.id);
+  $('#aguja').style.left = t + '%';
+  $('#ficha').innerHTML = `
+    <p class="label rojo">${esc(c.nombre)}</p>
+    <h2>${A.nombre(est.pc, c.id)}</h2>
+    <p class="en">Cifrado: ${A.nombre(est.pc, c.id, true)}</p>
+    <span class="zona-txt" style="background:${A.color(t)};color:${A.tinta(t)}">${t}° · ${z.nombre}</span>
+    <p class="frase">${esc(c.txt)}</p>
+    <p class="notas"><b>Notas:</b> ${midis.map(m => A.NOTAS[m % 12]).join(' · ')}</p>
+    <div class="instr">
+      <div><p class="label">Piano</p>${A.svgPiano(midis, est.pc)}</div>
+      <div class="gui"><p class="label">Guitarra</p>${A.svgGuitarra(est.pc, c.id)}</div>
+    </div>
+    <div class="botones">
+      <button class="btn" id="oir">▶ Escuchar</button>
+      ${c.res ? `<button class="btn contorno" id="resolver">Resolver →</button>` : ''}
+      <button class="btn contorno" id="anadir">+ A la frase</button>
+    </div>
+    <p class="salida" id="salida">${c.res ? 'Tiende a: ' + textoRes(c) : 'No pide nada: se puede quedar aquí.'}</p>
+    <div class="mio">
+      <div class="fila"><label class="label" for="miTemp">¿Y a ti cuánto te aprieta?</label><b id="miTempV">${t}°</b></div>
+      <input type="range" id="miTemp" min="0" max="100" step="1" value="${t}">
+      <div class="fila"><span>Propuesta del altillo: ${c.t}°</span>${est.mias[c.id] != null ? `<button class="btn contorno sm" id="volverT">Volver a la propuesta</button>` : ''}</div>
+    </div>`;
+}
+function pintarFrase(){
+  $('#frase').innerHTML = est.frase.length ? est.frase.map((p, k) => {
+    const t = temp(p.id);
+    return `<div class="paso" data-k="${k}"><div class="col"><i style="height:${6 + t * .9}px;background:${A.color(t)}"></i></div>
+      <span class="n">${A.nombre(p.pc, p.id)}</span><button data-quitar="${k}" aria-label="Quitar ${A.nombre(p.pc, p.id)}">×</button></div>`;
+  }).join('') : '<p class="vacio">Aún no hay acordes. Elige uno en el mapa y toca «+ A la frase».</p>';
+}
+function latir(id){ const el = document.querySelector(`.celda[data-id="${CSS.escape(id)}"]`); if(el){ el.classList.remove('suena'); void el.offsetWidth; el.classList.add('suena'); } }
+function oir(){ const c = S.contexto(); A.tocar(c, c.destination, est.pc, est.sel); latir(est.sel); }
+function resolver(){
+  const q = A.POR_ID[est.sel]; if(!q.res) return;
+  const c = S.contexto(), t0 = c.currentTime + .03;
+  A.tocar(c, c.destination, est.pc, q.id, t0, 1.5);
+  q.res.forEach(([salto, id], k) => A.tocar(c, c.destination, (est.pc + salto) % 12, id, t0 + 1.5 * (k + 1), k === q.res.length - 1 ? 2.6 : 1.5));
+  latir(est.sel);
+}
+let colaFrase = [];
+function tocarFrase(){
+  colaFrase.forEach(clearTimeout); colaFrase = [];
+  const c = S.contexto(), t0 = c.currentTime + .05, paso = 1.4;
+  est.frase.forEach((p, k) => {
+    A.tocar(c, c.destination, p.pc, p.id, t0 + k * paso, k === est.frase.length - 1 ? 2.6 : paso);
+    colaFrase.push(setTimeout(() => { document.querySelectorAll('.paso').forEach((el, j) => el.classList.toggle('suena', j === k)); }, k * paso * 1000));
+  });
+  colaFrase.push(setTimeout(() => document.querySelectorAll('.paso').forEach(el => el.classList.remove('suena')), est.frase.length * paso * 1000 + 900));
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.pc !== undefined){ est.pc = +b.dataset.pc; guardar(); pintar(); oir(); return; }
+  if(b.dataset.id !== undefined){ est.sel = b.dataset.id; guardar(); document.querySelectorAll('.celda').forEach(x => x.setAttribute('aria-pressed', x.dataset.id === est.sel)); pintarFicha(); oir(); return; }
+  if(b.dataset.quitar !== undefined){ est.frase.splice(+b.dataset.quitar, 1); guardar(); pintarFrase(); return; }
+  if(b.id === 'oir') oir();
+  if(b.id === 'resolver') resolver();
+  if(b.id === 'anadir'){ if(est.frase.length >= 12){ toast('La frase ya tiene 12 acordes'); return; } est.frase.push({pc:est.pc, id:est.sel}); guardar(); pintarFrase(); }
+  if(b.id === 'tocarFrase') tocarFrase();
+  if(b.id === 'vaciar'){ est.frase = []; guardar(); pintarFrase(); }
+  if(b.id === 'volverT'){ delete est.mias[est.sel]; guardar(); pintar(); }
+  if(b.id === 'alEstudio'){
+    if(!est.frase.length){ toast('Primero añade acordes a la frase'); return; }
+    try{
+      localStorage.setItem('altillolab-portapapeles', JSON.stringify({tipo:'acordes', origen:'Termograma', cuando:Date.now(), acordes:est.frase.map(p => ({pc:p.pc, id:p.id, nombre:A.nombre(p.pc, p.id), notas:A.notas(p.pc, p.id)}))}));
+      toast('Hecho. En el Estudio, elige un cajón y toca «Pegar lo que viene de fuera».');
+    }catch(err){ toast('Este navegador no deja guardar: abre el Estudio en esta misma página.'); }
+  }
+});
+document.addEventListener('input', e => {
+  if(e.target.id === 'miTemp'){ est.mias[est.sel] = +e.target.value; $('#miTempV').textContent = e.target.value + '°'; $('#aguja').style.left = e.target.value + '%'; }
+});
+document.addEventListener('change', e => { if(e.target.id === 'miTemp'){ guardar(); pintar(); $('#miTemp').focus(); } });
+pintar();
+</script>
+</body>
+</html>

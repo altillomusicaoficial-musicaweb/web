@@ -17,12 +17,12 @@
 .cab-cancion h2{font-size:clamp(2.4rem,7vw,4.4rem);margin-top:.25em}
 .acciones{display:flex;gap:6px;flex-wrap:wrap}
 .versiones{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px}
-.ver{min-height:38px;padding:.4em .9em;border:1.5px solid var(--tinta);background:#fffaf0;cursor:pointer;font:700 .78rem/1 var(--mono)}
+.ver{min-height:38px;padding:.4em .9em;border:1.5px solid var(--tinta);background:var(--claro);cursor:pointer;font:700 .78rem/1 var(--mono)}
 .ver[aria-pressed="true"]{background:var(--tomate);border-color:var(--tomate);color:#fff4e4}
 .ver .actual{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mostaza);margin-left:6px;vertical-align:middle}
 .ver.nueva{border-style:dashed;background:transparent}
 .fichas{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-.ficha{border:1.5px solid var(--tinta);padding:8px 12px;background:#fffaf0;min-width:120px}
+.ficha{border:1.5px solid var(--tinta);padding:8px 12px;background:var(--claro);min-width:120px}
 .ficha b{display:block;font-size:1rem;margin-top:2px}
 .reproductor{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .play{width:56px;height:56px;border-radius:50%;border:0;background:var(--tomate);color:#fff4e4;font-size:1.3rem;cursor:pointer;flex:none;display:grid;place-items:center;transition:transform .15s}
@@ -37,14 +37,14 @@
 .pin{position:absolute;top:-26px;transform:translateX(-50%);width:24px;height:24px;border-radius:50%;border:1.5px solid var(--tinta);color:#fff;font:700 .68rem/1 var(--mono);display:grid;place-items:center;cursor:pointer;padding:0}
 .pin.hecho{opacity:.35}
 .pin:hover{transform:translateX(-50%) scale(1.15)}
-.subir{display:grid;place-items:center;text-align:center;gap:10px;border:2px dashed var(--tinta);padding:34px 16px;background:#fffaf0;cursor:pointer}
+.subir{display:grid;place-items:center;text-align:center;gap:10px;border:2px dashed var(--tinta);padding:34px 16px;background:var(--claro);cursor:pointer}
 .subir.encima{background:var(--mostaza)}
 .subir .script{font-size:1.6rem}
-.form-apunte{display:grid;grid-template-columns:auto minmax(130px,180px) 1fr auto;gap:8px;align-items:start;border:1.5px dashed var(--tomate);padding:12px;margin:10px 0;background:#fffaf0}
+.form-apunte{display:grid;grid-template-columns:auto minmax(130px,180px) 1fr auto;gap:8px;align-items:start;border:1.5px dashed var(--tomate);padding:12px;margin:10px 0;background:var(--claro)}
 .form-apunte .t{font:700 1.1rem var(--mono);color:var(--tomate);padding-top:8px}
 @media (max-width:700px){.form-apunte{grid-template-columns:auto 1fr}.form-apunte textarea{grid-column:1/-1}.form-apunte .btns{grid-column:1/-1}}
 .apuntes{list-style:none;padding:0;display:grid;gap:8px;margin-top:8px}
-.apunte{display:grid;grid-template-columns:auto auto auto 1fr auto;gap:10px;align-items:center;border:1.5px solid var(--tinta);background:#fffaf0;padding:8px 10px}
+.apunte{display:grid;grid-template-columns:auto auto auto 1fr auto;gap:10px;align-items:center;border:1.5px solid var(--tinta);background:var(--claro);padding:8px 10px}
 .apunte.hecho .texto{text-decoration:line-through;opacity:.55}
 .apunte .n{width:28px;height:28px;border-radius:50%;color:#fff;display:grid;place-items:center;font:700 .75rem var(--mono)}
 .apunte .min{font:700 1rem var(--mono);background:none;border:0;cursor:pointer;padding:4px;text-decoration:underline;text-decoration-color:var(--linea)}
@@ -68,6 +68,19 @@
 .modal .carta{width:min(440px,100%);display:grid;gap:12px}
 .modal p{font-family:var(--serif);font-style:italic;font-size:1.4rem;line-height:1.15}
 .modal .btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.incrustada .lab-bar,.incrustada .portada p,.incrustada .portada svg{display:none}
+.incrustada .lab-hero{padding-top:14px}
+.seleccion{position:absolute;top:0;bottom:0;background:rgba(245,183,0,.42);border-left:2px solid var(--tinta);border-right:2px solid var(--tinta);pointer-events:none}
+.tramo{position:absolute;bottom:-9px;height:6px;pointer-events:none;opacity:.85}
+.tramo.hecho{opacity:.3}
+.barra-sel{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border:1.5px solid var(--tinta);background:var(--mostaza);padding:10px 12px;margin:18px 0 10px}
+.barra-sel .cuanto{font:700 .9rem var(--mono);margin-right:6px}
+.barra-sel .btn.contorno{background:var(--claro)}
+.barra-sel .btn[aria-pressed="true"]{background:var(--tinta);color:var(--crema);border-color:var(--tinta)}
+.ayuda-sel{font-size:.8rem;margin:16px 0 6px}
+.vel{display:flex;align-items:center;gap:6px}
+.vel select,.ficha input{min-height:34px;border:1.5px solid var(--tinta);background:var(--claro);font:700 .8rem var(--mono);border-radius:0;padding:.2em .4em}
+.ficha input{width:74px;min-height:28px;margin-top:2px;display:block}
 </style>
 </head>
 <body>
@@ -83,7 +96,7 @@
     <div>
       <span class="cinta">Herramienta 02</span>
       <h1 class="display">Revisión<span class="script">de tus canciones, versión a versión</span></h1>
-      <p>Sube cada grabación como una versión nueva. Para en el minuto que quieras cambiar y deja un apunte. Cuando lo arregles, márcalo como hecho.</p>
+      <p>Sube cada grabación como una versión nueva. Para en el minuto que quieras cambiar y deja un apunte por instrumento, de letra o de idea. Arrastra sobre la onda para elegir una sección, oírla en bucle, moverla de sitio o quitarla.</p>
     </div>
     <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="8" y="22" width="104" height="70" rx="6" fill="#17140f"/><rect x="18" y="32" width="84" height="30" rx="3" fill="#ede5d0"/><circle cx="40" cy="47" r="10" fill="#d4261a"/><circle cx="80" cy="47" r="10" fill="#d4261a"/><path d="M40 47h40" stroke="#17140f" stroke-width="3"/><rect x="30" y="70" width="60" height="14" fill="#F5B700"/><text x="60" y="81" text-anchor="middle" font-family="Courier Prime,monospace" font-weight="700" font-size="9" fill="#17140f">v1 · v2 · v3</text></svg>
   </section>
@@ -104,15 +117,22 @@
 <audio id="audio" preload="metadata"></audio>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><form class="carta" id="modalForm"><p id="modalTxt"></p><input class="txt" id="modalIn"><div class="btns"><button type="button" class="btn contorno sm" id="modalNo">Cancelar</button><button class="btn sm" id="modalSi">Aceptar</button></div></form></div>
 
+<script src="../lab-sonido.js"></script>
 <script>
+if(window.self !== window.top) document.documentElement.classList.add('incrustada');
 /* ---------- categorías de apunte (colores de la marca) ---------- */
 const CATS = [
-  {id:'voz',     label:'Voz',              color:'#d4261a'},
-  {id:'letra',   label:'Letra',            color:'#E8694F'},
-  {id:'arreglo', label:'Arreglo',          color:'#1B2845'},
-  {id:'ritmo',   label:'Ritmo / Batería',  color:'#b38600'},
-  {id:'mezcla',  label:'Mezcla / Máster',  color:'#17140f'},
-  {id:'general', label:'General',          color:'#7a6e58'}
+  {id:'voz',       label:'Voz',                 color:'#d4261a'},
+  {id:'letra',     label:'Letra',               color:'#E8694F'},
+  {id:'guitarra',  label:'Guitarra',            color:'#8a5a00'},
+  {id:'teclas',    label:'Teclas',              color:'#5b3f8c'},
+  {id:'bajo',      label:'Bajo',                color:'#2d6a4f'},
+  {id:'ritmo',     label:'Batería / Percusión', color:'#b38600'},
+  {id:'arreglo',   label:'Arreglo',             color:'#1B2845'},
+  {id:'estructura',label:'Estructura',          color:'#3f6f8f'},
+  {id:'concepto',  label:'Idea / Concepto',     color:'#9e1810'},
+  {id:'mezcla',    label:'Mezcla / Máster',     color:'#17140f'},
+  {id:'general',   label:'General',             color:'#7a6e58'}
 ];
 const cat = id => CATS.find(c => c.id === id) || CATS[CATS.length-1];
 
@@ -145,7 +165,8 @@ const borrarAudio = id => idb('audios','readwrite', s => s.delete(id));
 
 /* ---------- estado ---------- */
 let estado = { canciones:[], sel:null };
-let ui = { verSel:{}, nuevoApunte:null, editando:null, filtro:'todos', renombrar:false };
+let ui = { verSel:{}, nuevoApunte:null, editando:null, filtro:'todos', renombrar:false, sel:null, bucle:false };
+const rango = a => a.t2 ? fmt(a.t) + '–' + fmt(a.t2) : fmt(a.t);
 const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-4);
 const hoy = () => new Date().toISOString().slice(0,10);
 const fmt = s => { s = Math.max(0, Math.floor(s||0)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
@@ -253,6 +274,7 @@ function render(){
       <div class="ficha"><span class="label">Versión</span><b>${esc(v.nombre)}${v.id===c.actualId?' · actual':''}</b></div>
       <div class="ficha"><span class="label">Fecha</span><b>${esc(v.fecha)}</b></div>
       <div class="ficha"><span class="label">Pendientes</span><b>${pendientes} de ${apuntes.length}</b></div>
+      <div class="ficha"><label class="label" for="vTempo">Tempo (opcional)</label><input type="number" id="vTempo" min="30" max="300" value="${v.tempo || ''}" placeholder="ppm"></div>
     </div>
     <div class="acciones" style="margin-bottom:18px">
       ${v.id!==c.actualId ? `<button class="btn contorno sm" data-accion="hacer-actual">★ Marcar como actual</button>` : ''}
@@ -264,16 +286,20 @@ function render(){
     <div class="reproductor">
       <button class="play" id="play" aria-label="Reproducir">▶</button>
       <p class="tiempo"><b id="tAhora">0:00</b> <span>/ <span id="tTotal">${fmt(v.duracion)}</span></span></p>
+      <label class="vel label">Velocidad <select id="vel">${[1,.75,.5].map(x => `<option value="${x}" ${audio.playbackRate===x?'selected':''}>${x===1?'Normal':x===.75?'Lenta (¾)':'Muy lenta (½)'}</option>`).join('')}</select></label>
       <label class="vol label">Vol <input type="range" id="vol" min="0" max="1" step=".01" value="${audio.volume}"></label>
     </div>
     <div class="onda" id="onda" aria-label="Forma de onda: toca para saltar a ese momento">
       <canvas id="canvas"></canvas>
+      <div class="seleccion" id="seleccion" hidden></div>
       <div class="cursor" id="cursor"></div>
+      ${apuntes.filter(a => a.t2 && v.duracion).map(a => `<span class="tramo ${a.hecho?'hecho':''}" style="left:${a.t/v.duracion*100}%;width:${(a.t2-a.t)/v.duracion*100}%;background:${cat(a.cat).color}"></span>`).join('')}
       ${apuntes.map((a,i) => `<button class="pin ${a.hecho?'hecho':''}" style="left:${v.duracion? (a.t/v.duracion*100):0}%;background:${cat(a.cat).color}" data-saltar="${a.t}" title="${esc(fmt(a.t)+' · '+cat(a.cat).label+': '+a.texto)}">${i+1}</button>`).join('')}
     </div>
     <p id="faltaAudio" class="aviso" hidden>Este audio no está en este dispositivo. <label class="btn sm" for="resubir">Volver a subirlo</label><input type="file" id="resubir" accept="audio/*" hidden></p>
 
-    ${ui.nuevoApunte ? formApunte(ui.nuevoApunte, 'nuevo') : `<button class="btn" data-accion="anadir">+ Apunte en el minuto actual</button>`}
+    ${ui.sel ? barraSel(v) : `<p class="ayuda-sel">Toca la onda para saltar. <b>Arrastra sobre ella para elegir una sección</b>: podrás oírla en bucle, apuntar sobre ella, moverla o quitarla.</p>`}
+    ${ui.nuevoApunte ? formApunte(ui.nuevoApunte, 'nuevo') : `<button class="btn" data-accion="anadir">+ Apunte ${ui.sel ? 'sobre la sección' : 'en el minuto actual'}</button>`}
 
     <div class="barra-apuntes">
       <h3 class="display">Apuntes</h3>
@@ -286,7 +312,7 @@ function render(){
         if(ui.editando === a.id) return `<li>${formApunte(a,'editar')}</li>`;
         return `<li class="apunte ${a.hecho?'hecho':''}">
           <span class="n" style="background:${k.color}">${i+1}</span>
-          <button class="min" data-saltar="${a.t}" title="Ir a ${fmt(a.t)}">${fmt(a.t)}</button>
+          <button class="min" data-saltar="${a.t}" ${a.t2 ? `data-hasta="${a.t2}"` : ''} title="Ir a ${fmt(a.t)}">${rango(a)}</button>
           <span class="cat" style="color:${k.color}">${k.label}</span>
           <span class="texto">${esc(a.texto)}</span>
           <span class="derecha">
@@ -307,9 +333,22 @@ function render(){
   else prepararSubida();
 }
 
+function barraSel(v){
+  const s = ui.sel, d = s.b - s.a, comp = v.tempo ? d / (60 / v.tempo * (v.pulsos || 4)) : null;
+  return `<div class="barra-sel">
+    <span class="cuanto">Sección ${fmt(s.a)}–${fmt(s.b)} · ${d.toFixed(1)} s${comp ? ` · ${comp.toFixed(1).replace('.0','')} compases` : ''}</span>
+    <button class="btn contorno sm" data-accion="bucle" aria-pressed="${ui.bucle}">⟲ Oír en bucle</button>
+    <button class="btn contorno sm" data-accion="mover">⇄ Mover a…</button>
+    <button class="btn contorno sm" data-accion="repetir">⧉ Repetir</button>
+    <button class="btn contorno sm" data-accion="quitar">✂ Quitar</button>
+    <button class="btn contorno sm" data-accion="trozo">↧ Guardar el trozo</button>
+    <button class="btn contorno sm" data-accion="soltar-sel">Soltar</button>
+  </div>
+  <p class="aviso" style="margin-bottom:10px">Mover, repetir y quitar no tocan esta versión: crean una versión nueva con el montaje, para comparar.</p>`;
+}
 function formApunte(a, modo){
   return `<div class="form-apunte">
-    <span class="t">${fmt(a.t)}</span>
+    <span class="t">${rango(a)}</span>
     <select class="txt" id="fCat" aria-label="Tipo de apunte">${CATS.map(k => `<option value="${k.id}" ${k.id===a.cat?'selected':''}>${k.label}</option>`).join('')}</select>
     <textarea class="txt" id="fTexto" placeholder="Ej.: subir la voz en «estamos», la caja entra tarde…" aria-label="Apunte">${esc(a.texto||'')}</textarea>
     <span class="btns" style="display:flex;gap:6px;flex-wrap:wrap">
@@ -334,10 +373,26 @@ async function prepararReproductor(c, v){
   }
   $('#play').textContent = audio.paused ? '▶' : '❚❚';
   $('#tAhora').textContent = fmt(audioCargado === v.audioId ? audio.currentTime : 0);
+  const pintarSel = () => {
+    const el = $('#seleccion'); if(!el) return;
+    if(!ui.sel || !v.duracion){ el.hidden = true; return; }
+    el.hidden = false; el.style.left = (ui.sel.a / v.duracion * 100) + '%'; el.style.width = ((ui.sel.b - ui.sel.a) / v.duracion * 100) + '%';
+  };
+  pintarSel();
   onda.onpointerdown = e => {
     if(e.target.closest('.pin') || !v.duracion || audioCargado !== v.audioId) return;
-    const r = onda.getBoundingClientRect();
-    audio.currentTime = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * v.duracion;
+    const r = onda.getBoundingClientRect(), frac = ev => Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)), x0 = frac(e);
+    let movido = false; try{ onda.setPointerCapture(e.pointerId); }catch(err){}
+    onda.onpointermove = ev => {
+      const x = frac(ev); if(Math.abs(x - x0) * r.width < 6 && !movido) return;
+      movido = true; ui.sel = {a:Math.min(x0, x) * v.duracion, b:Math.max(x0, x) * v.duracion}; pintarSel();
+    };
+    onda.onpointerup = onda.onpointercancel = () => {
+      onda.onpointermove = onda.onpointerup = onda.onpointercancel = null;
+      if(!movido){ audio.currentTime = x0 * v.duracion; return; }
+      if(ui.sel.b - ui.sel.a < .2){ ui.sel = null; ui.bucle = false; }
+      ui.nuevoApunte = null; render();
+    };
   };
   window.onresize = repintar;
   pintarOnda.repintar = repintar;
@@ -347,6 +402,7 @@ audio.addEventListener('timeupdate', () => {
   pintarOnda.repintar && pintarOnda.repintar();
   if(ui.nuevoApunte && audio.paused === false){ /* el minuto del apunte nuevo se fija al abrirlo */ }
 });
+(function vigilar(){ if(ui.bucle && ui.sel && !audio.paused && (audio.currentTime >= ui.sel.b || audio.currentTime < ui.sel.a - .05)) audio.currentTime = ui.sel.a; requestAnimationFrame(vigilar); })();
 audio.addEventListener('play', () => { const b = $('#play'); if(b) b.textContent = '❚❚'; });
 audio.addEventListener('pause', () => { const b = $('#play'); if(b) b.textContent = '▶'; });
 audio.addEventListener('ended', () => { const b = $('#play'); if(b) b.textContent = '▶'; });
@@ -358,7 +414,7 @@ function prepararSubida(){
   z.addEventListener('dragleave', () => z.classList.remove('encima'));
   z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('encima'); const f = e.dataTransfer.files[0]; if(f) nuevaVersion(f); });
 }
-async function nuevaVersion(file){
+async function nuevaVersion(file, opc = {}){
   const c = cancionSel(); if(!c || !file) return;
   if(!/^audio\//.test(file.type) && !/\.(mp3|wav|m4a|aac|ogg|flac|aif|aiff)$/i.test(file.name)){ toast('Ese archivo no parece un audio'); return; }
   toast('Leyendo el audio…');
@@ -366,7 +422,8 @@ async function nuevaVersion(file){
   await guardarAudio(audioId, file);
   const { picos, duracion } = await calcularPicos(file);
   const n = c.versiones.length + 1;
-  const v = { id:uid(), nombre:'v' + n, archivo:file.name, fecha:hoy(), audioId, duracion, picos, notas:[] };
+  const v = { id:uid(), nombre:opc.nombre || 'v' + n, archivo:file.name, fecha:hoy(), audioId, duracion, picos, notas:opc.notas || [] };
+  if(opc.tempo) v.tempo = opc.tempo; if(opc.pulsos) v.pulsos = opc.pulsos; ui.sel = null; ui.bucle = false;
   c.versiones.push(v); c.actualId = v.id; ui.verSel[c.id] = v.id;
   await guardarMeta(); render(); toast(`Subida la ${v.nombre} de «${c.titulo}»`);
 }
@@ -375,6 +432,53 @@ async function resubir(file){
   await guardarAudio(v.audioId, file);
   if(!v.picos){ const r = await calcularPicos(file); v.picos = r.picos; v.duracion = r.duracion || v.duracion; await guardarMeta(); }
   audioCargado = null; render();
+}
+
+/* ---------- montaje sobre una sección: siempre crea una versión nueva ---------- */
+const aSeg = txt => { const m = String(txt).trim().match(/^(\d+)(?::(\d{1,2}))?(?:[.,](\d))?$/); if(!m) return null; return m[2] === undefined ? +m[1] : +m[1] * 60 + +m[2] + (m[3] ? +m[3] / 10 : 0); };
+async function montar(tipo, destino){
+  const c = cancionSel(), v = versionSel(c), sel = ui.sel; if(!v || !sel) return;
+  toast('Montando…');
+  const blob = await leerAudio(v.audioId); if(!blob){ toast('Falta el audio de esta versión'); return; }
+  const AC = window.AudioContext || window.webkitAudioContext, ctx = new AC();
+  let buf; try{ buf = await ctx.decodeAudioData(await blob.arrayBuffer()); }catch(e){ toast('No he podido leer el audio'); return; } finally { ctx.close && ctx.close(); }
+  const sr = buf.sampleRate, A = Math.round(sel.a * sr), B = Math.min(buf.length, Math.round(sel.b * sr)), f = Math.min(220, (B - A) >> 2);
+  const une = (...ps) => { const o = new Float32Array(ps.reduce((n, p) => n + p.length, 0)); let k = 0; ps.forEach(p => { o.set(p, k); k += p.length; }); return o; };
+  let punto = sel.a;
+  const canales = []; for(let ch = 0; ch < buf.numberOfChannels; ch++){
+    const d = buf.getChannelData(ch), trozo = d.slice(A, B);
+    for(let i = 0; i < f; i++){ trozo[i] *= i / f; trozo[trozo.length - 1 - i] *= i / f; }
+    const resto = une(d.subarray(0, A), d.subarray(B));
+    if(tipo === 'trozo') canales.push(trozo);
+    else if(tipo === 'quitar') canales.push(resto);
+    else if(tipo === 'repetir'){ canales.push(une(d.subarray(0, B), trozo, d.subarray(B))); punto = sel.b; }
+    else { const D = Math.round((destino <= sel.a ? destino : destino >= sel.b ? destino - (sel.b - sel.a) : sel.a) * sr); const Dr = Math.max(0, Math.min(resto.length, D)); canales.push(une(resto.subarray(0, Dr), trozo, resto.subarray(Dr))); punto = Dr / sr; }
+  }
+  const wav = LabSonido.wav(canales, sr), tramo = `${fmt(sel.a)}–${fmt(sel.b)}`;
+  if(tipo === 'trozo'){ const a = document.createElement('a'); a.href = URL.createObjectURL(wav); a.download = `${c.titulo}-${v.nombre}-${tramo.replace(/:/g, '.')}.wav`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); toast('Trozo guardado: mira en Descargas'); return; }
+  const que = tipo === 'quitar' ? `quitada la sección ${tramo}` : tipo === 'repetir' ? `repetida la sección ${tramo}` : `la sección ${tramo} se ha movido aquí`;
+  await nuevaVersion(new File([wav], `${c.titulo}-montaje.wav`, {type:'audio/wav'}), {nombre:`v${c.versiones.length + 1} · montaje`, tempo:v.tempo, pulsos:v.pulsos,
+    notas:[{id:uid(), t:Math.round(punto * 10) / 10, cat:'estructura', texto:`Montaje sobre ${v.nombre}: ${que}.`, hecho:false, fecha:hoy()}]});
+}
+
+/* ---------- buzón: lo que llega del Estudio entra como versión nueva ---------- */
+let leyendoBuzon = false;
+async function leerBuzon(){
+  if(leyendoBuzon) return; leyendoBuzon = true;
+  try{
+    const bd = await new Promise(res => { try{ const r = indexedDB.open('altillolab-buzon', 1); r.onupgradeneeded = () => r.result.createObjectStore('entradas', {autoIncrement:true}); r.onsuccess = () => res(r.result); r.onerror = () => res(null); }catch(e){ res(null); } });
+    if(!bd) return;
+    const entradas = await new Promise(res => { const out = [], tx = bd.transaction('entradas', 'readonly'); tx.objectStore('entradas').openCursor().onsuccess = e => { const cur = e.target.result; if(cur){ out.push([cur.key, cur.value]); cur.continue(); } }; tx.oncomplete = () => res(out); tx.onerror = () => res(out); });
+    for(const [clave, e] of entradas){
+      let c = estado.canciones.find(x => x.titulo === e.titulo);
+      if(!c){ c = { id:uid(), titulo:e.titulo || 'Canción del Estudio', versiones:[], actualId:null }; estado.canciones.push(c); }
+      estado.sel = c.id;
+      await nuevaVersion(new File([e.blob], e.archivo || 'estudio.wav', {type:'audio/wav'}), {tempo:e.tempo, pulsos:e.pulsos});
+      await new Promise(res => { const tx = bd.transaction('entradas', 'readwrite'); tx.objectStore('entradas').delete(clave); tx.oncomplete = res; tx.onerror = res; });
+      toast(`«${c.titulo}» ha llegado del Estudio como versión nueva`);
+    }
+    bd.close();
+  }finally{ leyendoBuzon = false; }
 }
 
 /* ---------- acciones ---------- */
@@ -387,10 +491,10 @@ document.addEventListener('click', async e => {
     estado.canciones.push(nueva); estado.sel = nueva.id; ui.renombrar = false; ui.nuevoApunte = null;
     await guardarMeta(); render(); return;
   }
-  if(t.dataset.cancion){ estado.sel = t.dataset.cancion; ui.nuevoApunte = null; ui.editando = null; ui.renombrar = false; await guardarMeta(); render(); return; }
-  if(t.dataset.version){ ui.verSel[c.id] = t.dataset.version; ui.nuevoApunte = null; ui.editando = null; render(); return; }
+  if(t.dataset.cancion){ ui.sel = null; ui.bucle = false; estado.sel = t.dataset.cancion; ui.nuevoApunte = null; ui.editando = null; ui.renombrar = false; await guardarMeta(); render(); return; }
+  if(t.dataset.version){ ui.sel = null; ui.bucle = false; ui.verSel[c.id] = t.dataset.version; ui.nuevoApunte = null; ui.editando = null; render(); return; }
   if(t.dataset.filtro){ ui.filtro = t.dataset.filtro; render(); return; }
-  if(t.dataset.saltar !== undefined){ if(audioCargado){ audio.currentTime = +t.dataset.saltar; audio.play().catch(()=>{}); } return; }
+  if(t.dataset.saltar !== undefined){ if(audioCargado){ if(t.dataset.hasta){ ui.sel = {a:+t.dataset.saltar, b:+t.dataset.hasta}; render(); } audio.currentTime = +t.dataset.saltar; audio.play().catch(()=>{}); } return; }
   if(t.dataset.editar){ ui.editando = t.dataset.editar; ui.nuevoApunte = null; render(); $('#fTexto')?.focus(); return; }
   if(t.dataset.borrar){ if(!await confirmar('¿Borrar este apunte?')) return; v.notas = v.notas.filter(a => a.id !== t.dataset.borrar); await guardarMeta(); render(); return; }
   if(t.id === 'play'){ if(!audioCargado) return; audio.paused ? audio.play().catch(()=>{}) : audio.pause(); return; }
@@ -408,7 +512,7 @@ document.addEventListener('click', async e => {
       if(!await confirmar(`¿Borrar la versión «${v.nombre}» y sus apuntes?`)) return;
       await borrarAudio(v.audioId); c.versiones = c.versiones.filter(x => x.id !== v.id);
       if(c.actualId === v.id) c.actualId = c.versiones[c.versiones.length-1]?.id || null;
-      delete ui.verSel[c.id]; audio.pause(); audioCargado = null; await guardarMeta(); render(); break;
+      delete ui.verSel[c.id]; ui.sel = null; ui.bucle = false; audio.pause(); audioCargado = null; await guardarMeta(); render(); break;
     case 'traer-pendientes': {
       const prev = c.versiones[c.versiones.indexOf(v)-1]; if(!prev) return;
       const pend = prev.notas.filter(a => !a.hecho && !v.notas.some(b => b.origen === a.id));
@@ -418,10 +522,21 @@ document.addEventListener('click', async e => {
     }
     case 'anadir':
       if(!audioCargado){ toast('Sube o vuelve a subir el audio primero'); return; }
-      audio.pause(); ui.nuevoApunte = { t: Math.round(audio.currentTime*10)/10, cat:'general', texto:'' }; ui.editando = null; render(); $('#fTexto')?.focus(); break;
+      audio.pause(); ui.nuevoApunte = ui.sel ? { t:Math.round(ui.sel.a*10)/10, t2:Math.round(ui.sel.b*10)/10, cat:'general', texto:'' } : { t: Math.round(audio.currentTime*10)/10, cat:'general', texto:'' }; ui.editando = null; render(); $('#fTexto')?.focus(); break;
+    case 'bucle': ui.bucle = !ui.bucle; t.setAttribute('aria-pressed', ui.bucle); if(ui.bucle && audioCargado){ audio.currentTime = ui.sel.a; audio.play().catch(()=>{}); } break;
+    case 'soltar-sel': ui.sel = null; ui.bucle = false; render(); break;
+    case 'quitar': if(await confirmar(`¿Crear una versión nueva sin la sección ${fmt(ui.sel.a)}–${fmt(ui.sel.b)}?`)) await montar('quitar'); break;
+    case 'repetir': await montar('repetir'); break;
+    case 'trozo': await montar('trozo'); break;
+    case 'mover': {
+      const txt = await pedir(`¿A qué minuto llevo la sección? (por ejemplo 1:20; 0 es el principio y ${fmt(v.duracion)} el final)`, fmt(audio.currentTime));
+      if(txt === null) break; const d = aSeg(txt);
+      if(d === null || d > v.duracion + 1){ toast('No entiendo ese minuto. Escríbelo como 1:20'); break; }
+      await montar('mover', Math.min(d, v.duracion)); break;
+    }
     case 'guardar-apunte': {
       const texto = $('#fTexto').value.trim(); if(!texto){ $('#fTexto').focus(); return; }
-      v.notas.push({ id:uid(), t:ui.nuevoApunte.t, cat:$('#fCat').value, texto, hecho:false, fecha:hoy() });
+      v.notas.push({ id:uid(), t:ui.nuevoApunte.t, ...(ui.nuevoApunte.t2 ? {t2:ui.nuevoApunte.t2} : {}), cat:$('#fCat').value, texto, hecho:false, fecha:hoy() });
       ui.nuevoApunte = null; await guardarMeta(); render(); break;
     }
     case 'guardar-edicion': {
@@ -432,7 +547,7 @@ document.addEventListener('click', async e => {
     case 'cancelar': ui.nuevoApunte = null; ui.editando = null; render(); break;
     case 'copiar': {
       const pend = [...v.notas].filter(a => !a.hecho).sort((a,b) => a.t - b.t);
-      const txt = `${c.titulo} · ${v.nombre} (${v.fecha})\n` + (pend.length ? pend.map(a => `${fmt(a.t)} [${cat(a.cat).label}] ${a.texto}`).join('\n') : 'Sin pendientes ✓');
+      const txt = `${c.titulo} · ${v.nombre} (${v.fecha})\n` + (pend.length ? pend.map(a => `${rango(a)} [${cat(a.cat).label}] ${a.texto}`).join('\n') : 'Sin pendientes ✓');
       try{ await navigator.clipboard.writeText(txt); toast('Apuntes copiados'); }catch(err){ await pedir('Copia el texto:', txt); }
       break;
     }
@@ -443,6 +558,8 @@ document.addEventListener('change', async e => {
   if(t.id === 'subirVersion'){ await nuevaVersion(t.files[0]); t.value = ''; }
   if(t.id === 'resubir'){ await resubir(t.files[0]); t.value = ''; }
   if(t.id === 'vol'){ audio.volume = +t.value; }
+  if(t.id === 'vel'){ audio.playbackRate = +t.value; }
+  if(t.id === 'vTempo'){ const v = versionSel(cancionSel()); if(v){ v.tempo = +t.value || undefined; await guardarMeta(); render(); } }
   if(t.dataset.hecho){ const v = versionSel(cancionSel()); const a = v.notas.find(x => x.id === t.dataset.hecho); a.hecho = t.checked; await guardarMeta(); render(); }
   if(t.id === 'importar' && t.files[0]){
     try{
@@ -475,6 +592,9 @@ try{ const d = new URLSearchParams(location.search).get('desde'); if(d && /^[\w.
   if(guardado && Array.isArray(guardado.canciones)) estado = guardado;
   if(!db) toast('Este navegador no deja guardar: lo que hagas se perderá al cerrar');
   render();
+  await leerBuzon();
+  window.addEventListener('focus', leerBuzon);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) leerBuzon(); });
 })();
 </script>
 </body>

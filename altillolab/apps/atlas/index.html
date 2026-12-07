@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Atlas de estilos · AltilloLAB</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ede5d0'/%3E%3Crect x='4' y='4' width='12' height='12' fill='%23d4261a'/%3E%3Crect x='16' y='16' width='12' height='12' fill='%23d4261a'/%3E%3C/svg%3E">
+<meta name="description" content="Mapa de estilos musicales: patrón rítmico que suena, origen, armonía, referencias y emociones.">
+<link rel="stylesheet" href="../marca.css">
+<style>
+/* Layout: tarjetones de búsqueda arriba (emoción, familia, compás); la ficha del estilo elegido, con su patrón en rejilla
+   que suena; debajo, todos los estilos que cumplen el filtro como tarjetones. */
+.incrustada .lab-bar,.incrustada .lab-pie,.incrustada .lab-hero p.intro{display:none}
+.incrustada .lab-hero{padding-top:14px}
+.busca{display:grid;gap:14px;margin-bottom:22px}
+.busca .fila{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:start}
+@media (max-width:620px){.busca .fila{grid-template-columns:1fr;gap:5px}}
+.busca .fila>.label{padding-top:11px}
+.busca .sub{display:block;font:400 .66rem/1.25 var(--mono);text-transform:none;letter-spacing:0;opacity:.75;margin-top:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:38px;padding:.4em .8em;border:1.5px solid var(--tinta);background:var(--claro);cursor:pointer;font:700 .74rem/1.1 var(--mono)}
+.chip[aria-pressed="true"]{background:var(--tinta);color:var(--crema)}
+.chip.emo{background:var(--papel);box-shadow:3px 3px 0 var(--tinta);font-family:var(--serif);font-style:italic;font-weight:400;font-size:1.12rem;padding:.3em .8em}
+.chip.emo[aria-pressed="true"]{background:var(--tomate);border-color:var(--tinta);color:#fff4e4}
+.buscar{max-width:340px}
+.ficha{margin:8px 0 34px;scroll-margin-top:76px}
+.ficha .cab{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.ficha h2{font-size:clamp(2.6rem,8vw,5rem);color:var(--tomate)}
+.datos{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
+.dato{border:1.5px solid var(--tinta);padding:6px 10px;background:var(--claro)}
+.dato b{display:block;font-size:.95rem}
+.patron{background:var(--tinta);color:var(--crema);padding:14px clamp(10px,2vw,18px) 16px;margin:16px 0}
+.patron .mandos{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.patron .mandos label{display:flex;gap:8px;align-items:center;font:700 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.patron input[type=range]{accent-color:var(--tomate);width:130px}
+.patron .btn.contorno{color:var(--crema);border-color:var(--crema)}
+.patron .btn.contorno:hover{background:var(--crema);color:var(--tinta)}
+.rejilla{display:grid;gap:5px}
+.linea{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:center}
+.linea .ins{font:700 .66rem/1.15 var(--mono);text-transform:uppercase;letter-spacing:.03em;cursor:pointer;background:none;border:0;color:inherit;text-align:left;padding:4px 0}
+.linea .ins[aria-pressed="false"]{opacity:.4;text-decoration:line-through}
+.pasos{display:flex;gap:2px}
+.pasos i{flex:1;min-width:0;height:26px;background:#2c2720;display:block;position:relative}
+.pasos i.ini{margin-left:5px}
+.pasos i.x{background:var(--mostaza)}
+.pasos i.X{background:var(--tomate)}
+.pasos i.o{background:#7d6a3a}
+.pasos i.n{background:var(--coral)}
+.pasos i.n::after{content:attr(data-n);position:absolute;inset:0;display:grid;place-items:center;font:700 .62rem var(--mono);color:var(--tinta)}
+.pasos i.ahora{outline:2px solid #fff4e4;outline-offset:-2px}
+.cuenta .pasos i{height:16px;background:none;font:700 .62rem/16px var(--mono);font-style:normal;text-align:center;opacity:.75}
+.leyenda{display:flex;gap:12px;flex-wrap:wrap;font-size:.68rem;margin-top:10px;opacity:.85}
+.leyenda i{display:inline-block;width:11px;height:11px;margin-right:4px;vertical-align:-1px}
+@media (max-width:520px){.linea{grid-template-columns:74px minmax(0,1fr)}.linea .ins{font-size:.58rem}.pasos i{height:22px}}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2.5vw,28px);margin-top:8px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.cols h3{font:700 .74rem/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--tomate);margin-bottom:4px}
+.cols p,.cols li{font-size:.92rem}
+.cols ul{padding-left:1.1em;display:grid;gap:2px}
+.subj{font-family:var(--serif);font-style:italic;font-size:1.2rem}
+.subj small{font:400 .72rem var(--mono);font-style:normal;background:var(--mostaza);padding:1px 6px;margin-left:6px;white-space:nowrap}
+.parientes{display:flex;gap:6px;flex-wrap:wrap}
+.lista-cab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.lista-cab h3{font-size:clamp(1.8rem,4vw,2.4rem)}
+.tarjetones{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+.tarj{display:grid;gap:7px;align-content:start;text-align:left;background:var(--papel);border:1.5px solid var(--tinta);box-shadow:5px 5px 0 var(--tinta);padding:14px 14px 12px;cursor:pointer;transition:transform .15s}
+.tarj:hover{transform:translate(-2px,-2px) rotate(-.5deg)}
+.tarj[aria-pressed="true"]{background:var(--mostaza)}
+.tarj h4{font:400 1.7rem/.95 var(--display);text-transform:uppercase}
+.tarj .meta{font:700 .68rem var(--mono);letter-spacing:.04em;text-transform:uppercase}
+.tarj .mini{display:flex;gap:1.5px;height:10px}
+.tarj .mini i{flex:1;background:var(--crema-2)}
+.tarj .mini i.on{background:var(--tinta)}
+.tarj .em{font-family:var(--serif);font-style:italic;font-size:1rem;line-height:1.1}
+.nota-sub{font-size:.82rem;max-width:74ch;margin-top:26px}
+.nota-sub b{background:var(--mostaza);padding:1px 5px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);visibility:hidden;background:var(--tinta);color:var(--crema);padding:12px 18px;font:700 .8rem var(--mono);transition:transform .3s;z-index:100;max-width:calc(100vw - 32px)}
+.toast.ver{transform:translateX(-50%) translateY(0);visibility:visible}
+</style>
+</head>
+<body>
+<header class="lab-bar">
+  <div class="wrap">
+    <a class="lab-logo" href="../../index.html">Altillo<span class="lab">LAB</span><span class="script">· atlas</span></a>
+    <a class="lab-volver" href="../index.html">← Herramientas</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="lab-hero">
+    <span class="cinta">Borrador para el oído de David</span>
+    <h1 class="display">Atlas<span class="script">para saber qué buscas cuando buscas</span></h1>
+    <p class="intro">Estilos con su patrón rítmico, de dónde vienen, qué armonías usan y a quién escuchar. Elige por lo que quieres sentir, por familia o por compás, dale al play y llévate el patrón al Estudio.</p>
+  </section>
+
+  <section class="busca" aria-label="Buscar estilos">
+    <div class="fila"><span class="label">Quiero que suene a<span class="sub">(muy subjetivo: es una pista, no una ley)</span></span><div class="chips" id="emociones"></div></div>
+    <div class="fila"><span class="label">Familia</span><div class="chips" id="familias"></div></div>
+    <div class="fila"><span class="label">Compás</span><div class="chips" id="metros"></div></div>
+    <div class="fila"><label class="label" for="q">Buscar</label><input class="txt buscar" id="q" type="search" placeholder="tumbao, Fela, 6/8, cadencia andaluza…"></div>
+  </section>
+
+  <article class="carta ficha" id="ficha"></article>
+
+  <section>
+    <div class="lista-cab"><h3 class="display" id="cuantos"></h3><button class="btn contorno sm" id="limpiar">Quitar filtros</button></div>
+    <div class="tarjetones" id="tarjetones"></div>
+  </section>
+
+  <p class="nota-sub"><b>Qué es esto y qué no.</b> Los patrones son esqueletos simplificados: lo mínimo para reconocer el estilo y empezar a tocar encima. Un tumbao de verdad, una bulería de verdad, tienen mil variantes que aquí no caben. Las emociones son todavía más discutibles: un mismo ritmo puede ser fiesta o duelo según quién lo cante. Úsalo como mapa, no como reglamento. Los datos viven en un archivo aparte (<code>atlas/estilos.js</code>) para corregirlos de oído.</p>
+
+  <footer class="lab-pie"><p>AltilloLAB · Atlas de estilos. Los sonidos son un sintetizador sencillo del navegador: sirven para entender el patrón, no para imitar el instrumento.</p></footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../lab-sonido.js"></script>
+<script src="estilos.js"></script>
+<script>
+if(window.self !== window.top) document.documentElement.classList.add('incrustada');
+const S = LabSonido, E = ATLAS_ESTILOS, $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const METROS = [{id:'binario', nombre:'Binario (2/4, 4/4)'},{id:'ternario', nombre:'Ternario (3/4, 6/8, 12/8)'},{id:'amalgama', nombre:'Amalgama (12 pulsos, 7/8)'}];
+const NOMBRE_PIEZA = {acorde:'Acorde', bajo:'Bajo'}; S.PIEZAS.forEach(p => NOMBRE_PIEZA[p.id] = p.nombre);
+const BAJO = {'1':0,'m':3,'3':4,'5':7,'6':9,'7':10,'8':12};
+const estiloDe = id => E.find(e => e.id === id);
+let est = {sel:'son', emo:[], fam:null, metro:null, q:''};
+try{ const g = JSON.parse(localStorage.getItem('altillolab-atlas') || '{}'); if(g.sel && estiloDe(g.sel)) est.sel = g.sel; }catch(e){}
+let tempo = null, apagadas = new Set();
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), 2800); }
+
+function cumple(e){
+  if(est.fam && e.familia !== est.fam) return false;
+  if(est.metro && e.metro !== est.metro) return false;
+  if(est.emo.length && !est.emo.every(m => e.emociones.includes(m))) return false;
+  if(est.q){
+    const txt = [e.nombre, e.compas, e.origen, e.como, e.armonia, e.refs.join(' '), e.filas.map(f => f[2] || f[0]).join(' ')].join(' ').toLowerCase();
+    if(!est.q.toLowerCase().split(/\s+/).filter(Boolean).every(p => txt.includes(p))) return false;
+  }
+  return true;
+}
+function inicios(e){ // casillas donde empieza un grupo (pulso)
+  const set = new Set(); let p = 0;
+  if(e.grupos) e.grupos.forEach(g => { set.add(p); p += g; }); else for(; p < e.pasos; p += e.div) set.add(p);
+  return set;
+}
+function pintarFiltros(){
+  $('#emociones').innerHTML = ATLAS_EMOCIONES.map(m => `<button class="chip emo" data-emo="${m.id}" aria-pressed="${est.emo.includes(m.id)}">${m.nombre}</button>`).join('');
+  $('#familias').innerHTML = ATLAS_FAMILIAS.map(f => `<button class="chip" data-fam="${f.id}" aria-pressed="${est.fam === f.id}">${f.nombre}</button>`).join('');
+  $('#metros').innerHTML = METROS.map(m => `<button class="chip" data-metro="${m.id}" aria-pressed="${est.metro === m.id}">${m.nombre}</button>`).join('');
+}
+function pintarLista(){
+  const lista = E.filter(cumple);
+  $('#cuantos').textContent = lista.length === E.length ? `Los ${E.length} estilos` : `${lista.length} ${lista.length === 1 ? 'estilo encaja' : 'estilos encajan'}`;
+  $('#limpiar').hidden = !(est.emo.length || est.fam || est.metro || est.q);
+  $('#tarjetones').innerHTML = lista.map(e => {
+    const fila = e.filas[0][1];
+    return `<button class="tarj" data-estilo="${e.id}" aria-pressed="${e.id === est.sel}">
+      <span class="meta">${esc(e.compas)} · ${e.bpm[0]}–${e.bpm[1]} ppm</span>
+      <h4>${esc(e.nombre)}</h4>
+      <span class="mini" aria-hidden="true">${[...fila].map(c => `<i class="${c === '.' ? '' : 'on'}"></i>`).join('')}</span>
+      <span class="em">${e.emociones.map(m => ATLAS_EMOCIONES.find(x => x.id === m).nombre.toLowerCase()).join(', ')}</span>
+    </button>`;
+  }).join('') || `<p class="vacio">Nada con esa combinación. Quita un tarjetón y vuelve a mirar: las emociones se cruzan menos de lo que parece.</p>`;
+}
+function pintarFicha(){
+  const e = estiloDe(est.sel), ini = inicios(e), fam = ATLAS_FAMILIAS.find(f => f.id === e.familia);
+  if(tempo == null) tempo = e.toca;
+  const cuenta = []; let n = 0; for(let p = 0; p < e.pasos; p++){ if(ini.has(p)) n++; cuenta.push(ini.has(p) ? n : ''); }
+  $('#ficha').innerHTML = `
+    <div class="cab"><div><p class="label rojo">${esc(fam.nombre)}</p><h2 class="display">${esc(e.nombre)}</h2></div></div>
+    <div class="datos">
+      <div class="dato"><span class="label">Compás</span><b>${esc(e.compas)}</b></div>
+      <div class="dato"><span class="label">Tempo habitual</span><b>${e.bpm[0]}–${e.bpm[1]} ppm</b></div>
+      <div class="dato"><span class="label">Rejilla</span><b>${e.pasos} casillas</b></div>
+    </div>
+    <div class="patron">
+      <div class="mandos">
+        <button class="btn" id="play">${sonando ? '■ Parar' : '▶ Escuchar el patrón'}</button>
+        <label>Tempo <input type="range" id="tempo" min="${Math.round(e.toca * .55)}" max="${Math.round(e.toca * 1.4)}" value="${tempo}"> <b id="tempoV">${tempo}</b></label>
+        <button class="btn contorno sm" id="alEstudio">Llevar al Estudio</button>
+      </div>
+      <div class="rejilla" id="rejilla">
+        <div class="linea cuenta"><span></span><div class="pasos">${cuenta.map((c, p) => `<i class="${ini.has(p) && p ? 'ini' : ''}">${c}</i>`).join('')}</div></div>
+        ${e.filas.map(([ins, pat, alias], k) => `<div class="linea">
+          <button class="ins" data-fila="${k}" aria-pressed="${!apagadas.has(k)}" title="Tocar para callar o recuperar esta línea">${esc(alias || NOMBRE_PIEZA[ins] || ins)}</button>
+          <div class="pasos">${[...pat].map((c, p) => `<i data-p="${p}" class="${ini.has(p) && p ? 'ini ' : ''}${c === '.' ? '' : (ins === 'bajo' ? 'n' : c)}" ${ins === 'bajo' && c !== '.' ? `data-n="${c === 'm' ? '3m' : c}"` : ''}></i>`).join('')}</div></div>`).join('')}
+      </div>
+      <div class="leyenda"><span><i style="background:var(--tomate)"></i>fuerte</span><span><i style="background:var(--mostaza)"></i>normal</span><span><i style="background:#7d6a3a"></i>flojito</span><span><i style="background:var(--coral)"></i>bajo (1 = fundamental, 5 = quinta…)</span><span>Toca el nombre de una línea para callarla.</span></div>
+    </div>
+    <div class="cols">
+      <div><h3>Cómo funciona</h3><p>${esc(e.como)}</p></div>
+      <div><h3>De dónde viene</h3><p>${esc(e.origen)}</p></div>
+      <div><h3>Pincelada de armonía</h3><p>${esc(e.armonia)}</p><p style="margin-top:8px"><a href="../termograma/index.html">Probar los acordes en el Termograma →</a></p></div>
+      <div><h3>Para escuchar</h3><ul>${e.refs.map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>
+      <div><h3>A qué suele sonar</h3><p class="subj">${e.emociones.map(m => ATLAS_EMOCIONES.find(x => x.id === m).nombre).join(' · ')}<small>muy subjetivo</small></p></div>
+      <div><h3>Parientes</h3><div class="parientes">${e.parientes.map(p => `<button class="chip" data-estilo="${p}">${esc(estiloDe(p).nombre)}</button>`).join('')}</div></div>
+    </div>`;
+}
+
+/* ---------- reproductor del patrón ---------- */
+let sonando = false, reloj = null, pasoSig = 0, tSig = 0, colaVista = [];
+function tocarPaso(e, p, t){
+  const c = S.contexto(), raiz = e.tono === 'm' ? 33 : 36;
+  e.filas.forEach(([ins, pat], k) => {
+    if(apagadas.has(k)) return;
+    const ch = pat[p]; if(ch === '.') return;
+    if(ins === 'bajo'){ const dur = 60 / tempo / e.div * 1.8; S.voz(c, c.destination, 'bajo', raiz + (BAJO[ch] || 0), t, dur, .8); }
+    else if(ins === 'acorde'){ const b = raiz + 24; [0, e.tono === 'm' ? 3 : 4, 7].forEach(i => S.voz(c, c.destination, 'cuerda', b + i, t, .12, .5)); }
+    else S.golpe(c, c.destination, ins, t, ch === 'X' ? 1 : ch === 'o' ? .3 : .7);
+  });
+}
+function bucle(){
+  const c = S.contexto(), e = estiloDe(est.sel);
+  while(tSig < c.currentTime + .12){
+    tocarPaso(e, pasoSig, tSig);
+    const p = pasoSig, retraso = Math.max(0, (tSig - c.currentTime) * 1000);
+    colaVista.push(setTimeout(() => { document.querySelectorAll('#rejilla i.ahora').forEach(x => x.classList.remove('ahora')); document.querySelectorAll(`#rejilla i[data-p="${p}"]`).forEach(x => x.classList.add('ahora')); }, retraso));
+    tSig += 60 / tempo / e.div; pasoSig = (pasoSig + 1) % e.pasos;
+  }
+}
+function parar(){ sonando = false; clearInterval(reloj); colaVista.forEach(clearTimeout); colaVista = []; document.querySelectorAll('#rejilla i.ahora').forEach(x => x.classList.remove('ahora')); const b = $('#play'); if(b) b.textContent = '▶ Escuchar el patrón'; }
+function arrancar(){ const c = S.contexto(); sonando = true; pasoSig = 0; tSig = c.currentTime + .06; reloj = setInterval(bucle, 25); bucle(); const b = $('#play'); if(b) b.textContent = '■ Parar'; }
+function elegir(id, mover){
+  const seguia = sonando; parar(); est.sel = id; tempo = null; apagadas = new Set();
+  try{ localStorage.setItem('altillolab-atlas', JSON.stringify({sel:id})); }catch(e){}
+  pintarFicha(); document.querySelectorAll('.tarj').forEach(x => x.setAttribute('aria-pressed', x.dataset.estilo === id));
+  if(mover) $('#ficha').scrollIntoView({behavior:'smooth', block:'start'});
+  if(seguia) arrancar();
+}
+
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if(!b) return;
+  if(b.dataset.emo){ const k = est.emo.indexOf(b.dataset.emo); k < 0 ? est.emo.push(b.dataset.emo) : est.emo.splice(k, 1); pintarFiltros(); pintarLista(); return; }
+  if(b.dataset.fam){ est.fam = est.fam === b.dataset.fam ? null : b.dataset.fam; pintarFiltros(); pintarLista(); return; }
+  if(b.dataset.metro){ est.metro = est.metro === b.dataset.metro ? null : b.dataset.metro; pintarFiltros(); pintarLista(); return; }
+  if(b.dataset.estilo){ elegir(b.dataset.estilo, true); return; }
+  if(b.dataset.fila !== undefined){ const k = +b.dataset.fila; apagadas.has(k) ? apagadas.delete(k) : apagadas.add(k); b.setAttribute('aria-pressed', !apagadas.has(k)); return; }
+  if(b.id === 'play'){ sonando ? parar() : arrancar(); return; }
+  if(b.id === 'limpiar'){ est.emo = []; est.fam = est.metro = null; est.q = ''; $('#q').value = ''; pintarFiltros(); pintarLista(); return; }
+  if(b.id === 'alEstudio'){
+    const e = estiloDe(est.sel);
+    try{
+      localStorage.setItem('altillolab-portapapeles', JSON.stringify({tipo:'patron', origen:'Atlas', cuando:Date.now(), estilo:e.nombre, bpm:tempo, pasos:e.pasos, div:e.div, tono:e.tono, compas:e.compas, filas:e.filas.map(f => [f[0], f[1]])}));
+      toast(`«${e.nombre}» listo. En el Estudio, elige un cajón y toca «Pegar lo que viene de fuera».`);
+    }catch(err){ toast('Este navegador no deja guardar el patrón.'); }
+  }
+});
+document.addEventListener('input', ev => {
+  if(ev.target.id === 'tempo'){ tempo = +ev.target.value; $('#tempoV').textContent = tempo; }
+  if(ev.target.id === 'q'){ est.q = ev.target.value.trim(); pintarLista(); }
+});
+pintarFiltros(); pintarFicha(); pintarLista();
+</script>
+</body>
+</html>

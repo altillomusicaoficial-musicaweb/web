@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Caja de herramientas · AltilloLAB</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ede5d0'/%3E%3Crect x='4' y='4' width='12' height='12' fill='%23d4261a'/%3E%3Crect x='16' y='16' width='12' height='12' fill='%23d4261a'/%3E%3C/svg%3E">
-<meta name="description" content="Las apps del Laboratorio Altillo: Coetus, Revisión de canciones, Armonía con conejo, Biblioteca y Música con la cámara.">
+<meta name="description" content="Las apps del Laboratorio Altillo: Estudio, Coetus, Revisión, Armonía, Termograma, Atlas, Biblioteca, Teleprompter y Bitácora.">
 <link rel="stylesheet" href="marca.css">
 <style>
 /* Layout: cabecera grande y una rejilla de fichas tipo carta, una por herramienta, con su concepto y su estado. */
@@ -20,6 +20,8 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-.6deg);box-shadow:9px 9px 0 
 .herr .estado{position:absolute;top:16px;right:14px}
 .herr.obras{background:repeating-linear-gradient(-45deg,var(--papel) 0 14px,var(--crema-2) 14px 28px)}
 .herr .abrir{font:700 .78rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--tomate)}
+.herr.grande{grid-column:1/-1;background:var(--mostaza)}
+.herr.grande p{max-width:70ch;font-size:1rem}
 .ar{background:#E8694F33}.de{background:#F5B70044}.co{background:#d4261a22}
 </style>
 </head>
@@ -34,10 +36,18 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-.6deg);box-shadow:9px 9px 0 
   <section class="lab-hero">
     <span class="cinta">Caja de herramientas</span>
     <h1 class="display">Herramientas<span class="script">para seguir creando cuando acabe el curso</span></h1>
-    <p>Apps hechas en el altillo para sacar canciones de oído, entender la armonía, revisar tus grabaciones y jugar con el cuerpo. Todo funciona en el navegador, también en el móvil, y lo que guardes se queda en tu dispositivo.</p>
+    <p>Apps hechas en el altillo para grabar tus maquetas, sacar canciones de oído, entender la armonía, orientarte entre estilos, revisar tus grabaciones, escribir con textos encontrados y cantar con la letra delante. Todo funciona en el navegador, también en el móvil, y lo que guardes se queda en tu dispositivo.</p>
   </section>
 
   <div class="herramientas">
+    <a class="herr grande" href="estudio/index.html">
+      <span class="cinta estado">Nueva · la que lo junta todo</span>
+      <span class="num">00</span>
+      <h2 class="display">Estudio</h2>
+      <p>Tu cuaderno de maquetas: pistas de voz y de teclado, cajones para hacer bucles, tonalidad, tempo, afinador y volumen por pista. Desde dentro se abren las demás herramientas, y lo que hagas sale en MIDI y WAV.</p>
+      <div class="conceptos"><span class="ar">Arraigo</span><span class="de">Deseo</span><span class="co">Contradicción</span></div>
+      <span class="abrir">Abrir →</span>
+    </a>
     <a class="herr" href="coetus/index.html">
       <span class="num">01</span>
       <h2 class="display">Coetus</h2>
@@ -48,7 +58,7 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-.6deg);box-shadow:9px 9px 0 
     <a class="herr" href="revision/index.html">
       <span class="num">02</span>
       <h2 class="display">Revisión</h2>
-      <p>Sube cada versión de tu canción y deja apuntes en el minuto que quieras cambiar. Márcalos como hechos y lleva los pendientes a la siguiente versión.</p>
+      <p>Sube cada versión de tu canción y deja apuntes por instrumento, de letra o de idea en el minuto exacto. Elige una sección para oírla en bucle, moverla o quitarla.</p>
       <div class="conceptos"><span>Desde la primera maqueta</span><span>Ensayo general</span></div>
       <span class="abrir">Abrir →</span>
     </a>
@@ -59,20 +69,45 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-.6deg);box-shadow:9px 9px 0 
       <div class="conceptos"><span class="ar">Básico · Arraigo</span><span class="de">Medio · Deseo</span><span class="co">Avanzado · Contradicción</span></div>
       <span class="abrir">Abrir →</span>
     </a>
-    <div class="herr obras" aria-disabled="true">
-      <span class="cinta estado">Próximamente</span>
+    <a class="herr" href="termograma/index.html">
+      <span class="cinta estado">Nueva</span>
       <span class="num">04</span>
-      <h2 class="display">Biblioteca</h2>
-      <p>Referencias literarias y un botón que saca un fragmento al azar para tirar del hilo. Escritura no creativa, al estilo Goldsmith.</p>
-      <div class="conceptos"><span class="co">Contradicción</span></div>
-    </div>
-    <a class="herr obras" href="camara/index.html">
-      <span class="cinta estado">En obras</span>
+      <h2 class="display">Termograma</h2>
+      <p>Mapa de calor de los acordes: de los que descansan a los que piden salida. Cada uno suena, se ve en piano y guitarra y te enseña a dónde resuelve.</p>
+      <div class="conceptos"><span class="de">Deseo</span><span class="co">Contradicción</span></div>
+      <span class="abrir">Abrir →</span>
+    </a>
+    <a class="herr" href="atlas/index.html">
+      <span class="cinta estado">Nueva · borrador</span>
       <span class="num">05</span>
-      <h2 class="display">Cámara</h2>
-      <p>Música con el móvil y la cámara: te mueves y cada zona de la imagen suena. La está montando David; aquí está el esqueleto.</p>
-      <div class="conceptos"><span class="de">Deseo</span></div>
-      <span class="abrir">Ver el esqueleto →</span>
+      <h2 class="display">Atlas</h2>
+      <p>37 estilos con su patrón rítmico que suena, de dónde vienen, qué armonías usan, a quién escuchar y a qué suelen sonar. Para saber qué buscas cuando buscas.</p>
+      <div class="conceptos"><span class="ar">Arraigo</span><span class="de">Deseo</span></div>
+      <span class="abrir">Abrir →</span>
+    </a>
+    <a class="herr" href="biblioteca/index.html">
+      <span class="cinta estado">Nueva</span>
+      <span class="num">06</span>
+      <h2 class="display">Biblioteca</h2>
+      <p>Escritura no creativa, a la manera de Goldsmith: periódicos, prospectos, partes del tiempo e internet. Un botón de aleatoriedad, máquinas para cortar y tachar, y un cuaderno que guarda los créditos.</p>
+      <div class="conceptos"><span class="co">Contradicción</span><span class="ar">Arraigo</span></div>
+      <span class="abrir">Abrir →</span>
+    </a>
+    <a class="herr" href="teleprompter/index.html">
+      <span class="cinta estado">Nueva</span>
+      <span class="num">07</span>
+      <h2 class="display">Teleprompter</h2>
+      <p>La letra en grande y a tiempo con la música: con tu audio, siguiendo al Estudio o con reloj. Marcas los versos a golpe de espacio y te deja cantar sin papel.</p>
+      <div class="conceptos"><span>Ensayos</span><span>Grabaciones</span><span>Muestra</span></div>
+      <span class="abrir">Abrir →</span>
+    </a>
+    <a class="herr" href="bitacora/index.html">
+      <span class="cinta estado">Nueva</span>
+      <span class="num">08</span>
+      <h2 class="display">Bitácora</h2>
+      <p>El cuaderno donde no se pierde nada: ideas sueltas en dos segundos, escritura a mano y dibujos con el dedo, fotos del cuaderno de papel, colores y sinestesias, y un mapa para conectar ideas.</p>
+      <div class="conceptos"><span>Todo el curso</span><span>Deseo</span><span>Arraigo</span><span>Contradicción</span></div>
+      <span class="abrir">Abrir →</span>
     </a>
   </div>
 
