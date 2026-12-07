@@ -26,7 +26,7 @@
 .escala h2{font-size:clamp(2.4rem,6vw,4.4rem);color:var(--tomate)}
 .escala h2 .script{color:var(--tinta);font-size:.55em;display:block}
 .sel-escala{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
-.sel-escala button{min-height:36px;padding:.35em .75em;border:1.5px solid var(--tinta);background:#fffaf0;cursor:pointer;font:700 .72rem/1.1 var(--mono)}
+.sel-escala button{min-height:36px;padding:.35em .75em;border:1.5px solid var(--tinta);background:var(--claro);cursor:pointer;font:700 .72rem/1.1 var(--mono)}
 .sel-escala button[aria-pressed="true"]{background:var(--tinta);color:var(--crema)}
 .sel-escala button .n{display:inline-block;font-size:.6rem;opacity:.6;margin-left:4px}
 .raiz{font-family:var(--serif);font-style:italic;font-size:1.35rem;line-height:1.2;margin-top:6px}
@@ -70,6 +70,13 @@
 .teclado .suena{fill:var(--tomate)!important}
 .teclado .tecla{cursor:pointer}
 
+.postura{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center;margin-top:18px;border:1.5px dashed var(--tinta);padding:14px 16px;background:var(--claro)}
+.postura svg{display:block;width:100%;height:auto}
+.postura h4{font:700 1.5rem/1 var(--mono);color:var(--tomate)}
+.postura .temp{display:inline-block;font:700 .68rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;margin:8px 0}
+.postura p{font-size:.85rem}
+@media (max-width:700px){.postura{grid-template-columns:120px minmax(0,1fr)}.postura .txt-p{grid-column:1/-1}}
+.incrustada .lab-bar{display:none}
 /* acordes */
 .bloque{margin-top:clamp(32px,5vw,60px)}
 .bloque .cab{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -79,7 +86,7 @@
 .alternar button+button{border-left:1.5px solid var(--tinta)}
 .alternar button[aria-pressed="true"]{background:var(--tinta);color:var(--crema)}
 .acordes{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
-.acorde{border:1.5px solid var(--tinta);background:#fffaf0;padding:12px 10px;cursor:pointer;text-align:left;display:grid;gap:4px;box-shadow:4px 4px 0 var(--tinta);transition:transform .12s,background .12s}
+.acorde{border:1.5px solid var(--tinta);background:var(--claro);padding:12px 10px;cursor:pointer;text-align:left;display:grid;gap:4px;box-shadow:4px 4px 0 var(--tinta);transition:transform .12s,background .12s}
 .acorde:hover{transform:translate(-2px,-2px) rotate(-1deg)}
 .acorde.activo{background:var(--mostaza)}
 .acorde .rom{font:400 1.9rem/1 var(--display);color:var(--tomate)}
@@ -182,6 +189,7 @@
     </div>
     <p class="nota-madre" id="notaMadre" hidden></p>
     <div class="acordes" id="acordes"></div>
+    <div class="postura" id="postura" hidden></div>
   </section>
 
   <section class="bloque">
@@ -196,7 +204,9 @@
   </footer>
 </main>
 
+<script src="../lab-acordes.js"></script>
 <script>
+if(window.self !== window.top) document.documentElement.classList.add('incrustada');
 /* ======================= teoría ======================= */
 const LETRAS = ['Do','Re','Mi','Fa','Sol','La','Si'];
 const NATURAL = [0,2,4,5,7,9,11];
@@ -410,6 +420,7 @@ function render(){
   if(esc.madre){ escAcordes = ESCALAS.find(e => e.id === esc.madre); nota.hidden = false; nota.innerHTML = `La ${esc.nombre.toLowerCase()} tiene ${esc.semis.length} notas y no forma acordes por terceras completos. Estos son los acordes de su escala madre, <b>${tonNom} ${escAcordes.nombre.toLowerCase()}</b>, que le sientan bien debajo.`; }
   else nota.hidden = true;
   const acs = acordesDe(escAcordes);
+  $('#postura').hidden = true;
   $('#acordes').innerHTML = acs.map((a,i) => `<button class="acorde" data-acorde="${i}">
       <span class="rom">${a.rom}</span>
       <span class="nom">${a.fund.nombre}${a.q.suf ? ' '+a.q.suf : ''}</span>
@@ -433,6 +444,19 @@ function render(){
   guardar();
 }
 let acordes = [];
+// el acorde elegido en guitarra y piano, con su temperatura del Termograma
+const A_TERMO = {'':'', 'm':'m', 'dim':'dim', 'aum':'aug', 'maj7':'maj7', '7':'7', 'm7':'m7', 'm7♭5':'m7b5', 'dim7':'dim7', 'm(maj7)':'mMaj7', 'aum(maj7)':'maj7s5', 'aum7':'7s5'};
+function mostrarPostura(a){
+  const el = $('#postura'), id = A_TERMO[a.q.suf], L = window.LabAcordes;
+  if(!L || id === undefined || !L.POR_ID[id]){ el.hidden = true; return; }
+  const q = L.POR_ID[id], pc = a.fund.pc;
+  el.hidden = false;
+  el.innerHTML = `<div><p class="label">Guitarra</p>${L.svgGuitarra(pc, id)}</div>
+    <div><p class="label">Piano</p>${L.svgPiano(L.notas(pc, id), pc)}</div>
+    <div class="txt-p"><h4>${a.fund.nombre}${a.q.suf}</h4>
+      <span class="temp" style="background:${L.color(q.t)};color:${L.tinta(q.t)}">${q.t}° · ${L.zonaDe(q.t).nombre}</span>
+      <p>${q.txt}</p><p style="margin-top:8px"><a href="../termograma/index.html">Ver todos los colores de acorde en el Termograma →</a></p></div>`;
+}
 
 /* ======================= interacción ======================= */
 function tocarEscala(arriba){
@@ -467,7 +491,7 @@ document.addEventListener('click', e => {
   if(b.id === 'subir') return tocarEscala(true);
   if(b.id === 'bajar') return tocarEscala(false);
   if(b.dataset.acorde !== undefined){
-    pararSecuencia(); const a = acordes[+b.dataset.acorde]; tocarAcorde(a);
+    pararSecuencia(); const a = acordes[+b.dataset.acorde]; tocarAcorde(a); mostrarPostura(a);
     document.querySelectorAll('.acorde').forEach(x => x.classList.toggle('activo', x === b));
     const piedras = [...document.querySelectorAll('.piedra')]; const i = piedras.findIndex(p => +p.dataset.pc === a.fund.pc);
     if(i >= 0) saltarA(i); iluminarAcorde(a.notas.map(n => n.pc));

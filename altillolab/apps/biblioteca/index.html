@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Biblioteca no creativa · AltilloLAB</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ede5d0'/%3E%3Crect x='4' y='4' width='12' height='12' fill='%23d4261a'/%3E%3Crect x='16' y='16' width='12' height='12' fill='%23d4261a'/%3E%3C/svg%3E">
+<meta name="description" content="Escribir canciones con textos que no son tuyos: periódicos, prospectos, partes del tiempo e internet, con un botón de aleatoriedad y máquinas de escritura.">
+<link rel="stylesheet" href="../marca.css">
+<style>
+/* Layout: estanterías arriba (qué puede salir); el gran botón de aleatoriedad; el recorte que sale, como un papel suelto;
+   las máquinas que lo transforman y su resultado; a la derecha (o debajo) el cuaderno donde se va juntando la letra.
+   Al final, el método de Goldsmith y los retos para clase. */
+.incrustada .lab-bar,.incrustada .lab-pie,.incrustada .lab-hero p,.incrustada .metodo{display:none}
+.incrustada .lab-hero{padding-top:14px}
+.lab-hero .cinta{white-space:normal;max-width:100%}
+.estantes{display:grid;gap:10px;margin-bottom:22px}
+.estantes .fila{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;align-items:start}
+@media (max-width:620px){.estantes .fila{grid-template-columns:1fr;gap:5px}}
+.estantes .fila>.label{padding-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:.35em .75em;border:1.5px solid var(--tinta);background:var(--claro);cursor:pointer;font:700 .72rem/1.1 var(--mono)}
+.chip[aria-pressed="true"]{background:var(--tinta);color:var(--crema)}
+.chip.vivo[aria-pressed="true"]{background:var(--tomate);border-color:var(--tomate);color:#fff4e4}
+.chip small{font-weight:400;opacity:.75;margin-left:4px}
+.interruptor{display:flex;gap:8px;align-items:center;font-size:.8rem}
+.interruptor input{width:20px;height:20px;accent-color:var(--tomate)}
+
+.mesa{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+@media (max-width:940px){.mesa{grid-template-columns:1fr}}
+.incrustada .mesa{grid-template-columns:1fr}
+.azar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.boton-azar{font:400 clamp(2rem,6vw,3.4rem)/1 var(--display);text-transform:uppercase;letter-spacing:.01em;background:var(--tomate);color:#fff4e4;border:2px solid var(--tinta);box-shadow:7px 7px 0 var(--tinta);padding:.25em .55em .2em;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.boton-azar:hover{transform:translate(-2px,-2px) rotate(-1deg);box-shadow:9px 9px 0 var(--tinta)}
+.boton-azar:active{transform:translate(4px,4px);box-shadow:3px 3px 0 var(--tinta)}
+.boton-azar.girando{animation:tiembla .35s linear infinite}
+@keyframes tiembla{25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+.incrustada .recorte{--tinta:#17140f;color:#17140f}
+.recorte{position:relative;background:#fbf7ec;border:1px solid #cfc4ab;box-shadow:4px 5px 0 rgba(23,20,15,.18);padding:22px 20px 18px;transform:rotate(-.6deg);min-height:170px}
+.recorte::before{content:"";position:absolute;top:-10px;left:42%;width:84px;height:22px;background:rgba(245,183,0,.75);transform:rotate(-3deg)}
+.recorte .de{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:700 .66rem/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--tomate);margin-bottom:10px}
+.recorte .de a{color:inherit}
+.recorte .texto{font:400 1.08rem/1.6 var(--mono);white-space:pre-wrap}
+.recorte .texto.cargando{opacity:.4}
+.recorte .aviso-fuente{font-size:.72rem;margin-top:12px;color:#7a6e58}
+.palabra{border:0;background:none;padding:0 .08em;font:inherit;cursor:pointer;color:inherit;border-radius:2px}
+.borrando .palabra{color:#b7ab92;text-decoration:line-through;text-decoration-color:rgba(23,20,15,.25)}
+.borrando .palabra.queda{color:var(--tinta);text-decoration:none;background:var(--mostaza)}
+.maquinas{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 10px;align-items:center}
+.maquinas .label{width:100%}
+.maquinas button[aria-pressed="true"]{background:var(--tinta);color:var(--crema);border-color:var(--tinta)}
+.maquinas label{display:flex;gap:6px;align-items:center;font:700 .68rem var(--mono);text-transform:uppercase}
+.maquinas input[type=range]{width:90px;accent-color:var(--tomate)}
+.explica{font-family:var(--serif);font-style:italic;font-size:1.2rem;line-height:1.2;margin:4px 0 10px;min-height:1.3em}
+.salida{background:var(--tinta);color:var(--crema);padding:18px 18px 16px;font:400 1.05rem/1.55 var(--mono);white-space:pre-wrap;min-height:120px;border:1.5px solid var(--tinta)}
+.salida .vacia{font-family:var(--serif);font-style:italic;color:#9b917c}
+.acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.cuaderno h2,.mios h2{font-size:clamp(1.9rem,4vw,2.5rem)}
+.cuaderno textarea{width:100%;min-height:300px;border:1.5px solid var(--tinta);background:repeating-linear-gradient(#fffaf0 0 27px,#e6dcc4 27px 28px);font:400 1rem/28px var(--mono);padding:0 12px;resize:vertical;border-radius:0;margin-top:10px}
+.creditos{font-size:.72rem;margin-top:8px;display:grid;gap:2px}
+.creditos a{word-break:break-all}
+.mios{margin-top:28px}
+.mios textarea{width:100%;min-height:110px;margin-top:8px}
+.mios p{font-size:.82rem}
+.metodo{margin-top:clamp(40px,6vw,70px);padding-top:28px;border-top:1.5px solid var(--tinta)}
+.metodo h2{font-size:clamp(2.2rem,6vw,3.6rem);color:var(--tomate)}
+.metodo .intro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,36px);margin:14px 0 26px}
+@media (max-width:760px){.metodo .intro{grid-template-columns:1fr}}
+.metodo .intro p{font-size:.92rem;max-width:62ch}
+.metodo .intro p+p{margin-top:10px}
+.retos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.reto{background:var(--papel);border:1.5px solid var(--tinta);box-shadow:5px 5px 0 var(--tinta);padding:16px;display:grid;gap:8px;align-content:start}
+.reto .de{font:700 .64rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--tomate)}
+.reto h3{font:400 1.6rem/.95 var(--display);text-transform:uppercase}
+.reto p{font-size:.86rem}
+.cuidado{margin-top:24px;padding:14px 16px;border:1.5px dashed var(--tomate);font-size:.86rem;max-width:80ch}
+.cuidado b{color:var(--tomate)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);visibility:hidden;background:var(--tinta);color:var(--crema);padding:12px 18px;font:700 .8rem var(--mono);transition:transform .3s;z-index:300;max-width:calc(100vw - 32px)}
+.toast.ver{transform:translateX(-50%) translateY(0);visibility:visible}
+@media (prefers-reduced-motion:reduce){.boton-azar.girando{animation:none}.recorte{transform:none}}
+</style>
+</head>
+<body>
+<header class="lab-bar">
+  <div class="wrap">
+    <a class="lab-logo" href="../../index.html">Altillo<span class="lab">LAB</span><span class="script">· biblioteca</span></a>
+    <a class="lab-volver" href="../index.html">← Herramientas</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="lab-hero">
+    <span class="cinta">Escritura no creativa · a la manera de Goldsmith</span>
+    <h1 class="display">Biblioteca<span class="script">no creativa: la letra ya está escrita, en otra parte</span></h1>
+    <p>Periódicos, prospectos, partes del tiempo, letra pequeña y cosas que flotan por internet. Dale a la aleatoriedad, pasa el recorte por una máquina y quédate con lo que suene a canción. Elegir qué copiar ya es escribir.</p>
+  </section>
+
+  <section class="estantes" aria-label="Qué puede salir">
+    <div class="fila"><span class="label">Estanterías</span><div class="chips" id="chipsEstantes"></div></div>
+    <div class="fila"><span class="label">De internet, en vivo</span>
+      <div style="display:grid;gap:8px">
+        <label class="interruptor"><input type="checkbox" id="vivo"> Traer también texto real de internet (en la web publicada; en la vista previa no hay conexión)</label>
+        <div class="chips" id="chipsVivo"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="mesa">
+    <section>
+      <div class="azar">
+        <button class="boton-azar" id="azar">Aleatoriedad</button>
+        <button class="btn contorno sm" id="otroIgual">Otro del mismo estante</button>
+      </div>
+      <article class="recorte" id="recorte" aria-live="polite"></article>
+
+      <div class="maquinas" id="maquinas">
+        <span class="label">Pásalo por una máquina</span>
+        <button class="btn contorno sm" data-m="tal">Tal cual</button>
+        <button class="btn contorno sm" data-m="borrar">Tachar</button>
+        <button class="btn contorno sm" data-m="versos">En versos</button>
+        <button class="btn contorno sm" data-m="barajar">Barajar</button>
+        <button class="btn contorno sm" data-m="collage">Collage</button>
+        <button class="btn contorno sm" data-m="estribillo">Estribillo</button>
+        <button class="btn contorno sm" data-m="reves">Al revés</button>
+        <label id="lN">Palabras por verso <input type="range" id="n" min="2" max="12" value="6"> <b id="nV">6</b></label>
+      </div>
+      <p class="explica" id="explica"></p>
+      <div class="salida" id="salida"></div>
+      <div class="acciones">
+        <button class="btn" id="alCuaderno">↧ Al cuaderno</button>
+        <button class="btn contorno sm" id="otraVez">Otra vez la misma máquina</button>
+      </div>
+    </section>
+
+    <aside>
+      <section class="cuaderno">
+        <h2 class="display">Cuaderno</h2>
+        <textarea id="cuaderno" aria-label="Cuaderno" placeholder="Aquí se va juntando lo que te llevas. Puedes reescribir, cortar y mover lo que quieras."></textarea>
+        <div class="acciones">
+          <button class="btn sm" id="aTele">Llevar al Teleprompter →</button>
+          <button class="btn contorno sm" id="copiar">Copiar con créditos</button>
+          <button class="btn contorno sm" id="vaciar">Vaciar</button>
+        </div>
+        <div class="creditos" id="creditos"></div>
+      </section>
+
+      <section class="mios">
+        <h2 class="display">Tu estante</h2>
+        <p>Pega aquí textos tuyos o encontrados (una carta, un PDF copiado, un chat, un acta). Se trocean en recortes y entran en la aleatoriedad. Se quedan solo en este navegador.</p>
+        <textarea class="txt" id="pegar" placeholder="Pega un texto…"></textarea>
+        <div class="acciones">
+          <button class="btn sm" id="anadirMio">+ A mi estante</button>
+          <label class="btn contorno sm" for="txtMio">Subir un .txt</label><input type="file" id="txtMio" accept=".txt,text/plain" hidden>
+          <button class="btn contorno sm" id="vaciarMios">Vaciar mi estante</button>
+        </div>
+        <p id="cuantosMios" style="margin-top:6px"></p>
+      </section>
+    </aside>
+  </div>
+
+  <section class="metodo">
+    <h2 class="display">El método</h2>
+    <div class="intro">
+      <div>
+        <p><b>Kenneth Goldsmith</b> (1961) estudió escultura, fue artista visual una década y acabó en la poesía conceptual. Fundó UbuWeb y edita PennSound. En <i>Uncreative Writing</i> (2011; en castellano, <i>Escritura no creativa</i>, Caja Negra, 2015) propone que, con internet, el problema ya no es que falte texto sino que sobra. El escritor deja de ser un genio que sufre y pasa a gestionar lenguaje: elige, copia, ordena y monta.</p>
+        <p>Su obra es de transcribir: en <i>Day</i> (2003) volvió a teclear un ejemplar entero del New York Times; en <i>Soliloquy</i>, todo lo que dijo durante una semana; en <i>Fidget</i>, cada movimiento de su cuerpo en un día; en <i>The Weather</i>, <i>Traffic</i> y <i>Sports</i>, partes del tiempo, del tráfico y un partido de béisbol radiado.</p>
+      </div>
+      <div>
+        <p>La idea es la máquina que produce el texto, y el texto solo es bueno si la máquina lo es. Por eso aquí las máquinas son reglas sencillas que cualquiera puede repetir. Antes que él lo hicieron Walter Benjamin con su <i>Libro de los pasajes</i>, hecho casi todo de citas; el collage, el cut-up y el sampleo. Marjorie Perloff lo llamó «genio no original».</p>
+        <p>Las críticas también sirven en clase: varias reseñas señalan que, aunque diga lo contrario, las decisiones del autor siguen ahí (qué copiar, dónde cortar, cuándo parar). Esa es justo la parte que nos interesa para componer.</p>
+      </div>
+    </div>
+    <div class="retos" id="retos"></div>
+    <p class="cuidado"><b>Copiar no es neutral.</b> En 2015, Goldsmith leyó en público, retocado, el informe de autopsia de Michael Brown, un joven negro muerto a tiros por un policía en Ferguson. Muchas personas lo criticaron por convertir el dolor ajeno en material de una actuación, y el caso marcó los límites del método. Antes de apropiarte de un texto, piensa de quién es y qué carga. Y cita siempre la fuente: el cuaderno guarda los créditos por ti.</p>
+  </section>
+
+  <footer class="lab-pie"><p>AltilloLAB · Biblioteca no creativa. Los textos de las estanterías son imitaciones de género escritas para el laboratorio (los medicamentos son inventados y nada es información médica). Los textos en vivo vienen de proyectos de Wikimedia (licencias CC) y del CIMA de la AEMPS, con su enlace.</p></footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="textos.js"></script>
+<script>
+(function(){
+'use strict';
+if(window.self !== window.top) document.documentElement.classList.add('incrustada');
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const azar = a => a[Math.floor(Math.random() * a.length)];
+const barajar = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function toast(t, ms){ const el = $('#toast'); el.textContent = t; el.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), ms || 2600); }
+const leer = (k, d) => { try{ const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; }catch(e){ return d; } };
+const escribir = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+
+const E = BIBLIO_ESTANTES, V = BIBLIO_VIVO;
+let est = Object.assign({on:E.map(e => e.id).concat('mios'), vivoOn:V.map(v => v.id), vivo:false, cuaderno:'', creditos:[], n:6}, leer('altillolab-biblioteca', {}));
+let mios = leer('altillolab-biblioteca-mios', []);
+const guardar = () => escribir('altillolab-biblioteca', est);
+let frag = null, maquina = 'tal', guardadas = new Set();
+
+/* ---------- traer textos reales ---------- */
+function conTiempo(url, ms){
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms || 7000);
+  return fetch(url, {signal:ctl.signal}).finally(() => clearTimeout(t));
+}
+async function wiki(f){
+  for(let intento = 0; intento < 3; intento++){
+    const intro = f.id === 'wikipedia' ? '&exintro=1' : '';
+    const r = await conTiempo(`${f.wiki}/w/api.php?action=query&format=json&origin=*&generator=random&grnnamespace=0&prop=extracts|info&inprop=url&explaintext=1&exsectionformat=plain&exchars=1100${intro}`);
+    const j = await r.json(), p = j.query && Object.values(j.query.pages)[0];
+    const texto = p && (p.extract || '').replace(/\n{3,}/g, '\n\n').trim();
+    if(texto && texto.length > 60) return {texto, titulo:p.title, url:p.fullurl || `${f.wiki}/wiki/${encodeURIComponent(p.title)}`};
+  }
+  throw new Error('vacío');
+}
+const PREFIJOS = ['para', 'ibu', 'ome', 'amox', 'lora', 'salbu', 'dexa', 'metam', 'ator', 'simva', 'diaze', 'lorme', 'ceti', 'nolo'];
+const limpiaHtml = h => { const d = new DOMParser().parseFromString(h, 'text/html'); return (d.body.innerText || d.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim(); };
+async function cima(){
+  const r = await conTiempo(`https://cima.aemps.es/cima/rest/medicamentos?nombre=${azar(PREFIJOS)}`), j = await r.json();
+  const m = azar(j.resultados || []); if(!m) throw new Error('sin resultados');
+  const r2 = await conTiempo(`https://cima.aemps.es/cima/rest/docSegmentado/contenido/2?nregistro=${encodeURIComponent(m.nregistro)}&seccion=${azar(['2', '3', '4', '5'])}`);
+  const crudo = await r2.text(); let texto;
+  try{ const x = JSON.parse(crudo); texto = (Array.isArray(x) ? x : [x]).map(s => limpiaHtml((s.titulo || '') + '\n' + (s.contenido || ''))).join('\n\n'); }catch(e){ texto = limpiaHtml(crudo); }
+  if(!texto || texto.length < 60) throw new Error('vacío');
+  if(texto.length > 1300){ const corte = texto.slice(0, 1300).lastIndexOf('.'); texto = texto.slice(0, corte > 400 ? corte + 1 : 1300) + ' […]'; }
+  return {texto, titulo:m.nombre, url:`https://cima.aemps.es/cima/publico/detalle.html?nregistro=${encodeURIComponent(m.nregistro)}`};
+}
+async function traerVivo(f){ return f.id === 'cima' ? cima() : wiki(f); }
+
+/* ---------- elegir un recorte ---------- */
+function deEstante(id){
+  if(id === 'mios'){ if(!mios.length) return null; return {texto:azar(mios), estante:'mios', origen:'Tu estante', imitacion:false}; }
+  const e = E.find(x => x.id === id); return {texto:azar(e.textos), estante:id, origen:e.nombre + ' · imitación de género', imitacion:true};
+}
+function bolsa(){
+  const b = est.on.filter(id => id !== 'mios' || mios.length).map(id => ({tipo:'estante', id}));
+  if(est.vivo) est.vivoOn.forEach(id => b.push({tipo:'vivo', id}));
+  return b;
+}
+async function sacar(soloEstante){
+  const btn = $('#azar'); btn.classList.add('girando');
+  $('#recorte .texto') && $('#recorte .texto').classList.add('cargando');
+  let opcion;
+  if(soloEstante) opcion = soloEstante;
+  else { const b = bolsa(); if(!b.length){ btn.classList.remove('girando'); toast('Enciende al menos una estantería'); return; } opcion = azar(b); }
+  let nuevo = null, aviso = '';
+  if(opcion.tipo === 'vivo'){
+    const f = V.find(v => v.id === opcion.id);
+    try{ const x = await traerVivo(f); nuevo = {texto:x.texto, estante:f.estante, origen:f.nombre, titulo:x.titulo, url:x.url, licencia:f.licencia, imitacion:false, vivo:f.id}; }
+    catch(e){
+      aviso = `No he podido traer texto de ${f.nombre} (sin conexión, o estás en la vista previa). Va una imitación.`;
+      opcion = {tipo:'estante', id:f.estante || azar(E).id};
+    }
+  }
+  if(!nuevo) nuevo = deEstante(opcion.id) || deEstante(E[0].id);
+  frag = Object.assign(nuevo, {aviso, opcion});
+  guardadas = new Set();
+  setTimeout(() => btn.classList.remove('girando'), 250);
+  pintarRecorte(); aplicar();
+}
+
+/* ---------- las máquinas ---------- */
+const trozos = t => t.replace(/\s+/g, ' ').split(/(?<=[.;:!?…])\s+|(?<=,)\s+(?=\S+\s+\S+\s+\S+)/).map(s => s.trim()).filter(Boolean);
+const palabras = t => t.split(/\s+/).filter(Boolean);
+const EXPLICA = {
+  tal:'Tal cual. Como Goldsmith en Day: copiar sin tocar una coma. Prueba a cantarlo así.',
+  borrar:'Tachar. Toca las palabras que se quedan; el resto desaparece. Poesía por borrado.',
+  versos:'En versos. Corta el texto cada pocas palabras: la prosa se vuelve verso sin cambiar nada.',
+  barajar:'Barajar. Las frases cambian de orden, como el cut-up de Burroughs con tijeras.',
+  collage:'Collage. Una frase de este recorte, otra de un recorte al azar de otra estantería.',
+  estribillo:'Estribillo. La frase más corta se repite como estribillo entre las demás.',
+  reves:'Al revés. Las frases de la última a la primera. El final se vuelve principio.'
+};
+let segundo = null;
+function aplicar(){
+  if(!frag){ $('#salida').innerHTML = '<span class="vacia">Dale a la aleatoriedad.</span>'; return; }
+  document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === maquina));
+  $('#lN').hidden = maquina !== 'versos'; $('#explica').textContent = EXPLICA[maquina];
+  $('#recorte').classList.toggle('borrando', maquina === 'borrar');
+  const t = frag.texto, fs = trozos(t);
+  let out = '';
+  switch(maquina){
+    case 'tal': out = t; break;
+    case 'borrar': {
+      const ws = [...document.querySelectorAll('#recorte .palabra')];
+      let ant = -1; out = '';
+      ws.forEach((w, i) => { if(!guardadas.has(i)) return; out += (out ? (+w.dataset.f !== ant ? '\n' : ' ') : '') + w.textContent; ant = +w.dataset.f; });
+      if(!out){ $('#salida').innerHTML = '<span class="vacia">Toca palabras en el recorte para quedarte con ellas.</span>'; return; }
+      break;
+    }
+    case 'versos': { const ws = palabras(t), n = est.n; const ls = []; for(let i = 0; i < ws.length; i += n) ls.push(ws.slice(i, i + n).join(' ')); out = ls.join('\n'); break; }
+    case 'barajar': out = barajar(fs).join('\n'); break;
+    case 'collage': {
+      if(!segundo || segundo.de !== frag){ const otros = E.filter(e => e.id !== frag.estante); const e2 = azar(otros); segundo = {de:frag, texto:azar(e2.textos), estante:e2.nombre}; }
+      const fb = trozos(segundo.texto), ls = []; for(let i = 0; i < Math.max(fs.length, fb.length); i++){ if(fs[i]) ls.push(fs[i]); if(fb[i]) ls.push(fb[i]); }
+      out = ls.join('\n'); break;
+    }
+    case 'estribillo': {
+      const cand = fs.filter(f => palabras(f).length >= 3), est2 = (cand.length ? cand : fs).reduce((a, b) => palabras(b).length < palabras(a).length ? b : a);
+      const resto = fs.filter(f => f !== est2), mitad = Math.ceil(resto.length / 2);
+      out = resto.slice(0, mitad).join('\n') + '\n\n' + est2 + '\n' + est2 + '\n\n' + resto.slice(mitad).join('\n') + (resto.length > mitad ? '\n\n' + est2 + '\n' + est2 : '');
+      break;
+    }
+    case 'reves': out = fs.slice().reverse().join('\n'); break;
+  }
+  $('#salida').textContent = out.trim();
+}
+function pintarRecorte(){
+  if(!frag){ $('#recorte').innerHTML = '<p class="texto">Aquí caerá un recorte.</p>'; return; }
+  let k = 0;
+  const html = trozos(frag.texto).map((f, fi) => palabras(f).map(w => `<button class="palabra" data-i="${k++}" data-f="${fi}">${esc(w)}</button>`).join(' ')).join(' ');
+  $('#recorte').innerHTML = `
+    <div class="de"><span>${esc(frag.origen)}${frag.titulo ? ' · ' + esc(frag.titulo) : ''}</span>${frag.url ? `<a href="${esc(frag.url)}" target="_blank" rel="noopener">Ver original ↗</a>` : ''}</div>
+    <p class="texto">${html}</p>
+    ${frag.aviso ? `<p class="aviso-fuente">${esc(frag.aviso)}</p>` : ''}
+    ${frag.licencia ? `<p class="aviso-fuente">Licencia: ${esc(frag.licencia)}. Cita la fuente si lo usas.</p>` : ''}`;
+}
+
+/* ---------- estanterías, cuaderno y tu estante ---------- */
+function pintarEstantes(){
+  $('#chipsEstantes').innerHTML = E.map(e => `<button class="chip" data-est="${e.id}" aria-pressed="${est.on.includes(e.id)}">${esc(e.nombre)}<small>${e.textos.length}</small></button>`).join('')
+    + `<button class="chip" data-est="mios" aria-pressed="${est.on.includes('mios')}">Tu estante<small>${mios.length}</small></button>`;
+  $('#chipsVivo').innerHTML = V.map(v => `<button class="chip vivo" data-vivo="${v.id}" aria-pressed="${est.vivoOn.includes(v.id)}" ${est.vivo ? '' : 'disabled'}>${esc(v.nombre)}${v.pruebas ? '<small>en pruebas</small>' : ''}</button>`).join('');
+  $('#vivo').checked = est.vivo;
+  $('#cuantosMios').textContent = mios.length ? `En tu estante hay ${mios.length} recortes.` : 'Tu estante está vacío.';
+}
+function pintarCuaderno(){
+  $('#cuaderno').value = est.cuaderno;
+  $('#creditos').innerHTML = est.creditos.length ? '<b>Fuentes:</b>' + est.creditos.map(c => `<span>${esc(c.origen)}${c.titulo ? ' · ' + esc(c.titulo) : ''}${c.url ? ` · <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.url)}</a>` : ''}</span>`).join('') : '';
+}
+function trocear(texto){
+  const ps = texto.replace(/\r/g, '').split(/\n\s*\n/).map(p => p.trim()).filter(p => p.length > 20), out = [];
+  ps.forEach(p => { if(p.length <= 700) out.push(p); else { let cur = ''; trozos(p).forEach(f => { if((cur + ' ' + f).length > 500 && cur){ out.push(cur); cur = f; } else cur = (cur ? cur + ' ' : '') + f; }); if(cur) out.push(cur); } });
+  return out;
+}
+const RETOS = [
+  {de:'Day, 2003', t:'El periódico de hoy', p:'Copia a mano una noticia entera de hoy, sin cambiar una coma. Luego cántala encima de dos acordes. ¿Dónde cae el estribillo?'},
+  {de:'Soliloquy, 2001', t:'Lo que dices', p:'Graba una hora de tu día con el móvil en el bolsillo. Transcribe diez minutos. El estribillo ya lo estabas diciendo: búscalo.'},
+  {de:'Fidget, 2000', t:'Tus manos', p:'Describe cada movimiento de tus manos mientras tocas un acorde: «el índice baja, el pulgar se apoya…». Es una letra.'},
+  {de:'The Weather, 2005', t:'El parte, cantado', p:'Canta el parte del tiempo de mañana sobre una cadencia andaluza. Si sale una copla, no es casualidad.'},
+  {de:'Traffic, 2007', t:'Retenciones', p:'Toma un parte de tráfico y cámbiale solo los nombres de las carreteras por los de las personas de tu vida.'},
+  {de:'Regla del laboratorio', t:'Amor con prospecto', p:'Escribe una canción de amor usando solo frases de un prospecto. Prohibido añadir palabras; se puede tachar.'},
+  {de:'Regla del laboratorio', t:'Letra pequeña', p:'Haz un estribillo solo con palabras de unas condiciones de uso. Que se pueda corear.'},
+  {de:'Regla del laboratorio', t:'Dos estanterías', p:'Activa solo dos estanterías que no tengan nada que ver y haz collage hasta que una frase te dé escalofríos.'}
+];
+$('#retos').innerHTML = RETOS.map(r => `<article class="reto"><span class="de">${esc(r.de)}</span><h3>${esc(r.t)}</h3><p>${esc(r.p)}</p></article>`).join('');
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.classList.contains('palabra')){ if(maquina !== 'borrar'){ maquina = 'borrar'; } const i = +b.dataset.i; guardadas.has(i) ? guardadas.delete(i) : guardadas.add(i); b.classList.toggle('queda', guardadas.has(i)); aplicar(); return; }
+  if(b.dataset.est){ const k = est.on.indexOf(b.dataset.est); k < 0 ? est.on.push(b.dataset.est) : est.on.splice(k, 1); guardar(); pintarEstantes(); return; }
+  if(b.dataset.vivo){ const k = est.vivoOn.indexOf(b.dataset.vivo); k < 0 ? est.vivoOn.push(b.dataset.vivo) : est.vivoOn.splice(k, 1); guardar(); pintarEstantes(); return; }
+  if(b.dataset.m){ maquina = b.dataset.m; if(maquina === 'collage') segundo = null; aplicar(); return; }
+  switch(b.id){
+    case 'azar': sacar(); break;
+    case 'otroIgual': if(frag) sacar(frag.opcion.tipo === 'vivo' ? frag.opcion : {tipo:'estante', id:frag.estante}); else sacar(); break;
+    case 'otraVez': if(maquina === 'collage') segundo = null; aplicar(); break;
+    case 'alCuaderno': {
+      const txt = $('#salida').textContent.trim(); if(!frag || !txt || $('#salida .vacia')){ toast('Primero saca un recorte'); return; }
+      est.cuaderno = (est.cuaderno.trim() ? est.cuaderno.trimEnd() + '\n\n' : '') + txt;
+      const cr = {origen:frag.origen, titulo:frag.titulo || '', url:frag.url || ''};
+      if(!est.creditos.some(c => c.origen === cr.origen && c.titulo === cr.titulo && c.url === cr.url)) est.creditos.push(cr);
+      if(maquina === 'collage' && segundo){ const c2 = {origen:segundo.estante + ' · imitación de género', titulo:'', url:''}; if(!est.creditos.some(c => c.origen === c2.origen)) est.creditos.push(c2); }
+      guardar(); pintarCuaderno(); toast('Al cuaderno'); break;
+    }
+    case 'aTele': {
+      if(!est.cuaderno.trim()){ toast('El cuaderno está vacío'); return; }
+      escribir('altillolab-letra-entrante', {texto:est.cuaderno.trim(), titulo:'Letra no creativa', origen:'Biblioteca', cuando:Date.now()});
+      toast('Lista. Abre el Teleprompter y toca «Usarlo en una canción nueva».', 3800); break;
+    }
+    case 'copiar': {
+      const txt = est.cuaderno.trim() + (est.creditos.length ? '\n\n— Fuentes —\n' + est.creditos.map(c => [c.origen, c.titulo, c.url].filter(Boolean).join(' · ')).join('\n') : '');
+      try{ await navigator.clipboard.writeText(txt); toast('Copiado con créditos'); }catch(err){ $('#cuaderno').select(); toast('Selecciona y copia a mano'); }
+      break;
+    }
+    case 'vaciar': if(est.cuaderno && !b.dataset.seguro){ b.dataset.seguro = '1'; b.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { delete b.dataset.seguro; b.textContent = 'Vaciar'; }, 2500); return; } est.cuaderno = ''; est.creditos = []; guardar(); pintarCuaderno(); delete b.dataset.seguro; b.textContent = 'Vaciar'; break;
+    case 'anadirMio': { const ts = trocear($('#pegar').value); if(!ts.length){ toast('Pega un texto un poco más largo'); return; } mios = mios.concat(ts); escribir('altillolab-biblioteca-mios', mios); $('#pegar').value = ''; if(!est.on.includes('mios')) est.on.push('mios'); guardar(); pintarEstantes(); toast(`${ts.length} recortes nuevos en tu estante`); break; }
+    case 'vaciarMios': if(!b.dataset.seguro){ b.dataset.seguro = '1'; b.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { delete b.dataset.seguro; b.textContent = 'Vaciar mi estante'; }, 2500); return; } mios = []; escribir('altillolab-biblioteca-mios', mios); pintarEstantes(); delete b.dataset.seguro; b.textContent = 'Vaciar mi estante'; break;
+  }
+});
+document.addEventListener('input', e => {
+  if(e.target.id === 'cuaderno'){ est.cuaderno = e.target.value; clearTimeout(guardar.t); guardar.t = setTimeout(guardar, 300); }
+  if(e.target.id === 'n'){ est.n = +e.target.value; $('#nV').textContent = est.n; guardar(); aplicar(); }
+});
+document.addEventListener('change', async e => {
+  if(e.target.id === 'vivo'){ est.vivo = e.target.checked; guardar(); pintarEstantes(); }
+  if(e.target.id === 'txtMio' && e.target.files[0]){ $('#pegar').value = await e.target.files[0].text(); e.target.value = ''; $('#anadirMio').click(); }
+});
+document.addEventListener('keydown', e => { if(e.target.matches('input, textarea, select')) return; if(e.key === 'a' || e.key === 'A'){ sacar(); } });
+
+$('#n').value = est.n; $('#nV').textContent = est.n;
+pintarEstantes(); pintarCuaderno();
+sacar();
+window.__biblio = {get frag(){ return frag; }, sacar, get est(){ return est; }};
+})();
+</script>
+</body>
+</html>

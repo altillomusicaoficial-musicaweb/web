@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teleprompter · AltilloLAB</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ede5d0'/%3E%3Crect x='4' y='4' width='12' height='12' fill='%23d4261a'/%3E%3Crect x='16' y='16' width='12' height='12' fill='%23d4261a'/%3E%3C/svg%3E">
+<meta name="description" content="La letra en grande y al ritmo de la música: con tu audio, con el Estudio o con reloj.">
+<link rel="stylesheet" href="../marca.css">
+<style>
+/* Layout: arriba la canción y de dónde sale el tiempo; el escenario oscuro con la letra grande que avanza sola;
+   debajo (o al lado en pantallas anchas) la letra para escribir y la lista de tiempos para sincronizar. */
+.incrustada .lab-bar,.incrustada .lab-pie,.incrustada .lab-hero{display:none}
+.incrustada .wrap{padding-top:12px}
+.lab-hero{padding-bottom:14px}
+.lab-hero h1{font-size:clamp(2.6rem,9vw,5.6rem)}
+.mesa{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(16px,2.5vw,28px);align-items:start}
+@media (max-width:980px){.mesa{grid-template-columns:1fr}}
+.incrustada .mesa{grid-template-columns:1fr}
+.barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.barra select,.barra input[type=text]{min-height:40px;border:1.5px solid var(--tinta);background:var(--claro);font:700 .8rem var(--mono);border-radius:0;padding:0 .5em}
+.barra input[type=text]{min-width:0;flex:1 1 160px}
+.fuente{display:flex;border:1.5px solid var(--tinta)}
+.fuente button{min-height:38px;padding:0 .8em;border:0;background:var(--claro);cursor:pointer;font:700 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.fuente button+button{border-left:1.5px solid var(--tinta)}
+.fuente button[aria-pressed="true"]{background:var(--tinta);color:var(--crema)}
+.estado-fuente{font-size:.74rem}
+.estado-fuente b{background:var(--mostaza);padding:1px 6px}
+
+/* escenario */
+.escenario{position:relative;background:#100e0b;color:var(--crema);border:1.5px solid var(--tinta);box-shadow:6px 6px 0 var(--tomate);height:min(62vh,560px);min-height:300px;overflow:hidden;--tam:2.4rem}
+.incrustada .escenario{height:min(58vh,520px)}
+.escenario:fullscreen{height:100vh;box-shadow:none;border:0}
+.escenario.espejo .rollo{transform:scaleX(-1)}
+.rollo{position:absolute;inset:0;overflow:hidden}
+.versos{position:absolute;left:0;right:0;top:0;padding:0 clamp(16px,4vw,48px);transition:transform .45s cubic-bezier(.3,.1,.2,1);will-change:transform}
+.verso{font:400 var(--tam)/1.12 var(--serif);font-style:italic;color:#6f6656;padding:.18em 0;transition:color .25s,transform .25s;transform-origin:left center;overflow-wrap:anywhere}
+.verso.pasado{color:#4a4336}
+.verso.siguiente{color:#c9bfa8}
+.verso.actual{color:var(--crema);transform:scale(1.04)}
+.verso.actual .t-txt{background:linear-gradient(90deg,var(--mostaza) var(--p,0%),var(--crema) var(--p,0%));-webkit-background-clip:text;background-clip:text;color:transparent}
+.verso.hueco{height:.7em;padding:0}
+.verso.marca{font:400 calc(var(--tam) * .5)/1.2 var(--display);font-style:normal;text-transform:uppercase;color:var(--tomate);letter-spacing:.04em;padding-top:.6em}
+.linea-guia{position:absolute;left:0;width:8px;height:3px;background:var(--tomate);top:34%}
+.cuenta{position:absolute;inset:0;display:grid;place-items:center;font:400 9rem/1 var(--display);color:var(--tomate);pointer-events:none}
+.mandos-esc{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:linear-gradient(transparent,rgba(16,14,11,.92) 35%);z-index:3}
+.mandos-esc .btn.contorno{color:var(--crema);border-color:#6b6252;background:rgba(16,14,11,.6)}
+.mandos-esc .btn.contorno:hover{background:var(--crema);color:var(--tinta)}
+.mandos-esc .btn[aria-pressed="true"]{background:var(--crema);color:var(--tinta);border-color:var(--crema)}
+.reloj{font:700 1rem var(--mono);color:var(--crema);font-variant-numeric:tabular-nums;margin-left:auto}
+.marcando .escenario{box-shadow:6px 6px 0 var(--mostaza)}
+.ahora{display:none}
+.marcando .ahora{display:inline-flex;background:var(--mostaza);color:var(--tinta);border-color:var(--mostaza)}
+.ajustes{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:.78rem}
+.ajustes label{display:flex;gap:6px;align-items:center;font:700 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.ajustes input[type=range]{accent-color:var(--tomate);width:110px}
+
+/* letra y tiempos */
+.pestanas{display:flex;border:1.5px solid var(--tinta);width:max-content;max-width:100%;margin-bottom:10px}
+.pestanas button{min-height:40px;padding:0 1em;border:0;background:var(--papel);cursor:pointer;font:700 .74rem var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.pestanas button+button{border-left:1.5px solid var(--tinta)}
+.pestanas button[aria-pressed="true"]{background:var(--tomate);color:#fff4e4}
+#letra{width:100%;min-height:380px;border:1.5px solid var(--tinta);background:var(--claro);font:400 1.05rem/1.55 var(--mono);padding:12px;resize:vertical;border-radius:0}
+.tiempos{list-style:none;padding:0;margin:0;display:grid;gap:4px;max-height:430px;overflow:auto;border:1.5px solid var(--tinta);background:var(--claro);padding:6px}
+.tiempos li{display:grid;grid-template-columns:86px 26px 26px minmax(0,1fr);gap:5px;align-items:center}
+.tiempos li.hueco{display:block;height:8px}
+.tiempos li.marca .txt{font-family:var(--display);text-transform:uppercase;color:var(--tomate)}
+.tiempos li.actual{background:var(--mostaza)}
+.tiempos input{width:100%;min-height:30px;border:1.5px solid var(--tinta);background:var(--crema);font:700 .8rem var(--mono);padding:0 5px;border-radius:0;font-variant-numeric:tabular-nums}
+.tiempos input.vacio{border-style:dashed;background:transparent}
+.tiempos input.calculado{color:#8a7f69}
+.tiempos button.mini{width:26px;height:30px;border:1.5px solid var(--tinta);background:var(--claro);cursor:pointer;font:700 .75rem var(--mono);padding:0}
+.tiempos .txt{cursor:pointer;font-size:.86rem;padding:4px 2px;overflow-wrap:anywhere;text-align:left;background:none;border:0}
+.tiempos .txt:hover{text-decoration:underline}
+.nota{font-size:.78rem;margin-top:10px;max-width:62ch}
+.nota b{background:var(--mostaza);padding:1px 5px}
+.botones{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.aviso-entrante{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;background:var(--mostaza);border:1.5px solid var(--tinta);margin-bottom:12px;font-size:.85rem}
+.modal{position:fixed;inset:0;background:rgba(23,20,15,.55);display:none;place-items:center;z-index:200;padding:16px}
+.modal.abierto{display:grid}
+.modal .carta{width:min(520px,100%);display:grid;gap:12px}
+.modal p{font-family:var(--serif);font-style:italic;font-size:1.35rem;line-height:1.15}
+.modal textarea{min-height:160px}
+.modal .btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);visibility:hidden;background:var(--tinta);color:var(--crema);padding:12px 18px;font:700 .8rem var(--mono);transition:transform .3s;z-index:300;max-width:calc(100vw - 32px)}
+.toast.ver{transform:translateX(-50%) translateY(0);visibility:visible}
+@media (prefers-reduced-motion:reduce){.versos,.verso{transition:none}}
+</style>
+</head>
+<body>
+<header class="lab-bar">
+  <div class="wrap">
+    <a class="lab-logo" href="../../index.html">Altillo<span class="lab">LAB</span><span class="script">· teleprompter</span></a>
+    <a class="lab-volver" href="../index.html">← Herramientas</a>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <section class="lab-hero">
+    <span class="cinta">Para cantar sin papel</span>
+    <h1 class="display">Teleprompter<span class="script">la letra, a tiempo con la música</span></h1>
+  </section>
+
+  <div id="entrante"></div>
+
+  <div class="barra">
+    <select id="canciones" aria-label="Canción"></select>
+    <input type="text" id="titulo" aria-label="Título de la canción" maxlength="60">
+    <button class="btn contorno sm" id="nueva">+ Nueva</button>
+    <button class="btn contorno sm" id="borrar">Borrar</button>
+  </div>
+
+  <div class="barra">
+    <span class="label">El tiempo sale de</span>
+    <div class="fuente" role="group" aria-label="De dónde sale el tiempo">
+      <button data-fuente="audio">Tu audio</button>
+      <button data-fuente="estudio">El Estudio</button>
+      <button data-fuente="reloj">Reloj</button>
+    </div>
+    <span class="estado-fuente" id="estadoFuente"></span>
+    <label class="btn contorno sm" for="subirAudio" id="etiquetaAudio">Elegir audio</label>
+    <input type="file" id="subirAudio" accept="audio/*" hidden>
+  </div>
+
+  <div class="mesa">
+    <section>
+      <div class="escenario" id="escenario">
+        <div class="rollo"><div class="versos" id="versos"></div></div>
+        <span class="linea-guia" aria-hidden="true"></span>
+        <div class="cuenta" id="cuenta" hidden></div>
+        <div class="mandos-esc">
+          <button class="btn" id="play">▶ Empezar</button>
+          <button class="btn contorno sm" id="marcar" title="Reproduce y toca «Ahora» al empezar cada verso">● Marcar tiempos</button>
+          <button class="btn sm ahora" id="ahora">Ahora (espacio)</button>
+          <button class="btn contorno sm" id="deshacerMarca" hidden>↶ Quitar la última</button>
+          <span class="reloj" id="reloj">0:00.0</span>
+        </div>
+      </div>
+      <div class="ajustes">
+        <label>Tamaño <input type="range" id="tam" min="1.4" max="5" step=".1"></label>
+        <label>Adelanto <input type="range" id="adelanto" min="0" max="1.2" step=".05"> <span id="adelantoV"></span></label>
+        <label id="lVel">Velocidad sin tiempos <input type="range" id="vel" min="10" max="120" step="1"></label>
+        <button class="btn contorno sm" id="espejo" aria-pressed="false">Espejo</button>
+        <button class="btn contorno sm" id="grande">Pantalla completa</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="pestanas" role="tablist">
+        <button data-vista="escribir" aria-pressed="true">Letra</button>
+        <button data-vista="tiempos" aria-pressed="false">Tiempos</button>
+      </div>
+      <div id="vEscribir">
+        <textarea id="letra" spellcheck="true" aria-label="Letra de la canción" placeholder="Pega o escribe la letra. Una línea por verso. Deja una línea en blanco entre estrofas. Las líneas entre corchetes, como [Estribillo], salen como rótulo."></textarea>
+      </div>
+      <div id="vTiempos" hidden>
+        <ol class="tiempos" id="tiempos"></ol>
+        <p class="nota">Toca un verso para saltar ahí. Los tiempos grises están calculados: si marcas solo el principio de cada estrofa, el resto se reparte solo.</p>
+      </div>
+      <p class="nota"><b>Cómo se sincroniza.</b> Toca «Marcar tiempos»: empieza la música y, cada vez que entra un verso, pulsa la barra espaciadora (o «Ahora»). Si te equivocas, «Quitar la última» o retócalo luego en la pestaña Tiempos. Sin tiempos, la letra sube sola a la velocidad que elijas, como un teleprompter de vídeo.</p>
+      <div class="botones">
+        <button class="btn contorno sm" id="copiarLrc">Copiar en formato LRC</button>
+        <button class="btn contorno sm" id="pegarLrc">Pegar un LRC</button>
+        <button class="btn contorno sm" id="borrarTiempos">Borrar todos los tiempos</button>
+      </div>
+    </section>
+  </div>
+
+  <footer class="lab-pie"><p>AltilloLAB · Teleprompter. Abierto desde el Estudio sigue su reproducción; también si lo abres en otra pestaña del mismo navegador. Las letras y los audios se quedan en este dispositivo.</p></footer>
+</main>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><form class="carta" id="modalForm"><p id="modalTxt"></p><textarea class="txt" id="modalIn"></textarea><div class="btns"><button type="button" class="btn contorno sm" id="modalNo">Cancelar</button><button class="btn sm" id="modalSi">Aceptar</button></div></form></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<audio id="audio" preload="auto"></audio>
+
+<script>
+(function(){
+'use strict';
+const EMBEBIDO = window.self !== window.top;
+if(EMBEBIDO) document.documentElement.classList.add('incrustada');
+const $ = s => document.querySelector(s), audio = $('#audio');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const fmt = t => { t = Math.max(0, t || 0); const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); };
+const leerT = txt => { const m = String(txt).trim().match(/^(?:(\d+):)?(\d+(?:[.,]\d+)?)$/); return m ? (+(m[1] || 0)) * 60 + parseFloat(m[2].replace(',', '.')) : null; };
+function toast(t, ms){ const el = $('#toast'); el.textContent = t; el.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), ms || 2600); }
+function dialogo(texto, valor){
+  return new Promise(res => {
+    const m = $('#modal'), inp = $('#modalIn');
+    $('#modalTxt').textContent = texto; inp.hidden = valor === undefined; inp.value = valor == null ? '' : valor;
+    m.classList.add('abierto'); (valor === undefined ? $('#modalSi') : inp).focus();
+    const cerrar = r => { m.classList.remove('abierto'); $('#modalForm').onsubmit = null; $('#modalNo').onclick = null; res(r); };
+    $('#modalForm').onsubmit = e => { e.preventDefault(); cerrar(valor === undefined ? true : inp.value); };
+    $('#modalNo').onclick = () => cerrar(valor === undefined ? false : null);
+  });
+}
+
+/* ---------- guardar ---------- */
+let db = null;
+function abrirDB(){ return new Promise(res => { try{ const r = indexedDB.open('altillolab-teleprompter', 1); r.onupgradeneeded = () => { r.result.createObjectStore('meta'); r.result.createObjectStore('audios'); }; r.onsuccess = () => { db = r.result; res(); }; r.onerror = () => res(); }catch(e){ res(); } }); }
+function idb(store, modo, fn){ return new Promise(res => { if(!db) return res(undefined); try{ const tx = db.transaction(store, modo), q = fn(tx.objectStore(store)); tx.oncomplete = () => res(q && q.result); tx.onerror = () => res(undefined); }catch(e){ res(undefined); } }); }
+function guardar(){ clearTimeout(guardar.t); guardar.t = setTimeout(() => idb('meta', 'readwrite', s => s.put(estado, 'estado')), 300); }
+
+/* ---------- estado ---------- */
+const EJEMPLO = `[Estrofa]
+Subo al altillo con la nota de voz
+que grabé en el metro sin saber por qué
+tres acordes viejos, una contradicción
+y una abuela que cantaba sin saber
+
+[Estribillo]
+Si no te contradices no estás escribiendo
+si no te equivocas no estás aprendiendo
+no venimos a sentar cátedra
+venimos a jugar`;
+const EJ_T = [0, 1.5, 5, 8.5, 12, null, 15.5, 17, 20.5, 24, 27.5];
+function cancionNueva(ejemplo){
+  return ejemplo
+    ? {id:uid(), titulo:'Ejemplo · Si no te contradices', texto:EJEMPLO, tiempos:EJ_T.slice(), fuente:'reloj', audioId:null, nombreAudio:''}
+    : {id:uid(), titulo:'Canción sin título', texto:'', tiempos:[], fuente:'audio', audioId:null, nombreAudio:''};
+}
+let estado = {canciones:[], sel:null, tam:2.4, adelanto:.25, vel:38, espejo:false};
+const cancion = () => estado.canciones.find(c => c.id === estado.sel) || estado.canciones[0];
+
+/* la letra se parte en líneas; cada línea puede tener tiempo. Huecos (línea en blanco) y rótulos ([Estribillo]) no cuentan como verso */
+const tipo = l => !l.trim() ? 'hueco' : /^\s*\[.*\]\s*$/.test(l) ? 'marca' : 'verso';
+function lineas(c){ return c.texto.replace(/\r/g, '').split('\n'); }
+/* al editar la letra se conservan los tiempos de las líneas que siguen igual */
+function reajustar(c, textoNuevo){
+  const viejas = lineas(c), cola = {};
+  viejas.forEach((l, i) => { const k = l.trim(); if(c.tiempos[i] != null){ (cola[k] = cola[k] || []).push(c.tiempos[i]); } });
+  c.texto = textoNuevo;
+  c.tiempos = lineas(c).map(l => { const q = cola[l.trim()]; return q && q.length ? q.shift() : null; });
+}
+/* tiempos efectivos: los marcados y, entre dos marcados, reparto lineal por número de versos */
+function efectivos(c){
+  const ls = lineas(c), out = ls.map(() => null), calc = ls.map(() => false);
+  const idx = []; ls.forEach((l, i) => { if(tipo(l) !== 'hueco') idx.push(i); });
+  const conT = idx.filter(i => c.tiempos[i] != null);
+  idx.forEach(i => { if(c.tiempos[i] != null) out[i] = c.tiempos[i]; });
+  for(let k = 0; k < conT.length - 1; k++){
+    const a = conT[k], b = conT[k + 1], medio = idx.filter(i => i > a && i < b);
+    medio.forEach((i, j) => { out[i] = c.tiempos[a] + (c.tiempos[b] - c.tiempos[a]) * (j + 1) / (medio.length + 1); calc[i] = true; });
+  }
+  return {ls, t:out, calc};
+}
+
+/* ---------- reloj de la canción ---------- */
+let corriendo = false, relojBase = 0, relojDesde = 0;
+let estudio = {t:0, sonando:false, cuando:0, visto:0};
+function ahora(){
+  const c = cancion();
+  if(c.fuente === 'audio') return audio.currentTime || 0;
+  if(c.fuente === 'estudio') return estudio.sonando ? estudio.t + (performance.now() - estudio.cuando) / 1000 : estudio.t;
+  return corriendo ? relojBase + (performance.now() - relojDesde) / 1000 : relojBase;
+}
+function sonando(){
+  const c = cancion();
+  if(c.fuente === 'audio') return !audio.paused;
+  if(c.fuente === 'estudio') return estudio.sonando;
+  return corriendo;
+}
+let canal = null; try{ canal = new BroadcastChannel('altillolab-transporte'); }catch(e){}
+function alEstudio(orden){
+  const msg = {altillolab:'transporte', orden};
+  if(EMBEBIDO){ try{ window.parent.postMessage(msg, '*'); }catch(e){} }
+  if(canal) try{ canal.postMessage(msg); }catch(e){}
+}
+function deEstudio(d){
+  if(!d || d.altillolab !== 'tiempo') return;
+  const seguia = estudio.sonando;
+  estudio = {t:d.t, sonando:d.sonando, cuando:performance.now(), visto:Date.now(), cancion:d.cancion};
+  if(cancion().fuente === 'estudio'){ if(seguia !== d.sonando) pintarMandos(); pintarFuente(); }
+}
+window.addEventListener('message', e => deEstudio(e.data));
+if(canal) canal.onmessage = e => deEstudio(e.data);
+
+async function play(desde){
+  const c = cancion();
+  if(c.fuente === 'audio'){
+    if(!audio.src){ toast('Elige primero el audio de la canción'); return false; }
+    if(desde != null) audio.currentTime = desde;
+    try{ await audio.play(); }catch(e){ toast('El navegador no deja reproducir: toca otra vez'); return false; }
+  }else if(c.fuente === 'estudio'){
+    alEstudio('play');
+    if(!estudio.visto) toast('Abre el Teleprompter desde el Estudio, o el Estudio en otra pestaña de este navegador', 4200);
+  }else{
+    if(desde != null) relojBase = desde;
+    relojDesde = performance.now(); corriendo = true;
+  }
+  pintarMandos(); return true;
+}
+function pausa(){
+  const c = cancion();
+  if(c.fuente === 'audio') audio.pause();
+  else if(c.fuente === 'estudio') alEstudio('parar');
+  else { relojBase = ahora(); corriendo = false; }
+  pintarMandos();
+}
+function saltar(t){
+  const c = cancion(); t = Math.max(0, t);
+  if(c.fuente === 'audio'){ if(audio.src) audio.currentTime = t; }
+  else if(c.fuente === 'reloj'){ relojBase = t; relojDesde = performance.now(); }
+  else toast('Con el Estudio, el sitio lo marca el Estudio');
+}
+
+/* ---------- pintar ---------- */
+let filas = [];
+function pintarLista(){
+  $('#canciones').innerHTML = estado.canciones.map(c => `<option value="${c.id}" ${c.id === estado.sel ? 'selected' : ''}>${esc(c.titulo)}</option>`).join('');
+  $('#titulo').value = cancion().titulo;
+}
+function pintarFuente(){
+  const c = cancion();
+  document.querySelectorAll('[data-fuente]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fuente === c.fuente));
+  $('#etiquetaAudio').hidden = c.fuente !== 'audio';
+  let txt = '';
+  if(c.fuente === 'audio') txt = c.audioId ? (audio.src ? `Audio: <b>${esc(c.nombreAudio)}</b>` : 'Este audio no está en este dispositivo: vuelve a elegirlo.') : 'Elige el audio de la canción.';
+  if(c.fuente === 'estudio') txt = estudio.visto && Date.now() - estudio.visto < 4000 ? `Estudio conectado${estudio.cancion ? ': <b>' + esc(estudio.cancion) + '</b>' : ''}` : (estudio.visto ? 'Estudio conectado (parado)' : 'Esperando al Estudio. Ábrelo desde su botón Teleprompter o en otra pestaña.');
+  if(c.fuente === 'reloj') txt = 'Sin música: corre un reloj. Útil para ensayar o para grabar un vídeo hablando.';
+  $('#estadoFuente').innerHTML = txt;
+}
+function pintarVersos(){
+  const c = cancion(), {ls} = efectivos(c);
+  $('#versos').innerHTML = ls.map((l, i) => { const k = tipo(l); return `<div class="verso ${k === 'verso' ? '' : k}" data-i="${i}">${k === 'hueco' ? '' : `<span class="t-txt">${esc(k === 'marca' ? l.trim().slice(1, -1) : l)}</span>`}</div>`; }).join('')
+    || `<div class="verso actual"><span class="t-txt">Escribe o pega la letra a la derecha.</span></div>`;
+  filas = [...document.querySelectorAll('#versos .verso')];
+  ultimo = -2; mover(true);
+}
+function pintarTiempos(){
+  const c = cancion(), {ls, t, calc} = efectivos(c);
+  $('#tiempos').innerHTML = ls.map((l, i) => {
+    const k = tipo(l); if(k === 'hueco') return `<li class="hueco" data-i="${i}"></li>`;
+    const v = t[i], propio = c.tiempos[i] != null;
+    return `<li class="${k}" data-i="${i}">
+      <input data-t="${i}" value="${v != null ? fmt(v) : ''}" placeholder="—:—" class="${v == null ? 'vacio' : (propio ? '' : 'calculado')}" aria-label="Tiempo del verso ${i + 1}">
+      <button class="mini" data-mueve="${i}|-0.1" aria-label="Una décima antes">−</button><button class="mini" data-mueve="${i}|0.1" aria-label="Una décima después">+</button>
+      <button class="txt" data-ir="${i}">${esc(k === 'marca' ? l.trim() : l)}</button></li>`;
+  }).join('');
+}
+function pintarMandos(){
+  const s = sonando();
+  $('#play').textContent = s ? '❚❚ Parar' : '▶ Empezar';
+  document.body.classList.toggle('marcando', marcando);
+  $('#marcar').textContent = marcando ? '■ Terminar de marcar' : '● Marcar tiempos';
+  $('#deshacerMarca').hidden = !marcando;
+}
+function pintarAjustes(){
+  $('#tam').value = estado.tam; $('#escenario').style.setProperty('--tam', estado.tam + 'rem');
+  $('#adelanto').value = estado.adelanto; $('#adelantoV').textContent = estado.adelanto.toFixed(2) + ' s';
+  $('#vel').value = estado.vel; $('#espejo').setAttribute('aria-pressed', estado.espejo); $('#escenario').classList.toggle('espejo', estado.espejo);
+}
+function pintarTodo(){ const c = cancion(); $('#letra').value = c.texto; pintarLista(); pintarFuente(); pintarVersos(); pintarTiempos(); pintarMandos(); pintarAjustes(); }
+
+/* ---------- animación: qué verso toca y cuánto lleva ---------- */
+let ultimo = -2, desplaz = 0;
+function actual(c, t){
+  const {ls, t:ts} = efectivos(c); let k = -1;
+  for(let i = 0; i < ls.length; i++) if(ts[i] != null && ts[i] <= t + estado.adelanto) k = i;
+  let sig = null; for(let i = k + 1; i < ls.length; i++) if(ts[i] != null){ sig = ts[i]; break; }
+  const p = k >= 0 && sig != null ? Math.min(1, Math.max(0, (t + estado.adelanto - ts[k]) / (sig - ts[k]))) : (k >= 0 ? 1 : 0);
+  return {k, p, hay:ts.some(x => x != null)};
+}
+function mover(directo){
+  const vers = $('#versos'), alto = $('#escenario').clientHeight;
+  if(ultimo >= 0 && filas[ultimo]) desplaz = filas[ultimo].offsetTop - alto * .34 + filas[ultimo].offsetHeight * .3;
+  else if(ultimo === -1 || ultimo === -2) desplaz = -alto * .34 + 10;
+  if(directo){ vers.style.transition = 'none'; requestAnimationFrame(() => vers.style.transition = ''); }
+  vers.style.transform = `translateY(${-desplaz}px)`;
+}
+let marcando = false, punteroMarca = 0;
+function cuadro(){
+  const c = cancion(), t = ahora();
+  $('#reloj').textContent = fmt(t);
+  const {k, p, hay} = actual(c, t);
+  if(!hay && !marcando){
+    // sin tiempos: sube a velocidad fija
+    const vers = $('#versos'); vers.style.transition = 'none';
+    vers.style.transform = `translateY(${$('#escenario').clientHeight * .34 - t * estado.vel}px)`;
+    filas.forEach(f => f.classList.remove('actual', 'pasado', 'siguiente'));
+    ultimo = -3;
+  }else{
+    if(ultimo === -3){ $('#versos').style.transition = ''; ultimo = -2; }
+    const foco = marcando ? punteroMarca - 1 : k;
+    if(foco !== ultimo){
+      ultimo = foco;
+      filas.forEach((f, i) => { f.classList.toggle('actual', i === foco); f.classList.toggle('pasado', i < foco); f.classList.toggle('siguiente', i > foco && i <= foco + 2); });
+      mover(false);
+      document.querySelectorAll('#tiempos li').forEach(li => li.classList.toggle('actual', +li.dataset.i === foco));
+    }
+    if(foco >= 0 && filas[foco]) filas[foco].style.setProperty('--p', (marcando ? 100 : p * 100).toFixed(1) + '%');
+  }
+  if(c.fuente === 'estudio' && Date.now() - estudio.visto > 4000 && estudio.visto) pintarFuente();
+  requestAnimationFrame(cuadro);
+}
+
+/* ---------- marcar tiempos ---------- */
+function siguienteVerso(desde){ const ls = lineas(cancion()); for(let i = desde; i < ls.length; i++) if(tipo(ls[i]) !== 'hueco') return i; return -1; }
+async function empezarMarcar(){
+  const c = cancion();
+  if(!lineas(c).some(l => tipo(l) === 'verso')){ toast('Escribe primero la letra'); return; }
+  if(c.tiempos.some(x => x != null) && !(await dialogo('Vas a marcar de nuevo desde el principio. Se cambiarán los tiempos según los marques. ¿Seguimos?'))) return;
+  marcando = true; punteroMarca = 0; ultimo = -2;
+  if(c.fuente !== 'estudio'){ if(!(await play(0))){ marcando = false; pintarMandos(); return; } }
+  else { alEstudio('play'); }
+  pintarMandos(); toast('Pulsa espacio cuando entre cada verso', 3000);
+}
+function terminarMarcar(){ marcando = false; pintarMandos(); pintarTiempos(); pintarVersos(); guardar(); toast('Tiempos guardados'); }
+function marcarAhora(){
+  const c = cancion(), i = siguienteVerso(punteroMarca); if(i < 0){ terminarMarcar(); return; }
+  if(!c.tiempos.length) c.tiempos = lineas(c).map(() => null);
+  c.tiempos[i] = Math.max(0, Math.round((ahora() - .08) * 10) / 10);
+  for(let j = i + 1; j < c.tiempos.length; j++) if(c.tiempos[j] != null && c.tiempos[j] < c.tiempos[i]) c.tiempos[j] = null;
+  punteroMarca = i + 1; ultimo = -2; pintarTiempos();
+  if(siguienteVerso(punteroMarca) < 0) terminarMarcar();
+}
+function deshacerMarca(){
+  const c = cancion(); let i = punteroMarca - 1;
+  while(i >= 0 && tipo(lineas(c)[i]) === 'hueco') i--;
+  if(i < 0) return; c.tiempos[i] = null; punteroMarca = i; ultimo = -2; pintarTiempos();
+}
+
+/* ---------- LRC ---------- */
+function aLrc(){
+  const c = cancion(), {ls, t} = efectivos(c);
+  const ts = x => { const m = Math.floor(x / 60), s = x - m * 60; return `[${String(m).padStart(2, '0')}:${s.toFixed(2).padStart(5, '0')}]`; };
+  return `[ti:${c.titulo}]\n` + ls.map((l, i) => tipo(l) === 'hueco' ? '' : (t[i] != null ? ts(t[i]) : '') + l).join('\n');
+}
+function deLrc(txt){
+  const c = cancion(), lines = [], tiempos = [];
+  txt.replace(/\r/g, '').split('\n').forEach(l => {
+    if(/^\[(ti|ar|al|by|offset|length):/i.test(l)){ const m = l.match(/^\[ti:(.*)\]/i); if(m) c.titulo = m[1].trim() || c.titulo; return; }
+    const m = l.match(/^((?:\[\d+:\d+(?:[.:]\d+)?\])+)(.*)$/);
+    if(m){ const t = m[1].match(/\[(\d+):(\d+(?:[.:]\d+)?)\]/); lines.push(m[2]); tiempos.push(+t[1] * 60 + parseFloat(t[2].replace(':', '.'))); }
+    else { lines.push(l); tiempos.push(null); }
+  });
+  c.texto = lines.join('\n'); c.tiempos = tiempos;
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const c = cancion();
+  if(b.dataset.fuente){ pausa(); c.fuente = b.dataset.fuente; corriendo = false; relojBase = 0; await cargarAudio(); pintarFuente(); pintarMandos(); guardar(); return; }
+  if(b.dataset.vista){ document.querySelectorAll('[data-vista]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#vEscribir').hidden = b.dataset.vista !== 'escribir'; $('#vTiempos').hidden = b.dataset.vista !== 'tiempos'; if(b.dataset.vista === 'tiempos') pintarTiempos(); return; }
+  if(b.dataset.ir !== undefined){ const {t} = efectivos(c), v = t[+b.dataset.ir]; if(v != null){ saltar(Math.max(0, v - .6)); if(!sonando()) play(); } return; }
+  if(b.dataset.mueve){ const [i, d] = b.dataset.mueve.split('|'), {t} = efectivos(c); if(t[+i] == null) return; if(!c.tiempos.length) c.tiempos = lineas(c).map(() => null); c.tiempos[+i] = Math.max(0, Math.round((t[+i] + +d) * 10) / 10); ultimo = -2; pintarTiempos(); guardar(); return; }
+  switch(b.id){
+    case 'play': if(marcando){ terminarMarcar(); pausa(); return; } sonando() ? pausa() : play(); break;
+    case 'marcar': marcando ? terminarMarcar() : empezarMarcar(); break;
+    case 'ahora': marcarAhora(); break;
+    case 'deshacerMarca': deshacerMarca(); break;
+    case 'espejo': estado.espejo = !estado.espejo; pintarAjustes(); guardar(); break;
+    case 'grande': { const el = $('#escenario'); try{ if(document.fullscreenElement) await document.exitFullscreen(); else await el.requestFullscreen(); }catch(err){ toast('Este navegador no deja poner pantalla completa aquí'); } break; }
+    case 'nueva': { pausa(); const n = cancionNueva(false); estado.canciones.push(n); estado.sel = n.id; await cargarAudio(); pintarTodo(); guardar(); $('#letra').focus(); break; }
+    case 'borrar': if(!(await dialogo(`¿Borrar «${c.titulo}» con su letra y sus tiempos?`))) return; pausa(); if(c.audioId) idb('audios', 'readwrite', s => s.delete(c.audioId)); estado.canciones = estado.canciones.filter(x => x !== c); if(!estado.canciones.length) estado.canciones.push(cancionNueva(false)); estado.sel = estado.canciones[0].id; await cargarAudio(); pintarTodo(); guardar(); break;
+    case 'copiarLrc': { const txt = aLrc(); try{ await navigator.clipboard.writeText(txt); toast('LRC copiado'); }catch(err){ await dialogo('Copia el texto:', txt); } break; }
+    case 'pegarLrc': { const txt = await dialogo('Pega aquí un archivo LRC (letra con tiempos entre corchetes):', ''); if(txt){ deLrc(txt); pintarTodo(); guardar(); toast('LRC cargado'); } break; }
+    case 'borrarTiempos': if(await dialogo('¿Borrar todos los tiempos de esta canción?')){ c.tiempos = []; pintarTodo(); guardar(); } break;
+    case 'usarEntrante': usarEntrante(); break;
+    case 'tirarEntrante': try{ localStorage.removeItem('altillolab-letra-entrante'); }catch(err){} avisarEntrante(); break;
+  }
+});
+document.addEventListener('input', e => {
+  const t = e.target, c = cancion();
+  if(t.id === 'letra'){ reajustar(c, t.value); clearTimeout(t._p); t._p = setTimeout(() => { pintarVersos(); }, 250); guardar(); }
+  if(t.id === 'titulo'){ c.titulo = t.value || 'Sin título'; const o = $('#canciones').selectedOptions[0]; if(o) o.textContent = c.titulo; guardar(); }
+  if(t.id === 'tam'){ estado.tam = +t.value; pintarAjustes(); mover(true); guardar(); }
+  if(t.id === 'adelanto'){ estado.adelanto = +t.value; pintarAjustes(); guardar(); }
+  if(t.id === 'vel'){ estado.vel = +t.value; guardar(); }
+});
+document.addEventListener('change', async e => {
+  const t = e.target, c = cancion();
+  if(t.id === 'canciones'){ pausa(); estado.sel = t.value; relojBase = 0; await cargarAudio(); pintarTodo(); guardar(); }
+  if(t.id === 'subirAudio' && t.files[0]){
+    const f = t.files[0]; if(c.audioId) await idb('audios', 'readwrite', s => s.delete(c.audioId));
+    c.audioId = uid(); c.nombreAudio = f.name; await idb('audios', 'readwrite', s => s.put(f, c.audioId));
+    await cargarAudio(); pintarFuente(); guardar(); t.value = ''; toast('Audio listo');
+  }
+  if(t.dataset.t !== undefined){
+    const i = +t.dataset.t, v = t.value.trim() ? leerT(t.value) : null;
+    if(t.value.trim() && v == null){ toast('Escribe el tiempo así: 1:23.4'); pintarTiempos(); return; }
+    if(!c.tiempos.length) c.tiempos = lineas(c).map(() => null);
+    c.tiempos[i] = v; ultimo = -2; pintarTiempos(); guardar();
+  }
+});
+document.addEventListener('keydown', e => {
+  if(e.target.matches('input, textarea, select') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if(marcando){
+    if(e.code === 'Space' || e.key === 'Enter' || e.key === 'ArrowDown'){ e.preventDefault(); if(!e.repeat) marcarAhora(); return; }
+    if(e.key === 'Backspace'){ e.preventDefault(); deshacerMarca(); return; }
+    if(e.key === 'Escape'){ terminarMarcar(); pausa(); return; }
+  }else if(e.code === 'Space'){ e.preventDefault(); if(document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur(); sonando() ? pausa() : play(); }
+  else if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    const c = cancion(), {t} = efectivos(c), k = actual(c, ahora()).k, ds = e.key === 'ArrowDown' ? 1 : -1;
+    for(let i = k + ds; i >= 0 && i < t.length; i += ds) if(t[i] != null){ e.preventDefault(); saltar(Math.max(0, t[i] - estado.adelanto)); break; }
+  }
+});
+document.addEventListener('keyup', e => { if(e.code === 'Space' && e.target.tagName === 'BUTTON') e.preventDefault(); }, true);
+audio.addEventListener('play', pintarMandos); audio.addEventListener('pause', pintarMandos);
+audio.addEventListener('ended', () => { if(marcando) terminarMarcar(); pintarMandos(); });
+window.addEventListener('resize', () => { ultimo = -2; });
+
+let urlAudio = null;
+async function cargarAudio(){
+  const c = cancion(); audio.pause();
+  if(urlAudio){ URL.revokeObjectURL(urlAudio); urlAudio = null; }
+  audio.removeAttribute('src'); audio.load();
+  if(c.fuente === 'audio' && c.audioId){ const b = await idb('audios', 'readonly', s => s.get(c.audioId)); if(b){ urlAudio = URL.createObjectURL(b); audio.src = urlAudio; } }
+}
+
+/* ---------- letra que llega de la Biblioteca ---------- */
+function leerEntrante(){ try{ const x = JSON.parse(localStorage.getItem('altillolab-letra-entrante') || 'null'); return x && x.texto ? x : null; }catch(e){ return null; } }
+function avisarEntrante(){
+  const x = leerEntrante(), el = $('#entrante');
+  el.innerHTML = x ? `<div class="aviso-entrante"><span>Tienes un texto de la <b>${esc(x.origen || 'Biblioteca')}</b> (${x.texto.split('\n').filter(Boolean).length} líneas) listo para usar como letra.</span><span class="botones" style="margin:0"><button class="btn sm" id="usarEntrante">Usarlo en una canción nueva</button><button class="btn contorno sm" id="tirarEntrante">Descartar</button></span></div>` : '';
+}
+function usarEntrante(){
+  const x = leerEntrante(); if(!x) return; pausa();
+  const n = cancionNueva(false); n.titulo = x.titulo || 'Letra de la Biblioteca'; n.texto = x.texto; n.fuente = 'reloj';
+  estado.canciones.push(n); estado.sel = n.id;
+  try{ localStorage.removeItem('altillolab-letra-entrante'); }catch(e){}
+  avisarEntrante(); cargarAudio(); pintarTodo(); guardar(); toast('Letra cargada. Elige de dónde sale el tiempo y marca los versos.');
+}
+window.addEventListener('storage', e => { if(e.key === 'altillolab-letra-entrante') avisarEntrante(); });
+window.addEventListener('focus', avisarEntrante);
+
+/* ---------- arranque ---------- */
+(async function(){
+  await abrirDB();
+  const g = await idb('meta', 'readonly', s => s.get('estado'));
+  if(g && Array.isArray(g.canciones) && g.canciones.length) estado = Object.assign(estado, g);
+  else { estado.canciones = [cancionNueva(true)]; estado.sel = estado.canciones[0].id; }
+  if(EMBEBIDO && !g){ /* dentro del Estudio, la canción de ejemplo sigue al reloj; las nuevas pueden seguir al Estudio */ }
+  await cargarAudio(); pintarTodo(); avisarEntrante(); requestAnimationFrame(cuadro);
+})();
+window.__tele = {get estado(){ return estado; }, efectivos, ahora};
+})();
+</script>
+</body>
+</html>

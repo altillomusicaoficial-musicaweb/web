@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Estudio de composición · AltilloLAB</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ede5d0'/%3E%3Crect x='4' y='4' width='12' height='12' fill='%23d4261a'/%3E%3Crect x='16' y='16' width='12' height='12' fill='%23d4261a'/%3E%3C/svg%3E">
+<meta name="description" content="Estudio sencillo para componer: pistas de audio y de teclado, cajones para hacer bucles, tonalidad, tempo, afinador y exportación.">
+<link rel="stylesheet" href="../marca.css">
+<link rel="stylesheet" href="estudio.css">
+</head>
+<body>
+<header class="lab-bar">
+  <div class="wrap">
+    <a class="lab-logo" href="../../index.html">Altillo<span class="lab">LAB</span><span class="script">· estudio</span></a>
+    <a class="lab-volver" href="../index.html">← Herramientas</a>
+  </div>
+</header>
+
+<main class="wrap estudio">
+  <section class="cabecera">
+    <div>
+      <span class="cinta">Tu cuaderno de maquetas</span>
+      <h1 class="display">Estudio</h1>
+    </div>
+    <div class="proyecto">
+      <label class="label" for="nombreProy">Canción</label>
+      <input class="txt" id="nombreProy" maxlength="60" aria-label="Nombre de la canción">
+      <select class="txt" id="listaProy" aria-label="Abrir otra canción"></select>
+    </div>
+  </section>
+
+  <section class="transporte" aria-label="Transporte">
+    <button class="redondo rec" id="bRec" title="Grabar (R)" aria-label="Grabar">●</button>
+    <button class="redondo" id="bPlay" title="Reproducir o parar (espacio)" aria-label="Reproducir">▶</button>
+    <button class="palanca" id="bBucle" aria-pressed="true" title="Repetir el cajón elegido">⟲ Bucle</button>
+    <button class="palanca" id="bClic" aria-pressed="true" title="Metrónomo">Clic</button>
+    <label class="mando">Tempo <input type="number" id="tempo" min="40" max="240" step="1" inputmode="numeric"></label>
+    <label class="mando">Compás <select id="compas"><option>4/4</option><option>3/4</option><option>6/8</option><option>12/8</option></select></label>
+    <span class="posicion" id="posicion" aria-live="off">A · 1.1</span>
+    <span class="medidor" id="medidor" title="Nivel de entrada" hidden><i></i></span>
+    <button class="btn contorno sm" id="bDeshacer" disabled>↶ Deshacer</button>
+  </section>
+
+  <section class="tonalidad" aria-label="Tonalidad y rejilla">
+    <label class="mando">Tonalidad <select id="tonica"></select></label>
+    <label class="mando">Escala <select id="escala"></select></label>
+    <button class="palanca" id="bAjustar" aria-pressed="false" title="Lo que toques se lleva a la nota más cercana de la escala">Llevar lo que toque a la tonalidad</button>
+    <label class="mando">Cuadrar al grabar <select id="cuadrar"><option value="0">No</option><option value="2">A corcheas</option><option value="1">A la casilla</option></select></label>
+  </section>
+
+  <p class="aviso-fuera" id="avisoFuera" hidden></p>
+
+  <section class="lienzo" id="lienzo" aria-label="Pistas y cajones"><div class="tabla" id="tabla"></div></section>
+
+  <section class="herr-cajon" id="herrCajon" aria-label="Acciones sobre el cajón elegido"></section>
+
+  <section class="tocar" aria-label="Teclado">
+    <div class="tocar-cab">
+      <p class="label" id="tocarTitulo">Teclado</p>
+      <div class="mini-mandos">
+        <button class="btn contorno sm" id="octMenos" aria-label="Octava abajo">Octava −</button>
+        <button class="btn contorno sm" id="octMas" aria-label="Octava arriba">Octava +</button>
+        <button class="btn contorno sm" id="bMidi">Conectar teclado MIDI</button>
+        <span class="estado-midi" id="estadoMidi"></span>
+      </div>
+    </div>
+    <div class="teclado" id="teclado"></div>
+    <p class="ayuda">Con el teclado del ordenador: <b>A S D F G H J K</b> son las blancas y <b>W E T Y U</b> las negras. <b>Z</b> y <b>X</b> cambian de octava. Espacio reproduce y <b>R</b> graba.</p>
+  </section>
+
+  <section class="salidas">
+    <div>
+      <h2 class="display">Sacarlo de aquí</h2>
+      <p>Todo lo que hagas se puede abrir en un programa más grande (Ableton, Logic, GarageBand, Reaper): el MIDI lleva las notas y los WAV el sonido.</p>
+      <div class="botones">
+        <button class="btn" id="aRevision">Llevar a Revisión →</button>
+        <button class="btn contorno" id="xMezcla">Mezcla en WAV</button>
+        <button class="btn contorno" id="xMidi">Notas en MIDI</button>
+        <button class="btn contorno" id="xPistas">Pistas sueltas en WAV</button>
+      </div>
+    </div>
+    <div>
+      <h2 class="display">Guardar</h2>
+      <p>La canción se guarda sola en este navegador. Para llevarla a otro ordenador o tener copia, baja el archivo de proyecto.</p>
+      <div class="botones">
+        <button class="btn contorno" id="nuevoProy">+ Canción nueva</button>
+        <button class="btn contorno" id="bajarProy">Bajar proyecto</button>
+        <label class="btn contorno" for="subirProy">Abrir proyecto</label><input type="file" id="subirProy" accept=".json,application/json" hidden>
+        <button class="btn contorno" id="borrarProy">Borrar esta canción</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="lab-pie"><p>AltilloLAB · Estudio de composición. Funciona en el navegador y no sube nada a ningún sitio. Para grabar voz o instrumento, mejor con auriculares: así el micro no recoge lo que ya suena. El teclado MIDI funciona en Chrome, Edge y Firefox.</p></footer>
+</main>
+
+<nav class="muelle" id="muelle" aria-label="Otras herramientas"></nav>
+<aside class="cajonera" id="cajonera" aria-hidden="true">
+  <header><h2 class="display" id="cajoneraTitulo"></h2><a class="lab-volver" id="cajoneraFuera" target="_blank" rel="noopener">Abrir aparte ↗</a><button class="icono" id="cajoneraCerrar" aria-label="Cerrar">✕</button></header>
+  <div class="cajonera-cuerpo" id="cajoneraCuerpo"></div>
+</aside>
+
+<div class="modal" id="rollo" role="dialog" aria-modal="true" aria-label="Editar notas">
+  <div class="carta rollo-caja">
+    <header class="rollo-cab">
+      <h2 class="display" id="rolloTitulo">Notas</h2>
+      <div class="mini-mandos" id="rolloMandos"></div>
+      <button class="icono" id="rolloCerrar" aria-label="Cerrar">✕</button>
+    </header>
+    <div class="rollo-vista" id="rolloVista"><div class="rollo-nombres" id="rolloNombres"></div><div class="rollo-lienzo" id="rolloLienzo"></div></div>
+    <p class="ayuda">Toca un hueco para poner una nota y toca una nota para quitarla. Las filas claras son las notas de la tonalidad.</p>
+  </div>
+</div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><form class="carta" id="modalForm"><p id="modalTxt"></p><input class="txt" id="modalIn"><div class="btns"><button type="button" class="btn contorno sm" id="modalNo">Cancelar</button><button class="btn sm" id="modalSi">Aceptar</button></div></form></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../lab-sonido.js"></script>
+<script src="estudio.js"></script>
+</body>
+</html>
