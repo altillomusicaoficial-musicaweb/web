@@ -32,7 +32,7 @@ const APPS = [
 ];
 
 let proy = null, sel = {pista:null, cajon:null}, indice = [], pila = [], rehechos = [], porta = null;
-let ajustes = {entrada:'', latencia:-1};
+let ajustes = {entrada:'', latencia:-1, latTocar:-1};
 try{ Object.assign(ajustes, JSON.parse(localStorage.getItem('altillolab-estudio-ajustes') || '{}')); }catch(e){}
 const guardarAjustes = () => { try{ localStorage.setItem('altillolab-estudio-ajustes', JSON.stringify(ajustes)); }catch(e){} };
 const CP = () => COMPASES[proy.compas] || COMPASES['4/4'];
@@ -171,6 +171,10 @@ function programar(c, salida, s, e, tDe, vivo){
 /* ---------- transporte ---------- */
 let rep = null, reloj = null, cuadro = null;
 const vAhora = () => rep.vIni + (ac.currentTime - rep.t0) / rep.spp;
+// lo que oyes sale con retraso, así que tocas «tarde» respecto al reloj: al grabar notas se resta ese retraso
+function salidaMs(){ const c = ac || ctx(); return Math.round(((c.outputLatency || 0) + (c.baseLatency || 0)) * 1000); }
+function retrasoTocarMs(){ return ajustes.latTocar >= 0 ? ajustes.latTocar : salidaMs(); }
+const vTocado = () => vAhora() - retrasoTocarMs() / 1000 / rep.spp;
 function posCancion(v){
   if(!rep || !rep.bucle) return v;
   const [a, b] = rep.bucle, L = b - a; let r = (v - a) % L; if(r < 0) r += L; if(L - r < 1e-7) r = 0; return a + r;
@@ -244,7 +248,7 @@ function notaDentro(m, vel, f){
   const real = p.inst === 'bateria' ? notaBateria(m) : (proy.ajustar ? ajustarNota(m) : m);
   const vz = p.inst === 'bateria' ? (S.golpe(c, nodo(p), real, c.currentTime, vel), null) : S.voz(c, nodo(p), p.inst, real, c.currentTime, null, vel);
   sonando[clave] = {vz, real};
-  if(rep && rep.grabando && !rep.audio && (rep.pistaRec === p.id || f)) rep.pend[clave] = {v:vAhora(), m:real, vel, pid:p.id, o:m, f};
+  if(rep && rep.grabando && !rep.audio && (rep.pistaRec === p.id || f)) rep.pend[clave] = {v:vTocado(), m:real, vel, pid:p.id, o:m, f};
   if(!rep && rollo && rollo.p.id === p.id) escribirPaso(real, vel, clave);
   document.querySelectorAll(`[data-nota="${m}"]`).forEach(x => x.classList.add('pulsada'));
 }
@@ -259,7 +263,7 @@ function notaFuera(m, f){
   let k = -1; for(let i = 0; i < ini.length; i++) if(pos >= ini[i] - 1e-7 && pos < ini[i] + largo(proy.cajones[i]) - 1e-7){ k = i; break; }
   if(k < 0) return;
   const cj = proy.cajones[k], L = largo(cj), p = pistaDe(g.pid); if(!p) return;
-  let pp = pos - ini[k], d = Math.max(vAhora() - g.v, 1 / P.sub / 2);
+  let pp = pos - ini[k], d = Math.max(vTocado() - g.v, 1 / P.sub / 2);
   if(proy.cuadrar > 0){ const q = (proy.cuadrar === 2 && P.sub === 4) ? 2 : P.sub; pp = Math.round(pp * q) / q; if(pp >= L - 1e-7) pp = rep.bucle ? 0 : L - 1 / q; d = Math.max(1 / q, Math.round(d * q) / q); }
   if(p.inst === 'bateria') d = 1 / P.sub;
   asegurarClip(cj, p).notas.push({p:pp, d:Math.min(d, L), m:g.m, v:g.vel, _v:vAhora()});
@@ -752,8 +756,18 @@ async function panelAjustes(el){
     <p>El ordenador tarda unos milisegundos entre que suena el clic y graba tu voz. El Estudio lo compensa solo. Si al escuchar tu toma suena tarde respecto al clic, sube el número; si suena adelantada, bájalo.</p>
     <label class="mando">Compensar <input type="number" id="ajLat" min="0" max="500" step="5" value="${latenciaMs()}"> ms</label>
     <div class="botones"><button class="btn contorno sm" id="ajLatAuto">Volver al automático</button></div>
+    <h3>Retraso al tocar</h3>
+    ${medidorSalida()}
+    <p>Al grabar notas (teclado MIDI, pantalla u ordenador) el Estudio resta ese retraso para que queden a tiempo. Si aun así quedan tarde, sube el número; si quedan adelantadas, bájalo.</p>
+    <label class="mando">Compensar notas <input type="number" id="ajLatTocar" min="0" max="500" step="5" value="${retrasoTocarMs()}"> ms</label>
+    <div class="botones"><button class="btn contorno sm" id="ajLatTocarAuto">Volver al automático</button></div>
     <h3>Teclado MIDI</h3>
     <p>Conecta el teclado por USB antes de abrir la página y toca «Conectar teclado MIDI» debajo del lienzo. La primera vez el navegador te pide permiso; luego se conecta sola. Las teclas suenan en la pista elegida y los pads van a la pista de batería. Con REC se graba lo que tocas; con el editor de notas abierto, cada nota se escribe en la línea amarilla. Funciona en Chrome y Edge (Firefox pide un permiso extra); en Safari y en iPhone no.</p>`;
+}
+function medidorSalida(){
+  const ms = salidaMs(), malo = ms > 50;
+  return `<p class="medida-salida ${malo ? 'mala' : 'buena'}"><b>Tu salida de sonido tarda ${ms} ms.</b> ${ms <= 25 ? 'Va muy bien: casi no se nota.' : ms <= 50 ? 'Se nota poco. Con tarjeta de sonido o altavoces por cable puede bajar.' : 'Es mucho: casi seguro son auriculares o altavoz Bluetooth. Para tocar, usa cable o tarjeta de sonido.'}</p>
+    <p>Para que baje: auriculares o altavoces por cable (el Bluetooth suma 150-250 ms), cierra otras pestañas con sonido y, en Windows, usa la tarjeta de sonido como salida del sistema. La primera nota tras abrir la página siempre tarda algo más.</p>`;
 }
 /* ---------- teclado MIDI ---------- */
 // Web MIDI: Chrome y Edge (y Firefox con permiso). Necesita https o localhost.
@@ -784,6 +798,7 @@ function engancharMidi(){
   $('#estadoMidi').textContent = unicos.length ? '● ' + unicos.join(', ') : 'No veo ningún teclado. Enchúfalo por USB y se conecta solo.';
   $('#estadoMidi').classList.toggle('ok', unicos.length > 0);
   $('#bMidi').textContent = unicos.length ? 'Teclado MIDI conectado' : 'Conectar teclado MIDI';
+  if(unicos.length && ac && !engancharMidi.avisado && salidaMs() > 50){ engancharMidi.avisado = 1; toast(`Tu sonido sale con ${salidaMs()} ms de retraso (¿Bluetooth?). Mira «Micro y ajustes».`, 6000); }
 }
 async function conectarMidi(callado){
   if(!navigator.requestMIDIAccess){ if(!callado) $('#estadoMidi').textContent = 'Este navegador no lee MIDI. Abre el Estudio en Chrome o Edge.'; return; }
@@ -814,7 +829,7 @@ document.addEventListener('click', async e => {
   if(b.id === 'bAjustar'){ proy.ajustar = !proy.ajustar; b.setAttribute('aria-pressed', proy.ajustar); pintarTeclado(); guardar(); return; }
   if(b.id === 'bDeshacer'){ deshacer(); return; }
   if(b.id === 'bRehacer'){ rehacer(); return; }
-  if(b.id === 'bMidi'){ conectarMidi(); return; }
+  if(b.id === 'bMidi'){ ctx(); conectarMidi(); return; }
   if(b.id === 'octMenos' || b.id === 'octMas'){ octava = Math.max(1, Math.min(6, octava + (b.id === 'octMas' ? 1 : -1))); pintarTeclado(); return; }
   if(b.dataset.celda){ const [pid, cid] = b.dataset.celda.split('|'); elegir(pid, cid); if(leerFuera()) avisarFuera(); return; }
   if(b.dataset.comp){ const cj = proy.cajones.find(c => c.id === b.dataset.cj), nv = Math.max(1, Math.min(32, cj.compases + +b.dataset.comp)); if(nv !== cj.compases) cambio(() => { cj.compases = nv; const L = largo(cj); Object.values(cj.clips).forEach(cl => { if(cl && cl.notas) cl.notas = cl.notas.filter(n => n.p < L - 1e-7); }); }); return; }
@@ -844,6 +859,7 @@ document.addEventListener('click', async e => {
   if(b.id === 'tirarFuera'){ try{ localStorage.removeItem('altillolab-portapapeles'); }catch(err){} avisarFuera(); return; }
   if(b.id === 'afinEncender' || b.id === 'ajMicro'){ if(flujo && b.id === 'ajMicro') apagarMicro(); else await micro(); abrirApp(appAbierta, true); return; }
   if(b.dataset.ref){ const c = ctx(); S.voz(c, master, 'organo', +b.dataset.ref, c.currentTime, 2.2, .8); return; }
+  if(b.id === 'ajLatTocarAuto'){ ajustes.latTocar = -1; guardarAjustes(); $('#ajLatTocar').value = retrasoTocarMs(); return; }
   if(b.id === 'ajLatAuto'){ ajustes.latencia = -1; guardarAjustes(); $('#ajLat').value = latenciaMs(); return; }
   if(b.id === 'xMezcla'){ toast('Mezclando…', 8000); bajar(S.wavDeBuffer(await renderizar()), archivo() + '.wav'); toast('Mezcla lista: mira en Descargas'); return; }
   if(b.id === 'xMidi'){ bajar(midi(), archivo() + '.mid'); toast('MIDI listo: mira en Descargas'); return; }
@@ -860,6 +876,7 @@ document.addEventListener('input', e => {
   if(t.id === 'nombreProy'){ proy.nombre = t.value; guardar(); }
   if(t.dataset.nombrePista){ pistaDe(t.dataset.nombrePista).nombre = t.value; guardar(); }
   if(t.dataset.nombreCajon){ proy.cajones.find(c => c.id === t.dataset.nombreCajon).nombre = t.value; guardar(); }
+  if(t.id === 'ajLatTocar'){ ajustes.latTocar = Math.max(0, +t.value || 0); guardarAjustes(); }
   if(t.id === 'ajLat'){ ajustes.latencia = Math.max(0, +t.value || 0); guardarAjustes(); }
 });
 document.addEventListener('change', async e => {
@@ -919,6 +936,8 @@ window.addEventListener('storage', e => { if(e.key === 'altillolab-portapapeles'
 window.addEventListener('focus', avisarFuera);
 
 /* ---------- arranque ---------- */
+// el navegador solo deja encender el sonido tras un gesto: lo despertamos con el primero, así la primera nota ya no llega tarde
+['pointerdown', 'keydown', 'touchstart'].forEach(n => document.addEventListener(n, function despertar(){ ctx(); ['pointerdown', 'keydown', 'touchstart'].forEach(x => document.removeEventListener(x, despertar, true)); }, true));
 (async function(){
   await abrirDB();
   indice = (await idb('meta', 'readonly', s => s.get('indice'))) || [];

@@ -187,3 +187,7 @@ body::after{opacity:.05;mix-blend-mode:overlay}
 .estado-midi.ok{color:var(--mostaza)}
 .estado-midi.vivo{color:var(--tomate)}
 .rollo-lienzo .paso{position:absolute;top:0;bottom:0;width:2px;background:var(--mostaza);z-index:3;pointer-events:none;box-shadow:0 0 8px rgba(245,183,0,.7)}
+.medida-salida{padding:8px 10px;border:1.5px solid var(--borde, #5a5a5a)}
+.medida-salida.buena b{color:var(--mostaza)}
+.medida-salida.mala{border-color:var(--tomate)}
+.medida-salida.mala b{color:var(--tomate)}
