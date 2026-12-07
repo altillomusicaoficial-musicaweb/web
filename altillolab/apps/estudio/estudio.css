@@ -138,7 +138,11 @@
 .rollo-lienzo .banda{position:absolute;left:0;right:0;height:var(--fh);background:rgba(0,0,0,.28)}
 .rollo-lienzo .banda.tono{background:rgba(245,183,0,.16)}
 .rollo-lienzo .nota{position:absolute;height:calc(var(--fh) - 2px);background:var(--tomate);border:1px solid #ffb4a6;cursor:pointer;z-index:2;box-shadow:0 0 6px rgba(212,38,26,.55)}
-.rollo-lienzo .nota:hover{background:var(--mostaza);border-color:#fff4e4}
+.rollo-lienzo .nota:hover{filter:brightness(1.25)}
+.rollo-lienzo .nota{touch-action:none}
+.rollo-lienzo .nota::after{content:'';position:absolute;right:-1px;top:0;bottom:0;width:7px;cursor:ew-resize}
+.rollo-lienzo .nota.sel{background:var(--mostaza);border-color:#fff4e4;box-shadow:0 0 0 1px #fff4e4,0 0 8px rgba(245,183,0,.7);z-index:3}
+.rollo-lienzo .caja{position:absolute;border:1px dashed var(--mostaza);background:rgba(245,183,0,.12);z-index:5;pointer-events:none}
 .toast{position:fixed;left:50%;bottom:74px;transform:translateX(-50%) translateY(160px);visibility:hidden;background:var(--tinta);color:var(--crema);padding:12px 18px;font:700 .8rem var(--mono);transition:transform .3s;z-index:300;max-width:calc(100vw - 32px)}
 .toast.ver{transform:translateX(-50%) translateY(0);visibility:visible}
 @media (prefers-reduced-motion:reduce){.cajonera,.muelle button,.toast{transition:none}.redondo.rec.activo{animation:none}}
@@ -179,3 +183,7 @@ body::after{opacity:.05;mix-blend-mode:overlay}
 .vacio{color:#8a8578}
 .toast{background:#111;color:var(--mostaza);border:1px solid #444}
 @media (max-width:1320px){.muelle{background:#1b1b1b;border-top-color:var(--borde)}}
+/* teclado MIDI */
+.estado-midi.ok{color:var(--mostaza)}
+.estado-midi.vivo{color:var(--tomate)}
+.rollo-lienzo .paso{position:absolute;top:0;bottom:0;width:2px;background:var(--mostaza);z-index:3;pointer-events:none;box-shadow:0 0 8px rgba(245,183,0,.7)}

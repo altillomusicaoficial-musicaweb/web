@@ -39,7 +39,8 @@
     <label class="mando">Compás <select id="compas"><option>4/4</option><option>3/4</option><option>6/8</option><option>12/8</option></select></label>
     <span class="posicion" id="posicion" aria-live="off">A · 1.1</span>
     <span class="medidor" id="medidor" title="Nivel de entrada" hidden><i></i></span>
-    <button class="btn contorno sm" id="bDeshacer" disabled>↶ Deshacer</button>
+    <button class="btn contorno sm" id="bDeshacer" disabled title="Ctrl+Z (⌘Z en Mac)">↶ Deshacer</button>
+    <button class="btn contorno sm" id="bRehacer" disabled title="Ctrl+Mayús+Z (⌘⇧Z en Mac)">↷ Rehacer</button>
   </section>
 
   <section class="tonalidad" aria-label="Tonalidad y rejilla">
@@ -92,7 +93,7 @@
     </div>
   </section>
 
-  <footer class="lab-pie"><p>AltilloLAB · Estudio de composición. Funciona en el navegador y no sube nada a ningún sitio. Para grabar voz o instrumento, mejor con auriculares: así el micro no recoge lo que ya suena. El teclado MIDI funciona en Chrome, Edge y Firefox.</p></footer>
+  <footer class="lab-pie"><p>AltilloLAB · Estudio de composición. Funciona en el navegador y no sube nada a ningún sitio. Para grabar voz o instrumento, mejor con auriculares: así el micro no recoge lo que ya suena. El teclado MIDI funciona en Chrome y Edge.</p></footer>
 </main>
 
 <nav class="muelle" id="muelle" aria-label="Otras herramientas"></nav>
@@ -109,7 +110,7 @@
       <button class="icono" id="rolloCerrar" aria-label="Cerrar">✕</button>
     </header>
     <div class="rollo-vista" id="rolloVista"><div class="rollo-nombres" id="rolloNombres"></div><div class="rollo-lienzo" id="rolloLienzo"></div></div>
-    <p class="ayuda">Toca un hueco para poner una nota y toca una nota para quitarla. Las filas claras son las notas de la tonalidad.</p>
+    <p class="ayuda">Clic en un hueco pone una nota; clic en una nota la elige (con Mayús o Ctrl sumas más) y arrastrando en vacío haces un recuadro para elegir varias. Arrastra las elegidas para moverlas, o su borde derecho para alargarlas; flechas para moverlas, Supr o doble clic para borrar, Ctrl+A todas. Con el teclado MIDI (o el del ordenador) cada nota se escribe en la línea amarilla y avanza; si tocas varias a la vez, sale un acorde. Las filas claras son las notas de la tonalidad.</p>
   </div>
 </div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><form class="carta" id="modalForm"><p id="modalTxt"></p><input class="txt" id="modalIn"><div class="btns"><button type="button" class="btn contorno sm" id="modalNo">Cancelar</button><button class="btn sm" id="modalSi">Aceptar</button></div></form></div>
