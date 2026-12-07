@@ -31,7 +31,7 @@ const APPS = [
   {id:'ajustes', nombre:'Micro y ajustes'}
 ];
 
-let proy = null, sel = {pista:null, cajon:null}, indice = [], pila = [], porta = null;
+let proy = null, sel = {pista:null, cajon:null}, indice = [], pila = [], rehechos = [], porta = null;
 let ajustes = {entrada:'', latencia:-1};
 try{ Object.assign(ajustes, JSON.parse(localStorage.getItem('altillolab-estudio-ajustes') || '{}')); }catch(e){}
 const guardarAjustes = () => { try{ localStorage.setItem('altillolab-estudio-ajustes', JSON.stringify(ajustes)); }catch(e){} };
@@ -81,10 +81,22 @@ function guardar(){
     idb('meta', 'readwrite', s => { s.put(indice, 'indice'); return s.put(proy.id, 'ultimo'); });
   }, 350);
 }
-function marcar(){ pila.push(limpio()); if(pila.length > 30) pila.shift(); $('#bDeshacer').disabled = false; }
+function botonesDeshacer(){ $('#bDeshacer').disabled = !pila.length; $('#bRehacer').disabled = !rehechos.length; }
+function marcar(){ pila.push(limpio()); if(pila.length > 60) pila.shift(); rehechos = []; botonesDeshacer(); }
+function olvidarHistoria(){ pila = []; rehechos = []; botonesDeshacer(); }
 function deshacer(){
   if(!pila.length) return; parar();
-  proy = JSON.parse(pila.pop()); $('#bDeshacer').disabled = !pila.length; pintarTodo(); guardar(); toast('Deshecho');
+  rehechos.push(limpio()); proy = JSON.parse(pila.pop()); trasCambioHistoria(); toast('Deshecho');
+}
+function rehacer(){
+  if(!rehechos.length) return; parar();
+  pila.push(limpio()); proy = JSON.parse(rehechos.pop()); trasCambioHistoria(); toast('Rehecho');
+}
+// el proyecto es un objeto nuevo: el editor de notas tiene que volver a buscar su pista y su cajón
+function trasCambioHistoria(){
+  botonesDeshacer(); pintarTodo(); guardar();
+  if(rollo){ const p = pistaDe(rollo.p.id), cj = proy.cajones.find(c => c.id === rollo.cj.id);
+    if(p && cj){ rollo.p = p; rollo.cj = cj; rollo.sel = new Set(); rollo.acorde = null; pintarRollo(); } else { $('#rollo').classList.remove('abierto'); rollo = null; } }
 }
 
 /* ---------- canción de ejemplo ---------- */
@@ -454,12 +466,13 @@ let rollo = null;
 function abrirRollo(){
   const p = pistaSel(), cj = cajonSel(); if(!p || p.tipo !== 'midi') return;
   const bat = p.inst === 'bateria';
-  rollo = {p, cj, bat, paso:0, acorde:null, dur:bat ? 1 : 2, filas: bat ? S.PIEZAS.map(z => z.midi) : Array.from({length:49}, (_, i) => 84 - i), FH: bat ? 26 : 18, CW:26};
+  rollo = {p, cj, bat, paso:0, acorde:null, sel:new Set(), rej:1, dur:bat ? 1 : 2, filas: bat ? S.PIEZAS.map(z => z.midi) : Array.from({length:49}, (_, i) => 84 - i), FH: bat ? 26 : 18, CW:26};
   $('#rolloTitulo').textContent = `${p.nombre} · ${cj.nombre}`;
   $('#rolloMandos').innerHTML = `
     ${bat ? '' : `<select id="rDur" aria-label="Duración de la nota nueva"><option value="1">1 casilla</option><option value="2" selected>2 casillas</option><option value="4">4 casillas</option><option value="8">8 casillas</option><option value="16">16 casillas</option></select>`}
     <button class="btn sm" data-r="oir">▶ Oír el cajón</button>
-    <button class="btn contorno sm" data-r="cuadrar">Cuadrar</button>
+    <select id="rRej" aria-label="Rejilla para cuadrar"><option value="1" selected>Cuadrar a la casilla</option><option value="2">Cuadrar a corcheas</option><option value="4">Cuadrar a negras</option></select>
+    <button class="btn contorno sm" data-r="cuadrar" title="Cuadra las notas elegidas (o todas si no hay ninguna elegida)">Cuadrar</button>
     ${bat ? '' : `<button class="btn contorno sm" data-r="tono">A la tonalidad</button><button class="btn contorno sm" data-r="oct-1">Octava −</button><button class="btn contorno sm" data-r="oct1">Octava +</button>`}
     <button class="btn contorno sm" data-r="silencio" title="Deja un hueco y avanza la línea amarilla">Silencio →</button>
     <button class="btn contorno sm" data-r="inicio" title="Lleva la línea amarilla al principio">⇤ Al principio</button>
@@ -475,35 +488,110 @@ function pintarRollo(centrar){
   li.style.backgroundSize = `${CW * P.sub * P.pulsos}px 100%,${CW * P.sub}px 100%,${CW}px 100%,100% ${FH}px`;
   let h = '';
   if(!bat) filas.forEach((m, i) => { const pc = m % 12; if(!set.has(pc)) h += `<div class="banda" style="top:${i * FH}px"></div>`; else if(pc === proy.tonica) h += `<div class="banda tono" style="top:${i * FH}px"></div>`; });
-  clip.notas.forEach((n, i) => { const f = filas.indexOf(n.m); if(f < 0) return; h += `<div class="nota" data-i="${i}" style="left:${n.p * P.sub * CW}px;top:${f * FH + 1}px;width:${Math.max(6, n.d * P.sub * CW - 1)}px"></div>`; });
+  clip.notas.forEach((n, i) => { const f = filas.indexOf(n.m); if(f < 0) return; h += `<div class="nota${rollo.sel.has(n) ? ' sel' : ''}" data-i="${i}" style="left:${n.p * P.sub * CW}px;top:${f * FH + 1}px;width:${Math.max(6, n.d * P.sub * CW - 1)}px"></div>`; });
   h += `<div class="paso" style="left:${Math.min(rollo.paso, cols) * CW}px" title="Aquí se escribe la próxima nota que toques"></div>`;
   li.innerHTML = h;
   if(centrar && !bat){ const ms = clip.notas.map(n => n.m), medio = ms.length ? (Math.min(...ms) + Math.max(...ms)) / 2 : 60 + proy.tonica; vista.scrollTop = Math.max(0, filas.indexOf(Math.round(medio)) * FH - vista.clientHeight / 2); }
 }
-function clicRollo(e){
-  if(!rollo) return; const {p, cj, filas, FH, CW, bat} = rollo, P = CP(), clip = asegurarClip(cj, p), li = $('#rolloLienzo');
-  const nota = e.target.closest('.nota');
+// ratón: clic en hueco = nota nueva; clic en nota = elegirla (Mayús o Ctrl suma); arrastrar en hueco = recuadro;
+// arrastrar una nota = mover las elegidas; arrastrar su borde derecho = alargarlas; doble clic = borrar
+let gesto = null;
+function puntoRollo(e){ const r = $('#rolloLienzo').getBoundingClientRect(); return {x:e.clientX - r.left, y:e.clientY - r.top}; }
+function ponerNota(x, y){
+  const {p, cj, filas, FH, CW, bat} = rollo, P = CP(), clip = asegurarClip(cj, p), col = Math.floor(x / CW), f = Math.floor(y / FH);
+  if(f < 0 || f >= filas.length || col < 0 || col >= largo(cj) * P.sub) return;
   marcar();
-  if(nota){ clip.notas.splice(+nota.dataset.i, 1); }
-  else{
-    const r = li.getBoundingClientRect(), col = Math.floor((e.clientX - r.left) / CW), f = Math.floor((e.clientY - r.top) / FH);
-    if(f < 0 || f >= filas.length || col < 0 || col >= largo(cj) * P.sub) return;
-    const m = filas[f], d = Math.min(rollo.dur, largo(cj) * P.sub - col) / P.sub;
-    clip.notas.push({p:col / P.sub, d:bat ? 1 / P.sub : d, m, v:.8});
-    rollo.paso = col + (bat ? 1 : Math.round(d * P.sub));
-    const c = ctx(); mezclar(); S.nota(c, nodo(p), p.inst, m, c.currentTime, .35, .8);
-  }
+  const m = filas[f], d = Math.min(rollo.dur, largo(cj) * P.sub - col) / P.sub, n = {p:col / P.sub, d:bat ? 1 / P.sub : d, m, v:.8};
+  clip.notas.push(n); rollo.sel = new Set([n]);
+  rollo.paso = col + (bat ? 1 : Math.round(d * P.sub));
+  const c = ctx(); mezclar(); S.nota(c, nodo(p), p.inst, m, c.currentTime, .35, .8);
   pintarRollo(); pintarTabla(); pintarHerr(); guardar();
+}
+function bajaRollo(e){
+  if(!rollo || e.button > 0) return;
+  const {p, cj} = rollo, clip = asegurarClip(cj, p), el = e.target.closest('.nota'), pt = puntoRollo(e), li = $('#rolloLienzo');
+  if(el){
+    e.preventDefault();
+    const n = clip.notas[+el.dataset.i]; if(!n) return;
+    if(e.shiftKey || e.ctrlKey || e.metaKey){ rollo.sel.has(n) ? rollo.sel.delete(n) : rollo.sel.add(n); pintarRollo(); return; }
+    if(!rollo.sel.has(n)){ rollo.sel = new Set([n]); pintarRollo(); }
+    const r = el.getBoundingClientRect(), borde = !rollo.bat && e.clientX > r.right - 8;
+    gesto = {tipo:borde ? 'largo' : 'mover', x0:pt.x, y0:pt.y, n, dc:0, df:0, movido:false};
+    const c = ctx(); mezclar(); S.nota(c, nodo(p), p.inst, n.m, c.currentTime, .25, .7);
+  } else if(e.pointerType === 'touch') { gesto = {tipo:'toque', x0:pt.x, y0:pt.y}; return; }
+  else { e.preventDefault(); gesto = {tipo:'caja', x0:pt.x, y0:pt.y, mas:e.shiftKey || e.ctrlKey || e.metaKey, movido:false, dentro:new Set()}; }
+  try{ li.setPointerCapture(e.pointerId); }catch(er){}
+}
+function mueveRollo(e){
+  if(!gesto || gesto.tipo === 'toque') return;
+  const pt = puntoRollo(e), dx = pt.x - gesto.x0, dy = pt.y - gesto.y0, {CW, FH, filas, cj, p} = rollo, li = $('#rolloLienzo');
+  if(!gesto.movido && Math.hypot(dx, dy) < 4) return; gesto.movido = true;
+  const clip = asegurarClip(cj, p);
+  if(gesto.tipo === 'caja'){
+    let caja = li.querySelector('.caja'); if(!caja){ caja = document.createElement('div'); caja.className = 'caja'; li.appendChild(caja); }
+    const x1 = Math.min(gesto.x0, pt.x), x2 = Math.max(gesto.x0, pt.x), y1 = Math.min(gesto.y0, pt.y), y2 = Math.max(gesto.y0, pt.y), P = CP();
+    Object.assign(caja.style, {left:x1 + 'px', top:y1 + 'px', width:(x2 - x1) + 'px', height:(y2 - y1) + 'px'});
+    gesto.dentro = new Set();
+    li.querySelectorAll('.nota').forEach(el => { const n = clip.notas[+el.dataset.i], f = filas.indexOf(n.m), nx1 = n.p * P.sub * CW, nx2 = nx1 + Math.max(6, n.d * P.sub * CW), ny1 = f * FH, ny2 = ny1 + FH;
+      const den = nx2 > x1 && nx1 < x2 && ny2 > y1 && ny1 < y2; if(den) gesto.dentro.add(n); el.classList.toggle('sel', den || (gesto.mas && rollo.sel.has(n))); });
+    return;
+  }
+  gesto.dc = Math.round(dx / CW); gesto.df = gesto.tipo === 'mover' ? Math.round(dy / FH) : 0;
+  li.querySelectorAll('.nota.sel').forEach(el => {
+    if(gesto.tipo === 'mover') el.style.transform = `translate(${gesto.dc * CW}px,${gesto.df * FH}px)`;
+    else { const n = clip.notas[+el.dataset.i]; el.style.width = Math.max(6, (n.d * CP().sub + gesto.dc) * CW - 1) + 'px'; }
+  });
+}
+function sueltaRollo(e){
+  if(!gesto || !rollo) return; const g = gesto; gesto = null;
+  const {cj, p, filas} = rollo, P = CP(), clip = asegurarClip(cj, p), L = largo(cj), un = 1 / P.sub;
+  if(g.tipo === 'toque'){ const pt = puntoRollo(e); if(Math.hypot(pt.x - g.x0, pt.y - g.y0) < 8) ponerNota(g.x0, g.y0); return; }
+  if(g.tipo === 'caja'){
+    if(!g.movido){ if(rollo.sel.size && !g.mas){ rollo.sel = new Set(); pintarRollo(); } else ponerNota(g.x0, g.y0); return; }
+    rollo.sel = g.mas ? new Set([...rollo.sel, ...g.dentro]) : g.dentro; pintarRollo(); return;
+  }
+  if(!g.movido || (!g.dc && !g.df)){ pintarRollo(); return; }
+  const elegidas = [...rollo.sel];
+  marcar();
+  if(g.tipo === 'mover'){
+    let dc = g.dc * un; const pMin = Math.min(...elegidas.map(n => n.p)), pMax = Math.max(...elegidas.map(n => n.p));
+    dc = Math.max(-pMin, Math.min(L - un - pMax, dc));
+    const fs = elegidas.map(n => filas.indexOf(n.m)); let df = g.df; df = Math.max(-Math.min(...fs), Math.min(filas.length - 1 - Math.max(...fs), df));
+    elegidas.forEach((n, i) => { n.p = Math.round((n.p + dc) * 1e6) / 1e6; n.d = Math.min(n.d, L - n.p); n.m = filas[fs[i] + df]; });
+    if(df){ const c = ctx(); mezclar(); S.nota(c, nodo(p), p.inst, elegidas[0].m, c.currentTime, .25, .7); }
+  } else elegidas.forEach(n => { n.d = Math.max(un, Math.min(L - n.p, n.d + g.dc * un)); });
+  pintarRollo(); pintarTabla(); pintarHerr(); guardar();
+}
+function borrarElegidas(){
+  if(!rollo || !rollo.sel.size) return; const clip = asegurarClip(rollo.cj, rollo.p);
+  marcar(); clip.notas = clip.notas.filter(n => !rollo.sel.has(n)); rollo.sel = new Set();
+  pintarRollo(); pintarTabla(); pintarHerr(); guardar();
+}
+// flechas: mover las elegidas una casilla o un semitono (Mayús + arriba/abajo: una octava)
+function flechaRollo(k, mayus){
+  if(!rollo || !rollo.sel.size) return false;
+  const P = CP(), L = largo(rollo.cj), un = 1 / P.sub, el = [...rollo.sel], {filas, bat} = rollo;
+  if(k === 'arrowleft' || k === 'arrowright'){ const d = k === 'arrowright' ? un : -un; if(el.some(n => n.p + d < -1e-7 || n.p + d > L - un + 1e-7)) return true; marcar(); el.forEach(n => n.p = Math.round((n.p + d) * 1e6) / 1e6); }
+  else { const paso = (k === 'arrowup' ? -1 : 1) * (bat ? 1 : (mayus ? 12 : 1)), fs = el.map(n => filas.indexOf(n.m)); if(fs.some(f => f + paso < 0 || f + paso >= filas.length)) return true; marcar(); el.forEach((n, i) => n.m = filas[fs[i] + paso]); const c = ctx(); mezclar(); S.nota(c, nodo(rollo.p), rollo.p.inst, el[0].m, c.currentTime, .25, .7); }
+  pintarRollo(); pintarTabla(); pintarHerr(); guardar(); return true;
 }
 function accionRollo(a){
   const {p, cj} = rollo, P = CP(), clip = asegurarClip(cj, p), L = largo(cj);
   if(a === 'inicio' || a === 'silencio'){ rollo.acorde = null; rollo.paso = a === 'inicio' ? 0 : (rollo.paso + (rollo.bat ? 1 : rollo.dur)) % (L * P.sub); pintarRollo(); return; }
   if(a === 'oir'){ if(rep) parar(); else { const b = proy.bucle; proy.bucle = true; arrancar(false); proy.bucle = b; } return; }
   marcar();
-  if(a === 'cuadrar') clip.notas.forEach(n => { n.p = Math.min(L - 1 / P.sub, Math.round(n.p * P.sub) / P.sub); n.d = Math.max(1 / P.sub, Math.round(n.d * P.sub) / P.sub); });
-  if(a === 'tono'){ const set = setEscala(); clip.notas.forEach(n => n.m = ajustarNota(n.m, set)); }
-  if(a === 'oct-1' || a === 'oct1') clip.notas.forEach(n => n.m = Math.max(24, Math.min(96, n.m + (a === 'oct1' ? 12 : -12))));
-  if(a === 'vaciar') clip.notas = [];
+  const cuales = rollo.sel.size ? clip.notas.filter(n => rollo.sel.has(n)) : clip.notas;
+  if(a === 'cuadrar'){
+    const un = 1 / P.sub, rej = rollo.bat ? un * Math.min(rollo.rej, P.sub) : Math.min(1, un * rollo.rej);
+    let movidas = 0;
+    cuales.forEach(n => { const np = Math.min(L - rej, Math.max(0, Math.round(n.p / rej) * rej)), nd = Math.max(un, Math.round(n.d / un) * un);
+      if(Math.abs(np - n.p) > 1e-6 || Math.abs(nd - n.d) > 1e-6) movidas++; n.p = Math.round(np * 1e6) / 1e6; n.d = Math.min(nd, L - n.p); });
+    const vistas = new Set(); clip.notas = clip.notas.filter(n => { const k = n.m + '@' + n.p; if(vistas.has(k)) return false; vistas.add(k); return true; });
+    toast(movidas ? `Cuadradas ${movidas} nota${movidas > 1 ? 's' : ''}` : 'Ya estaban cuadradas');
+  }
+  if(a === 'tono'){ const set = setEscala(); cuales.forEach(n => n.m = ajustarNota(n.m, set)); }
+  if(a === 'oct-1' || a === 'oct1') cuales.forEach(n => n.m = Math.max(24, Math.min(96, n.m + (a === 'oct1' ? 12 : -12))));
+  if(a === 'vaciar'){ clip.notas = []; rollo.sel = new Set(); }
   pintarRollo(a !== 'cuadrar'); pintarTabla(); pintarHerr(); guardar();
 }
 
@@ -592,7 +680,7 @@ async function abrirProyecto(file){
   try{
     const x = JSON.parse(await file.text()); if(x.altillolab !== 'estudio' || !x.proyecto) throw 0;
     for(const id of Object.keys(x.audios || {})){ const b = await (await fetch(x.audios[id])).blob(); await idb('audios', 'readwrite', s => s.put(b, id)); }
-    parar(); proy = x.proyecto; proy.id = uid(); pila = []; await cargarAudios(); pintarTodo(); guardar(); toast('Proyecto abierto');
+    parar(); proy = x.proyecto; proy.id = uid(); olvidarHistoria(); await cargarAudios(); pintarTodo(); guardar(); toast('Proyecto abierto');
   }catch(e){ toast('Ese archivo no es un proyecto del Estudio'); }
 }
 async function traerAudio(file){
@@ -725,6 +813,7 @@ document.addEventListener('click', async e => {
   if(b.id === 'bClic'){ proy.clic = !proy.clic; b.setAttribute('aria-pressed', proy.clic); guardar(); return; }
   if(b.id === 'bAjustar'){ proy.ajustar = !proy.ajustar; b.setAttribute('aria-pressed', proy.ajustar); pintarTeclado(); guardar(); return; }
   if(b.id === 'bDeshacer'){ deshacer(); return; }
+  if(b.id === 'bRehacer'){ rehacer(); return; }
   if(b.id === 'bMidi'){ conectarMidi(); return; }
   if(b.id === 'octMenos' || b.id === 'octMas'){ octava = Math.max(1, Math.min(6, octava + (b.id === 'octMas' ? 1 : -1))); pintarTeclado(); return; }
   if(b.dataset.celda){ const [pid, cid] = b.dataset.celda.split('|'); elegir(pid, cid); if(leerFuera()) avisarFuera(); return; }
@@ -761,8 +850,8 @@ document.addEventListener('click', async e => {
   if(b.id === 'xPistas'){ toast('Sacando cada pista…', 12000); for(const p of proy.pistas){ bajar(S.wavDeBuffer(await renderizar(p.id)), archivo() + '_' + p.nombre.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase() + '.wav'); await new Promise(r => setTimeout(r, 500)); } toast('Pistas listas: mira en Descargas'); return; }
   if(b.id === 'aRevision'){ aRevision(); return; }
   if(b.id === 'bajarProy'){ bajarProyecto(); return; }
-  if(b.id === 'nuevoProy'){ parar(); clearTimeout(guardar.t); await idb('proyectos', 'readwrite', s => s.put(limpio(), proy.id)); proy = proyectoNuevo(false); pila = []; $('#bDeshacer').disabled = true; pintarTodo(); guardar(); toast('Canción nueva'); return; }
-  if(b.id === 'borrarProy'){ if(!(await dialogo(`¿Borrar «${proy.nombre}» de este navegador? No se puede deshacer.`))) return; parar(); clearTimeout(guardar.t); await idb('proyectos', 'readwrite', s => s.delete(proy.id)); indice = indice.filter(i => i.id !== proy.id); const otro = indice[0] && await idb('proyectos', 'readonly', s => s.get(indice[0].id)); proy = otro ? JSON.parse(otro) : proyectoNuevo(true); pila = []; await cargarAudios(); pintarTodo(); guardar(); return; }
+  if(b.id === 'nuevoProy'){ parar(); clearTimeout(guardar.t); await idb('proyectos', 'readwrite', s => s.put(limpio(), proy.id)); proy = proyectoNuevo(false); olvidarHistoria(); pintarTodo(); guardar(); toast('Canción nueva'); return; }
+  if(b.id === 'borrarProy'){ if(!(await dialogo(`¿Borrar «${proy.nombre}» de este navegador? No se puede deshacer.`))) return; parar(); clearTimeout(guardar.t); await idb('proyectos', 'readwrite', s => s.delete(proy.id)); indice = indice.filter(i => i.id !== proy.id); const otro = indice[0] && await idb('proyectos', 'readonly', s => s.get(indice[0].id)); proy = otro ? JSON.parse(otro) : proyectoNuevo(true); olvidarHistoria(); await cargarAudios(); pintarTodo(); guardar(); return; }
 });
 document.addEventListener('dblclick', e => { const c = e.target.closest('.celda'); if(c){ const p = pistaSel(); if(p && p.tipo === 'midi') abrirRollo(); } });
 document.addEventListener('input', e => {
@@ -783,13 +872,17 @@ document.addEventListener('change', async e => {
   if(t.dataset.inst){ pistaDe(t.dataset.inst).inst = t.value; pintarTabla(); pintarTeclado(); guardar(); }
   if(t.dataset.nombrePista || t.dataset.nombreCajon){ pintarHerr(); }
   if(t.id === 'rDur' && rollo){ rollo.dur = +t.value; }
-  if(t.id === 'listaProy' && t.value){ parar(); clearTimeout(guardar.t); await idb('proyectos', 'readwrite', s => s.put(limpio(), proy.id)); const x = await idb('proyectos', 'readonly', s => s.get(t.value)); if(x){ proy = JSON.parse(x); pila = []; $('#bDeshacer').disabled = true; await cargarAudios(); pintarTodo(); guardar(); } }
+  if(t.id === 'rRej' && rollo){ rollo.rej = +t.value; }
+  if(t.id === 'listaProy' && t.value){ parar(); clearTimeout(guardar.t); await idb('proyectos', 'readwrite', s => s.put(limpio(), proy.id)); const x = await idb('proyectos', 'readonly', s => s.get(t.value)); if(x){ proy = JSON.parse(x); olvidarHistoria(); await cargarAudios(); pintarTodo(); guardar(); } }
   if(t.id === 'subirProy' && t.files[0]){ abrirProyecto(t.files[0]); t.value = ''; }
   if(t.id === 'traerAudio' && t.files[0]){ traerAudio(t.files[0]); }
   if(t.id === 'ajEntrada'){ ajustes.entrada = t.value; guardarAjustes(); if(flujo){ apagarMicro(); await micro(); } }
 });
 document.addEventListener('focusin', e => { const f = e.target.closest('.fila[data-pista]'); if(f && e.target.closest('.cabp') && f.dataset.pista !== sel.pista) elegir(f.dataset.pista, null); });
-$('#rolloLienzo').addEventListener('click', clicRollo);
+{ const li = $('#rolloLienzo');
+  li.addEventListener('pointerdown', bajaRollo); li.addEventListener('pointermove', mueveRollo); li.addEventListener('pointerup', sueltaRollo);
+  li.addEventListener('pointercancel', () => { gesto = null; if(rollo) pintarRollo(); });
+  li.addEventListener('dblclick', e => { const el = e.target.closest('.nota'); if(!el || !rollo) return; const n = asegurarClip(rollo.cj, rollo.p).notas[+el.dataset.i]; rollo.sel = new Set([n]); borrarElegidas(); }); }
 $('#rolloNombres').addEventListener('click', e => { const d = e.target.closest('[data-fila-m]'); if(d && rollo){ const c = ctx(); mezclar(); S.nota(c, nodo(rollo.p), rollo.p.inst, +d.dataset.filaM, c.currentTime, .4, .8); } });
 // teclado en pantalla
 const tec = $('#teclado'), punteros = {};
@@ -805,7 +898,14 @@ function notaDeTecla(k){
 }
 document.addEventListener('keyup', e => { if(e.code === 'Space' && e.target.tagName === 'BUTTON') e.preventDefault(); }, true);
 document.addEventListener('keydown', e => {
-  if(e.target.matches('input, select, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if(e.target.matches('input, select, textarea')) return;
+  const mod = e.metaKey || e.ctrlKey, kk = e.key.toLowerCase();
+  if(mod && !e.altKey && (kk === 'z' || kk === 'y')){ e.preventDefault(); (kk === 'y' || e.shiftKey) ? rehacer() : deshacer(); return; }
+  if(rollo && mod && kk === 'a'){ e.preventDefault(); rollo.sel = new Set(asegurarClip(rollo.cj, rollo.p).notas); pintarRollo(); return; }
+  if(rollo && !mod && (kk === 'delete' || kk === 'backspace') && rollo.sel.size){ e.preventDefault(); borrarElegidas(); return; }
+  if(rollo && !mod && kk.startsWith('arrow') && flechaRollo(kk, e.shiftKey)){ e.preventDefault(); return; }
+  if(rollo && kk === 'escape' && rollo.sel.size){ rollo.sel = new Set(); pintarRollo(); return; }
+  if(mod || e.altKey) return;
   const k = e.key.toLowerCase();
   if(e.code === 'Space'){ e.preventDefault(); if(document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur(); rep ? parar() : arrancar(false); return; }
   if(e.repeat) return;
