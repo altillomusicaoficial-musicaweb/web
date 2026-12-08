@@ -81,6 +81,16 @@
 .vel{display:flex;align-items:center;gap:6px}
 .vel select,.ficha input{min-height:34px;border:1.5px solid var(--tinta);background:var(--claro);font:700 .8rem var(--mono);border-radius:0;padding:.2em .4em}
 .ficha input{width:74px;min-height:28px;margin-top:2px;display:block}
+.escuchas{margin:18px 0 4px;border:1.5px dashed var(--tinta);padding:10px 14px;background:var(--claro)}
+.escuchas summary{cursor:pointer;font:700 .8rem var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:4px 0}
+.escuchas-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px;margin:10px 0 6px}
+.escucha{display:grid;gap:4px;text-align:left;border:1.5px solid var(--tinta);background:var(--papel);padding:10px;cursor:pointer;font:400 .82rem/1.35 var(--mono)}
+.escucha b{font:400 1.25rem/1 var(--display);text-transform:uppercase}
+.escucha:hover{transform:rotate(-.6deg);box-shadow:3px 3px 0 var(--tinta)}
+.pasos-rev{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:6px 0 18px;padding:0;list-style:none;counter-reset:p}
+.pasos-rev li{counter-increment:p;border-top:3px solid var(--tomate);padding-top:8px;font-size:.88rem}
+.pasos-rev li::before{content:"0" counter(p);display:block;font:400 2rem/1 var(--display);color:var(--tomate)}
+.pasos-rev b{display:block;font:400 1.3rem/1 var(--display);text-transform:uppercase;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -133,6 +143,17 @@ const CATS = [
   {id:'concepto',  label:'Idea / Concepto',     color:'#9e1810'},
   {id:'mezcla',    label:'Mezcla / Máster',     color:'#17140f'},
   {id:'general',   label:'General',             color:'#7a6e58'}
+];
+/* Escuchas guiadas: cada pasada, una sola pregunta. Abren un apunte con su categoría ya puesta. */
+const ESCUCHAS = [
+  {cat:'general',    t:'De lejos',        p:'Ponla flojita y haz otra cosa. ¿En qué momento dejaste de escuchar? Ahí decae.'},
+  {cat:'letra',      t:'Solo la letra',   p:'¿Se entiende todo a la primera? ¿Qué verso sobra y cuál es el que se queda?'},
+  {cat:'voz',        t:'Solo la voz',     p:'¿Dónde te crees lo que cantas y dónde solo afinas?'},
+  {cat:'ritmo',      t:'Con el cuerpo',   p:'De pie y moviéndote. ¿Dónde se te para el cuerpo? ¿Dónde tropieza el pulso?'},
+  {cat:'estructura', t:'El mapa',         p:'¿Cuánto tarda en llegar el estribillo? ¿Hay algo que pase una vez de más?'},
+  {cat:'arreglo',    t:'Quitar',          p:'¿Qué instrumento podrías callar sin que nadie lo eche de menos? ¿Y dónde falta aire?'},
+  {cat:'concepto',   t:'La idea',         p:'¿De qué va en una frase? ¿Lo dice la música además de la letra?'},
+  {cat:'mezcla',     t:'En el móvil',     p:'Escúchala por el altavoz del móvil. ¿Qué desaparece? ¿Qué molesta?'}
 ];
 const cat = id => CATS.find(c => c.id === id) || CATS[CATS.length-1];
 
@@ -235,7 +256,9 @@ function render(){
     + `<button class="chip nueva" id="nuevaCancion">+ Nueva canción</button>`;
   const c = cancionSel(), vista = $('#vista');
   if(!c){
-    vista.innerHTML = `<div class="carta"><p class="vacio">Aún no hay canciones. Crea la primera y sube su primera versión.</p><button class="btn" data-accion="nueva">+ Nueva canción</button></div>`;
+    vista.innerHTML = `<div class="carta"><p class="vacio" style="padding-top:0">Aún no hay canciones. Así se usa:</p>
+      <ol class="pasos-rev"><li><b>Sube la maqueta</b>Vale una nota de voz del móvil. Crea la canción y añade el audio como versión 1.</li><li><b>Escucha y apunta</b>Para donde algo te chirríe o te guste y deja el apunte en ese minuto, por instrumento, letra o idea.</li><li><b>Graba otra vez</b>Sube la versión 2, tacha lo resuelto y compara. La canción se hace a base de versiones.</li></ol>
+      <button class="btn" data-accion="nueva">+ Nueva canción</button></div>`;
     return;
   }
   const v = versionSel(c);
@@ -300,6 +323,12 @@ function render(){
 
     ${ui.sel ? barraSel(v) : `<p class="ayuda-sel">Toca la onda para saltar. <b>Arrastra sobre ella para elegir una sección</b>: podrás oírla en bucle, apuntar sobre ella, moverla o quitarla.</p>`}
     ${ui.nuevoApunte ? formApunte(ui.nuevoApunte, 'nuevo') : `<button class="btn" data-accion="anadir">+ Apunte ${ui.sel ? 'sobre la sección' : 'en el minuto actual'}</button>`}
+
+    <details class="escuchas" ${ui.escuchasAbierta ? 'open' : ''}>
+      <summary>¿No sabes qué apuntar? Escucha cada vez con una sola pregunta</summary>
+      <p class="aviso">Una pasada por pregunta, entera y sin parar. Al acabar, toca la pregunta y apunta lo que hayas notado en el minuto donde lo notaste.</p>
+      <div class="escuchas-lista">${ESCUCHAS.map((q, k) => `<button class="escucha" data-escucha="${k}"><b style="color:${cat(q.cat).color}">${q.t}</b><span>${q.p}</span></button>`).join('')}</div>
+    </details>
 
     <div class="barra-apuntes">
       <h3 class="display">Apuntes</h3>
@@ -495,6 +524,7 @@ document.addEventListener('click', async e => {
   if(t.dataset.version){ ui.sel = null; ui.bucle = false; ui.verSel[c.id] = t.dataset.version; ui.nuevoApunte = null; ui.editando = null; render(); return; }
   if(t.dataset.filtro){ ui.filtro = t.dataset.filtro; render(); return; }
   if(t.dataset.saltar !== undefined){ if(audioCargado){ if(t.dataset.hasta){ ui.sel = {a:+t.dataset.saltar, b:+t.dataset.hasta}; render(); } audio.currentTime = +t.dataset.saltar; audio.play().catch(()=>{}); } return; }
+  if(t.dataset.escucha !== undefined){ const q = ESCUCHAS[+t.dataset.escucha]; audio.pause(); ui.nuevoApunte = { t: Math.round(audio.currentTime*10)/10, cat:q.cat, texto:'' }; ui.editando = null; ui.escuchasAbierta = true; render(); $('#fTexto')?.focus(); $('#fTexto')?.scrollIntoView({block:'center', behavior:'smooth'}); return; }
   if(t.dataset.editar){ ui.editando = t.dataset.editar; ui.nuevoApunte = null; render(); $('#fTexto')?.focus(); return; }
   if(t.dataset.borrar){ if(!await confirmar('¿Borrar este apunte?')) return; v.notas = v.notas.filter(a => a.id !== t.dataset.borrar); await guardarMeta(); render(); return; }
   if(t.id === 'play'){ if(!audioCargado) return; audio.paused ? audio.play().catch(()=>{}) : audio.pause(); return; }
@@ -597,5 +627,6 @@ try{ const d = new URLSearchParams(location.search).get('desde'); if(d && /^[\w.
   document.addEventListener('visibilitychange', () => { if(!document.hidden) leerBuzon(); });
 })();
 </script>
+<script src="../lab-camino.js" defer></script>
 </body>
 </html>

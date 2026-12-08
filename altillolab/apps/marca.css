@@ -52,8 +52,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media (max-width:520px){.lab-logo .script{display:none}}
 
 /* cabecera de la herramienta */
-.lab-hero{padding:clamp(28px,5vw,60px) 0 clamp(18px,3vw,30px)}
-.lab-hero h1{font-size:clamp(3rem,11vw,7.5rem);color:var(--tomate)}
+/* más contenida que en la landing: la herramienta tiene que asomar en la primera pantalla */
+.lab-hero{padding:clamp(20px,3.2vw,40px) 0 clamp(14px,2.4vw,24px)}
+.lab-hero h1{font-size:clamp(2.8rem,8.4vw,5.6rem);color:var(--tomate)}
 .lab-hero h1 .script{color:var(--tinta);font-size:.62em;display:block;margin-top:.1em}
 .lab-hero p{max-width:60ch;margin-top:14px}
 

@@ -22,6 +22,34 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-.6deg);box-shadow:9px 9px 0 
 .herr .abrir{font:700 .78rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--tomate)}
 .herr.grande{grid-column:1/-1;background:var(--mostaza)}
 .herr.grande p{max-width:70ch;font-size:1rem}
+.lab-hero h1{font-size:clamp(3rem,11vw,7.5rem)}
+.traes{margin:8px 0 clamp(28px,4vw,44px)}
+.traes h2,.todas{font-size:clamp(2rem,5vw,3.2rem);margin-bottom:14px}
+.traes-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.trae{display:grid;gap:4px;align-content:start;padding:12px 14px;border:1.5px solid var(--tinta);background:var(--claro);text-decoration:none;transition:transform .15s,background .15s}
+.trae b{font:400 1.45rem/1.05 var(--serif);font-style:italic}
+.trae span{font-size:.76rem;color:var(--tomate-osc);font-weight:700}
+.trae:hover{background:var(--mostaza);transform:rotate(-.7deg) translateY(-2px);box-shadow:4px 4px 0 var(--tinta)}
+.trae:hover span{color:var(--tinta)}
+.trae.nada{background:var(--tinta);color:var(--crema)}
+.trae.nada span{color:var(--mostaza)}
+.trae.nada:hover{background:var(--tomate);color:#fff4e4}
+.chispa{background:var(--tinta);color:var(--crema);padding:clamp(18px,3vw,30px);margin-bottom:clamp(32px,5vw,56px);box-shadow:6px 6px 0 var(--tomate);scroll-margin-top:76px}
+.chispa-cab{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between}
+.chispa-cab h2{font-size:clamp(2.2rem,6vw,3.8rem);color:var(--mostaza);margin-top:10px}
+.chispa-cab p{max-width:58ch;font-size:.9rem;margin-top:6px}
+.chispa-fichas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:18px 0 14px}
+.cf{display:grid;gap:6px;align-content:start;text-align:left;padding:14px 12px;border:1.5px solid #17140f;background:var(--papel);color:#17140f;cursor:pointer;min-height:150px;transition:transform .15s}
+.cf:nth-child(odd){transform:rotate(-.8deg)}.cf:nth-child(even){transform:rotate(.6deg)}
+.cf:hover{transform:rotate(0) translateY(-3px);background:var(--mostaza)}
+.cf .label{color:var(--tomate)}
+.cf b{font:400 1.7rem/.95 var(--display);text-transform:uppercase}
+.cf span.d{font-size:.8rem;line-height:1.35}
+.cf.gira{animation:gira .35s}
+@keyframes gira{50%{transform:rotateY(90deg)}}
+.chispa-btn{display:flex;gap:8px;flex-wrap:wrap}
+.chispa .btn.contorno{color:var(--crema);border-color:var(--crema)}
+.chispa .btn.contorno:hover{background:var(--crema);color:var(--tinta)}
 .ar{background:#E8694F33}.de{background:#F5B70044}.co{background:#d4261a22}
 </style>
 </head>
@@ -39,6 +67,38 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-.6deg);box-shadow:9px 9px 0 
     <p>Apps hechas en el altillo para grabar tus maquetas, sacar canciones de oído, entender la armonía, orientarte entre estilos, revisar tus grabaciones, escribir con textos encontrados y cantar con la letra delante. Todo funciona en el navegador, también en el móvil, y lo que guardes se queda en tu dispositivo.</p>
   </section>
 
+  <section class="traes" aria-labelledby="traesT">
+    <h2 class="display" id="traesT">¿Qué traes hoy?</h2>
+    <div class="traes-lista">
+      <a class="trae nada" href="#chispa"><b>Nada. Estoy en blanco</b><span>Te doy un punto de partida, aquí abajo ↓</span></a>
+      <a class="trae" href="bitacora/index.html"><b>Una frase o una idea suelta</b><span>Bitácora: apúntala antes de que se vaya</span></a>
+      <a class="trae" href="bitacora/index.html"><b>Una melodía en la cabeza</b><span>Bitácora: tararéala en una nota de voz</span></a>
+      <a class="trae" href="atlas/index.html"><b>Ganas de un ritmo</b><span>Atlas: encuentra el estilo y llévate el patrón</span></a>
+      <a class="trae" href="armonia/index.html"><b>Unos acordes que me gustan</b><span>Armonía: mira de qué escala salen y hazles una rueda</span></a>
+      <a class="trae" href="termograma/index.html"><b>Una rueda que no va a ningún sitio</b><span>Termograma: dale tensión y salida</span></a>
+      <a class="trae" href="teleprompter/index.html"><b>Una letra</b><span>Teleprompter: cuenta sílabas, mira la rima y cántala</span></a>
+      <a class="trae" href="biblioteca/index.html"><b>Ganas de escribir y ni una palabra</b><span>Biblioteca: la letra ya está escrita en otra parte</span></a>
+      <a class="trae" href="estudio/index.html"><b>Todo en la cabeza, nada grabado</b><span>Estudio: maqueta en un rato</span></a>
+      <a class="trae" href="revision/index.html"><b>Una maqueta grabada</b><span>Revisión: escúchala con preguntas y apunta</span></a>
+      <a class="trae" href="coetus/index.html"><b>Una canción ajena que me obsesiona</b><span>Coetus: sácala de oído y mira cómo está hecha</span></a>
+    </div>
+  </section>
+
+  <section class="chispa" id="chispa" aria-labelledby="chispaT">
+    <div class="chispa-cab">
+      <div><span class="cinta">Para cuando no hay nada</span><h2 class="display" id="chispaT">Punto de partida</h2>
+      <p>Cinco decisiones tomadas por ti. No hay que obedecerlas: llevarles la contraria también es empezar. Toca una ficha para cambiar solo esa.</p></div>
+      <button class="btn" id="chispaOtra">⚄ Dame otro</button>
+    </div>
+    <div class="chispa-fichas" id="chispaFichas"></div>
+    <div class="chispa-btn">
+      <a class="btn contorno sm" id="chispaAtlas" href="atlas/index.html">Oír el ritmo en el Atlas →</a>
+      <a class="btn contorno sm" id="chispaArmonia" href="armonia/index.html">Ver la escala en Armonía →</a>
+      <button class="btn contorno sm" id="chispaCopiar">Copiar para mi cuaderno</button>
+    </div>
+  </section>
+
+  <h2 class="display todas">Las nueve</h2>
   <div class="herramientas">
     <a class="herr grande" href="estudio/index.html">
       <span class="cinta estado">Nueva · la que lo junta todo</span>
@@ -113,5 +173,60 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-.6deg);box-shadow:9px 9px 0 
 
   <footer class="lab-pie"><p>AltilloLAB · Ariana y David. Las apps no piden cuenta ni guardan nada fuera de tu navegador.</p></footer>
 </main>
+<script src="atlas/estilos.js"></script>
+<script>
+/* Punto de partida: cinco decisiones al azar (ritmo, casa, rueda, regla de letra y límite) para arrancar una canción. */
+(function(){
+const $ = s => document.querySelector(s), al = a => a[Math.floor(Math.random() * a.length)];
+const NOTAS = ['Do','Re♭','Re','Mi♭','Mi','Fa','Fa♯','Sol','La♭','La','Si♭','Si'];
+const CASAS = [
+  {id:'mayor', n:'mayor', d:'Luminosa, de casa.', ruedas:['I – V – vi – IV','I – IV – V – I','I – vi – ii – V','vi – IV – I – V']},
+  {id:'menor', n:'menor', d:'La misma casa, de noche.', ruedas:['i – ♭VI – ♭III – ♭VII','i – iv – v – i','i – ♭VII – ♭VI – ♭VII']},
+  {id:'dorica', n:'dórica', d:'Menor con una luz dentro: funk de dos acordes, aire gallego.', ruedas:['i – IV (y no salgas de ahí)','i – ii – ♭III – ii','i – ♭VII – IV – i']},
+  {id:'mixolidia', n:'mixolidia', d:'Mayor sin sensible: gaita, rock de tres acordes, cumbia.', ruedas:['I – ♭VII – IV – I','I – ♭VII (ida y vuelta)','I – v – IV – I']},
+  {id:'fdom', n:'frigia flamenca', d:'El modo de Mi: el reposo huele a sur.', ruedas:['iv – ♭III – ♭II – I (cadencia andaluza)','I – ♭II (y aguanta)','I – ♭II – ♭III – ♭II']},
+  {id:'lidia', n:'lidia', d:'Mayor que flota, con la cuarta levantada.', ruedas:['I – II (ida y vuelta)','I – II – vii – I']},
+  {id:'pmen', n:'pentatónica menor', d:'Cinco notas, imposible fallar.', ruedas:['un solo acorde menor y un bordón','i – ♭VII – i','i – iv']}
+];
+const REGLAS = [
+  'Sin la palabra «yo» ni la palabra «tú».', 'El estribillo es una pregunta que no se contesta.', 'Solo cosas que se pueden tocar con la mano.', 'Empieza por el final de la historia.',
+  'Cada verso empieza por la última palabra del anterior.', 'Canta primero en idioma inventado; la letra viene después.', 'Una sola imagen, mirada desde tres sitios.', 'El título es lo último que se canta.',
+  'Roba la primera frase de la Biblioteca y no la cambies.', 'Escribe como le hablarías a tu abuela.', 'Ningún verso de más de cinco palabras.', 'Di lo contrario de lo que piensas hasta el estribillo.',
+  'Usa un refrán y dale la vuelta.', 'La canción es una lista.', 'Todo en presente, como si estuviera pasando ahora.', 'Prohibido rimar. Si rima sola, se queda.'
+];
+const LIMITES = [
+  'Veinte minutos de reloj y se graba como esté.', 'Solo voz y un instrumento.', 'Tres pistas en el Estudio, ni una más.', 'Antes de escribir nada, tararéala entera en una nota de voz.',
+  'La primera toma es la buena.', 'Que dure menos de dos minutos.', 'Sin estribillo: que la estrofa lo haga todo.', 'Hazla andando y apunta al volver.',
+  'Mándasela a alguien del grupo antes de que te guste.', 'Dos acordes hasta el estribillo.', 'Empieza por la batería del Atlas y no la toques.', 'Nada de instrumentos hasta tener el título.'
+];
+const E = window.ATLAS_ESTILOS || [];
+let ch = {};
+const tirar = {
+  ritmo: () => { const e = al(E); ch.ritmo = e ? {id:e.id, t:e.nombre, d:e.compas + ' · ' + Math.round((e.bpm[0] + e.bpm[1]) / 2) + ' ppm, más o menos'} : {t:'A tu aire', d:'Sin claqueta.'}; },
+  casa:  () => { const c = al(CASAS), pc = Math.floor(Math.random() * 12); ch.casa = {id:c.id, pc, t:NOTAS[pc] + ' ' + c.n, d:c.d}; ch.rueda = {t:al(c.ruedas), d:'En números romanos para que valga en cualquier tono. En Armonía la oyes.'}; },
+  rueda: () => { const c = CASAS.find(x => x.id === ch.casa.id); ch.rueda = {t:al(c.ruedas), d:'En números romanos para que valga en cualquier tono. En Armonía la oyes.'}; },
+  regla: () => { ch.regla = {t:'', d:al(REGLAS)}; },
+  limite:() => { ch.limite = {t:'', d:al(LIMITES)}; }
+};
+const FICHAS = [['ritmo','El ritmo'],['casa','La casa'],['rueda','La rueda'],['regla','La regla de la letra'],['limite','El límite']];
+function pintar(gira){
+  $('#chispaFichas').innerHTML = FICHAS.map(([k, n]) => `<button class="cf ${gira === k || gira === true ? 'gira' : ''}" data-cf="${k}" title="Cambiar solo esta"><span class="label">${n}</span>${ch[k].t ? `<b>${ch[k].t}</b><span class="d">${ch[k].d}</span>` : `<span class="d" style="font:italic 400 1.35rem/1.15 var(--serif)">${ch[k].d}</span>`}</button>`).join('');
+  $('#chispaAtlas').href = 'atlas/index.html' + (ch.ritmo.id ? '?estilo=' + ch.ritmo.id : '');
+  $('#chispaArmonia').href = 'armonia/index.html?tonica=' + ch.casa.pc + '&escala=' + ch.casa.id;
+}
+function todo(){ tirar.ritmo(); tirar.casa(); tirar.regla(); tirar.limite(); pintar(true); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.id === 'chispaOtra') todo();
+  if(b.dataset.cf){ tirar[b.dataset.cf](); pintar(b.dataset.cf); }
+  if(b.id === 'chispaCopiar'){
+    const t = `PUNTO DE PARTIDA\nRitmo: ${ch.ritmo.t} (${ch.ritmo.d})\nCasa: ${ch.casa.t}\nRueda: ${ch.rueda.t}\nRegla de la letra: ${ch.regla.d}\nLímite: ${ch.limite.d}`;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { b.textContent = 'Copiado ✓'; }, () => { b.textContent = 'No se pudo copiar'; });
+    setTimeout(() => { b.textContent = 'Copiar para mi cuaderno'; }, 2200);
+  }
+});
+todo();
+})();
+</script>
 </body>
 </html>

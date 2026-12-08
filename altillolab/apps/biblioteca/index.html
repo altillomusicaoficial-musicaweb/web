@@ -69,6 +69,15 @@
 .metodo .intro p{font-size:.92rem;max-width:62ch}
 .metodo .intro p+p{margin-top:10px}
 .retos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.reto-hoy{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:22px 0 6px;padding:16px 18px;border:1.5px solid var(--tinta);background:var(--mostaza);color:#17140f;box-shadow:5px 5px 0 var(--tinta)}
+.reto-hoy .cinta{background:var(--tinta);color:var(--mostaza)}
+.reto-hoy h3{font:400 1.8rem/.95 var(--display);text-transform:uppercase;margin-top:8px}
+.reto-hoy p{font-size:.9rem;max-width:64ch;margin-top:4px}
+.reto-hoy>div:first-child{flex:1 1 320px}
+.reto-btn{display:flex;gap:8px;flex-wrap:wrap}
+.reto-hoy .btn.contorno{border-color:#17140f;color:#17140f}
+.reto-hoy .btn.contorno:hover{background:#17140f;color:var(--mostaza)}
+.incrustada .reto-hoy{display:none}
 .reto{background:var(--papel);border:1.5px solid var(--tinta);box-shadow:5px 5px 0 var(--tinta);padding:16px;display:grid;gap:8px;align-content:start}
 .reto .de{font:700 .64rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--tomate)}
 .reto h3{font:400 1.6rem/.95 var(--display);text-transform:uppercase}
@@ -99,11 +108,16 @@
     <div class="fila"><span class="label">Estanterías</span><div class="chips" id="chipsEstantes"></div></div>
     <div class="fila"><span class="label">De internet, en vivo</span>
       <div style="display:grid;gap:8px">
-        <label class="interruptor"><input type="checkbox" id="vivo"> Traer también texto real de internet (en la web publicada; en la vista previa no hay conexión)</label>
+        <label class="interruptor"><input type="checkbox" id="vivo"> Traer también texto real de internet (necesita conexión)</label>
         <div class="chips" id="chipsVivo"></div>
       </div>
     </div>
   </section>
+
+  <aside class="reto-hoy" aria-label="Reto de hoy">
+    <div><span class="cinta">Reto de hoy</span><h3 id="retoT"></h3><p id="retoP"></p></div>
+    <div class="reto-btn"><button class="btn sm" id="retoCrono">⏱ 10 minutos sin corregir</button><button class="btn contorno sm" id="retoOtro">Otro reto</button></div>
+  </aside>
 
   <div class="mesa">
     <section>
@@ -247,7 +261,7 @@ async function sacar(soloEstante){
     const f = V.find(v => v.id === opcion.id);
     try{ const x = await traerVivo(f); nuevo = {texto:x.texto, estante:f.estante, origen:f.nombre, titulo:x.titulo, url:x.url, licencia:f.licencia, imitacion:false, vivo:f.id}; }
     catch(e){
-      aviso = `No he podido traer texto de ${f.nombre} (sin conexión, o estás en la vista previa). Va una imitación.`;
+      aviso = `No he podido traer texto de ${f.nombre} (no hay conexión o la fuente no responde). Va una imitación.`;
       opcion = {tipo:'estante', id:f.estante || azar(E).id};
     }
   }
@@ -342,6 +356,17 @@ const RETOS = [
   {de:'Regla del laboratorio', t:'Letra pequeña', p:'Haz un estribillo solo con palabras de unas condiciones de uso. Que se pueda corear.'},
   {de:'Regla del laboratorio', t:'Dos estanterías', p:'Activa solo dos estanterías que no tengan nada que ver y haz collage hasta que una frase te dé escalofríos.'}
 ];
+let retoK = Math.floor(Date.now() / 864e5) % RETOS.length, cronoFin = 0, cronoReloj = null;
+function pintarReto(){ $('#retoT').textContent = RETOS[retoK].t; $('#retoP').textContent = RETOS[retoK].p; }
+function crono(){
+  const b = $('#retoCrono');
+  if(cronoReloj){ clearInterval(cronoReloj); cronoReloj = null; b.textContent = '⏱ 10 minutos sin corregir'; return; }
+  cronoFin = Date.now() + 600000;
+  const tic = () => { const q = Math.max(0, Math.round((cronoFin - Date.now()) / 1000)); b.textContent = '■ ' + Math.floor(q / 60) + ':' + String(q % 60).padStart(2, '0') + ' · parar'; if(!q){ clearInterval(cronoReloj); cronoReloj = null; b.textContent = '⏱ Otros 10 minutos'; toast('Tiempo. Lo que haya en el cuaderno, cántalo una vez antes de tocar nada.'); } };
+  tic(); cronoReloj = setInterval(tic, 1000); $('#azar').scrollIntoView({behavior:'smooth', block:'center'});
+}
+document.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; if(b.id === 'retoOtro'){ retoK = (retoK + 1 + Math.floor(Math.random() * (RETOS.length - 1))) % RETOS.length; pintarReto(); } if(b.id === 'retoCrono') crono(); });
+pintarReto();
 $('#retos').innerHTML = RETOS.map(r => `<article class="reto"><span class="de">${esc(r.de)}</span><h3>${esc(r.t)}</h3><p>${esc(r.p)}</p></article>`).join('');
 
 /* ---------- eventos ---------- */
@@ -394,5 +419,6 @@ sacar();
 window.__biblio = {get frag(){ return frag; }, sacar, get est(){ return est; }};
 })();
 </script>
+<script src="../lab-camino.js" defer></script>
 </body>
 </html>

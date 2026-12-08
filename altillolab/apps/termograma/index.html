@@ -52,6 +52,11 @@
 .bloque{margin-top:clamp(28px,4vw,48px)}
 .bloque h3{font-size:clamp(1.8rem,4vw,2.4rem)}
 .frase-ac{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;min-height:150px;margin:14px 0;padding:12px;border:1.5px solid var(--tinta);background:var(--claro)}
+.moldes{margin-top:16px}
+.moldes-fila{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.molde{display:grid;gap:4px;justify-items:center;padding:8px 10px 6px;border:1.5px solid var(--tinta);background:var(--claro);cursor:pointer;font:700 .68rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.molde:hover{background:var(--mostaza);color:#17140f;transform:rotate(-1deg)}
+.molde svg{display:block}
 .paso{width:74px;display:grid;gap:4px;justify-items:center;position:relative}
 .paso .col{width:100%;display:flex;align-items:flex-end;height:96px}
 .paso .col i{display:block;width:100%;min-height:6px}
@@ -98,6 +103,11 @@
   <section class="bloque">
     <h3 class="display">La curva de tu frase</h3>
     <p class="nota-sub">Añade acordes desde la ficha y mira cómo sube y baja la temperatura. Una canción respira cuando la curva se mueve: calienta, aguanta, suelta.</p>
+    <div class="moldes">
+      <p class="label">¿No sabes por dónde empezar? Elige la forma y el termograma te propone los acordes</p>
+      <div class="moldes-fila" id="moldes"></div>
+      <p class="nota-sub" id="moldeTxt"></p>
+    </div>
     <div class="frase-ac" id="frase"></div>
     <div class="botones">
       <button class="btn" id="tocarFrase">▶ Escuchar la frase</button>
@@ -187,6 +197,42 @@ function resolver(){
   q.res.forEach(([salto, id], k) => A.tocar(c, c.destination, (est.pc + salto) % 12, id, t0 + 1.5 * (k + 1), k === q.res.length - 1 ? 2.6 : 1.5));
   latir(est.sel);
 }
+/* Moldes de curva: una forma de tensión y el termograma busca acordes que la dibujen en la tonalidad elegida. */
+const MOLDES = [
+  {id:'arco',   nombre:'Arco',          t:[8,28,58,88,12],     txt:'Sale de casa, se va calentando y vuelve. La forma de casi todas las estrofas.'},
+  {id:'ola',    nombre:'Ola',           t:[10,55,22,82,8],     txt:'Dos empujones, el segundo más fuerte. Buena para un estribillo que insiste.'},
+  {id:'susto',  nombre:'Susto',         t:[6,14,95,20],        txt:'Todo en calma y, de golpe, un acorde al rojo. Úsalo donde la letra dé el giro.'},
+  {id:'brasa',  nombre:'Brasa',         t:[30,40,50,46,36],    txt:'Nunca llega a casa ni se quema: flota. Para canciones que no quieren cerrar.'},
+  {id:'cuesta', nombre:'Cuesta arriba', t:[10,30,50,70,90],    txt:'Solo sube y te deja colgando. Un puente que pide a gritos el estribillo.'},
+  {id:'alivio', nombre:'Alivio',        t:[90,70,45,25,6],     txt:'Empieza ardiendo y se va soltando. Un final, o un principio valiente.'}
+];
+function raizPara(c, t, ultimo, primero){
+  const al = a => a[Math.floor(Math.random() * a.length)];
+  if((ultimo || primero) && t < 30) return 0;
+  if(c.id === 'm7b5') return 2;
+  if(/^dim/.test(c.id)) return 11;
+  if(c.res && c.res[0] && c.res[0][0] === 5 && t >= 50) return al([7, 7, 2, 9]);
+  if(c.res && c.res[0] && c.res[0][0] === 11) return 1;
+  if(/^m/.test(c.id) && !/^maj/.test(c.id)) return al([9, 2, 4]);
+  return al([0, 5, 7, 5]);
+}
+function proponer(m){
+  const usados = new Set();
+  est.frase = m.t.map((t, k) => {
+    const cerca = [...A.CALIDADES].filter(c => !usados.has(c.id)).sort((a, b) => Math.abs(temp(a.id) - t) - Math.abs(temp(b.id) - t)).slice(0, 4);
+    const c = cerca[Math.floor(Math.random() * cerca.length)]; usados.add(c.id);
+    return {pc:(est.pc + raizPara(c, t, k === m.t.length - 1, k === 0)) % 12, id:c.id};
+  });
+  guardar(); pintarFrase();
+  $('#moldeTxt').textContent = m.nombre + '. ' + m.txt + ' Toca otra vez y sale otra propuesta con la misma forma.';
+  tocarFrase();
+}
+function pintarMoldes(){
+  $('#moldes').innerHTML = MOLDES.map(m => {
+    const n = m.t.length, pts = m.t.map((t, k) => (4 + k * 52 / (n - 1)).toFixed(1) + ',' + (26 - t * .22).toFixed(1)).join(' ');
+    return `<button class="molde" data-molde="${m.id}" title="${esc(m.txt)}"><svg width="60" height="30" viewBox="0 0 60 30" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="#d4261a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>${m.nombre}</button>`;
+  }).join('');
+}
 let colaFrase = [];
 function tocarFrase(){
   colaFrase.forEach(clearTimeout); colaFrase = [];
@@ -202,6 +248,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b) return;
   if(b.dataset.pc !== undefined){ est.pc = +b.dataset.pc; guardar(); pintar(); oir(); return; }
   if(b.dataset.id !== undefined){ est.sel = b.dataset.id; guardar(); document.querySelectorAll('.celda').forEach(x => x.setAttribute('aria-pressed', x.dataset.id === est.sel)); pintarFicha(); oir(); return; }
+  if(b.dataset.molde !== undefined){ proponer(MOLDES.find(m => m.id === b.dataset.molde)); return; }
   if(b.dataset.quitar !== undefined){ est.frase.splice(+b.dataset.quitar, 1); guardar(); pintarFrase(); return; }
   if(b.id === 'oir') oir();
   if(b.id === 'resolver') resolver();
@@ -221,7 +268,8 @@ document.addEventListener('input', e => {
   if(e.target.id === 'miTemp'){ est.mias[est.sel] = +e.target.value; $('#miTempV').textContent = e.target.value + '°'; $('#aguja').style.left = e.target.value + '%'; }
 });
 document.addEventListener('change', e => { if(e.target.id === 'miTemp'){ guardar(); pintar(); $('#miTemp').focus(); } });
-pintar();
+pintarMoldes(); pintar();
 </script>
+<script src="../lab-camino.js" defer></script>
 </body>
 </html>
