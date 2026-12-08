@@ -144,6 +144,13 @@ mark[data-c="azul"]{background:#b5dcff}
 .toast.ver{transform:translateX(-50%) translateY(0);visibility:visible}
 .guardado{font-size:.75rem;opacity:.75}
 @media (prefers-reduced-motion:reduce){.nota,.toast{transition:none}}
+.chispa-fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:6px}
+.pregunta-txt{font-family:var(--serif);font-style:italic;font-size:1.5rem;line-height:1.15;margin:4px 0 10px;padding-left:12px;border-left:4px solid var(--tomate)}
+#notaVoz[aria-pressed="true"]{background:var(--tomate);border-color:var(--tomate);color:#fff4e4;animation:latido 1s infinite}
+@keyframes latido{50%{opacity:.6}}
+.voz-chip{display:inline-flex;align-items:center;gap:6px;font:700 .74rem var(--mono);padding:6px 9px;background:var(--tinta);color:var(--crema);margin:2px 0 6px}
+.voz-chip i{display:inline-block;width:34px;height:12px;background:repeating-linear-gradient(90deg,var(--mostaza) 0 2px,transparent 2px 5px)}
+.nota audio,.ficha audio{width:100%;margin:4px 0 10px}
 </style>
 </head>
 <body>
@@ -162,7 +169,8 @@ mark[data-c="azul"]{background:#b5dcff}
   </section>
 
   <section class="carta soltar" aria-label="Soltar una idea">
-    <label class="label" for="rapida">Suelta una idea</label>
+    <div class="chispa-fila"><label class="label" for="rapida">Suelta una idea</label><button class="btn contorno sm" id="pregunta">¿En blanco? Hazme una pregunta</button></div>
+    <p class="pregunta-txt" id="preguntaTxt" hidden></p>
     <textarea class="txt" id="rapida" placeholder="Lo que sea: una frase oída en el bus, un título, una melodía tarareada en palabras… Intro guarda; Mayús+Intro hace salto de línea."></textarea>
     <div class="fila-s">
       <span class="label">Color</span>
@@ -174,13 +182,14 @@ mark[data-c="azul"]{background:#b5dcff}
     </div>
     <div class="acciones-s">
       <button class="btn" id="guardarRapida">Guardar idea</button>
+      <button class="btn contorno" id="notaVoz" aria-pressed="false">● Nota de voz</button>
       <button class="btn contorno" id="aMano">✎ A mano o dibujo</button>
       <label class="btn contorno" for="fotoCamara">📷 Foto del cuaderno</label>
       <label class="btn contorno" for="fotoArchivo">Subir imagen</label>
       <input type="file" id="fotoCamara" accept="image/*" capture="environment" hidden>
       <input type="file" id="fotoArchivo" accept="image/*" hidden>
     </div>
-    <p class="ayuda">Truco: escribe <code>==así==</code> para subrayar al vuelo. La foto abre la cámara del móvil; en el ordenador te deja elegir una imagen. Después de la foto puedes subrayar encima.</p>
+    <p class="ayuda">La nota de voz es para tararear la melodía antes de que se vaya: graba, para y se guarda sola (con lo que hayas escrito y el color elegido). Truco: escribe <code>==así==</code> para subrayar al vuelo. La foto abre la cámara del móvil; en el ordenador te deja elegir una imagen. Después de la foto puedes subrayar encima.</p>
   </section>
 
   <div class="pestanas" role="group" aria-label="Vistas">
@@ -309,7 +318,7 @@ const COLORES = [
 const nombreColor = c => { const x = COLORES.find(k => k[0].toLowerCase() === String(c || '').toLowerCase()); return x ? x[1] : (c ? 'Tu color' : 'Sin color'); };
 const TINTAS = ['#17140f', '#d4261a', '#1B2845', '#2f7f6f', '#7a4fa0', '#F5B700', '#ffffff'];
 const MARCAS = [['amarillo', '#ffe066'], ['rosa', '#ffb3d1'], ['verde', '#a8ecc6'], ['azul', '#b5dcff']];
-const TIPOS = [['todo', 'Todo'], ['nota', 'Notas'], ['dibujo', 'A mano'], ['foto', 'Fotos'], ['estrella', '★ Para no olvidar']];
+const TIPOS = [['todo', 'Todo'], ['nota', 'Notas'], ['dibujo', 'A mano'], ['foto', 'Fotos'], ['voz', 'Voz'], ['estrella', '★ Para no olvidar']];
 
 /* ---------- almacenamiento: IndexedDB (con plan B en memoria) ---------- */
 let db = null, E = [], L = [], memoria = false;
@@ -355,7 +364,7 @@ function tituloDe(e){
   if(e.titulo) return e.titulo;
   const t = textoPlano(e.html).split('\n').find(Boolean);
   if(t) return t.length > 46 ? t.slice(0, 44) + '…' : t;
-  return e.tipo === 'foto' ? 'Foto del cuaderno' : 'A mano';
+  return e.tipo === 'voz' ? 'Nota de voz' : e.tipo === 'foto' ? 'Foto del cuaderno' : 'A mano';
 }
 const fecha = ms => new Date(ms).toLocaleDateString('es-ES', {day:'numeric', month:'short', year: new Date(ms).getFullYear() === new Date().getFullYear() ? undefined : 'numeric'});
 const hora = ms => new Date(ms).toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'});
@@ -388,8 +397,9 @@ function tarjeta(e, grande){
     : `<div class="cuerpo">${e.html || ''}</div>`;
   return `<${grande ? 'article' : 'button'} class="nota ${grande ? 'grande' : ''}" data-abrir="${e.id}" style="--c:${e.color || 'transparent'}">
     <span class="tira ${e.color ? '' : 'vacia'}"></span>${e.estrella ? '<span class="estrella" title="Para no olvidar">★</span>' : ''}
-    <span class="cab"><span>${fecha(e.creada)} · ${hora(e.creada)}</span><span>${e.tipo === 'nota' ? 'nota' : e.tipo === 'foto' ? 'foto' : 'a mano'}</span></span>
+    <span class="cab"><span>${fecha(e.creada)} · ${hora(e.creada)}</span><span>${e.tipo === 'nota' ? 'nota' : e.tipo === 'voz' ? 'voz' : e.tipo === 'foto' ? 'foto' : 'a mano'}</span></span>
     ${e.titulo ? `<span class="tit">${esc(e.titulo)}</span>` : ''}
+    ${e.audio ? (grande ? `<audio controls src="${urlAudio(e)}"></audio>` : `<span class="voz-chip">♪ <i></i> ${minSeg(e.dur)}</span>`) : ''}
     ${cuerpo}
     ${e.sin ? `<p class="sinest">${esc(e.sin)}</p>` : ''}
     ${(e.etq && e.etq.length) || n ? `<span class="pie">${(e.etq || []).map(t => `<span>#${esc(t)}</span>`).join('')}${n ? `<span>⟷ ${n}</span>` : ''}</span>` : ''}
@@ -400,7 +410,7 @@ function tarjeta(e, grande){
 /* ---------- muro ---------- */
 function cumple(e){
   if(filtro.tipo === 'estrella' && !e.estrella) return false;
-  if(['nota', 'dibujo', 'foto'].includes(filtro.tipo) && e.tipo !== filtro.tipo) return false;
+  if(['nota', 'dibujo', 'foto', 'voz'].includes(filtro.tipo) && e.tipo !== filtro.tipo) return false;
   if(filtro.color != null && (e.color || '') !== filtro.color) return false;
   if(filtro.etq && !(e.etq || []).includes(filtro.etq)) return false;
   if(filtro.q){
@@ -423,11 +433,52 @@ function pintarMuro(){
 /* ---------- crear entradas ---------- */
 function nuevaEntrada(datos){
   const ahora = Date.now();
-  return Object.assign({id:uid(), tipo:'nota', titulo:'', html:'', color:'', sin:'', etq:[], estrella:false, creada:ahora, editada:ahora, img:null, base:null, trazos:[], fondo:'pauta', W:0, H:0, limpiar:true, giro:0, mx:null, my:null}, datos);
+  return Object.assign({id:uid(), tipo:'nota', titulo:'', html:'', color:'', sin:'', etq:[], estrella:false, creada:ahora, editada:ahora, img:null, audio:null, dur:0, base:null, trazos:[], fondo:'pauta', W:0, H:0, limpiar:true, giro:0, mx:null, my:null}, datos);
+}
+/* ---------- preguntas para arrancar y nota de voz ---------- */
+const PREGUNTAS = [
+  '¿Qué frase repetía alguien de tu casa sin darse cuenta?', '¿Qué canción te da vergüenza que te guste? ¿Qué tiene?', '¿Qué has oído hoy por la calle que no era para ti?',
+  '¿A qué huele el sitio del que vienes?', '¿Qué quieres y no te atreves a pedir?', '¿Qué dirías cantando que no dirías hablando?',
+  '¿Qué ritmo hace tu cuerpo cuando tiene prisa?', '¿Qué dos cosas crees a la vez aunque no caben juntas?', '¿Qué te cantaban para dormir? ¿Y para despertarte?',
+  '¿Qué palabra de tu pueblo o de tu barrio no entiende nadie más?', '¿Qué sonido echarías de menos si te fueras lejos?', '¿A quién le debes una canción?',
+  '¿Qué harías si nadie fuera a escucharlo nunca?', '¿Qué no soportas de la música que haces?', '¿Qué objeto de tu cuarto sonaría mejor que tu instrumento?',
+  '¿Cuál es el estribillo de esta semana, dicho en cinco palabras?', '¿Qué melodía tarareas cuando friegas? Grábala ahora.', '¿Qué canción te gustaría haber escrito tú? ¿Qué le cambiarías?',
+  '¿De qué te has reído hoy? ¿Cabe en un verso?', '¿Qué le contestarías ahora a quien te dijo que no valías para esto?', '¿Qué es lo último que has deseado con el cuerpo entero?',
+  '¿Qué tradición te pesa y cuál te sostiene?', '¿Qué suena en tu cabeza cuando hay silencio?', 'Describe el día de hoy solo con sonidos.'
+];
+let preguntaActual = '';
+function preguntar(){ let q; do{ q = PREGUNTAS[Math.floor(Math.random() * PREGUNTAS.length)]; }while(q === preguntaActual); preguntaActual = q; const el = $('#preguntaTxt'); el.textContent = q; el.hidden = false; $('#rapida').focus(); }
+const minSeg = s => Math.floor((s || 0) / 60) + ':' + String(Math.round((s || 0) % 60)).padStart(2, '0');
+const urlsAudio = new Map();
+function urlAudio(e){ if(!urlsAudio.has(e.id)) urlsAudio.set(e.id, URL.createObjectURL(e.audio)); return urlsAudio.get(e.id); }
+let grabador = null;
+async function notaVoz(){
+  const b = $('#notaVoz');
+  if(grabador){ grabador.rec.stop(); return; }
+  if(!navigator.mediaDevices || !window.MediaRecorder){ toast('Este navegador no deja grabar. Prueba con Chrome o Safari al día.'); return; }
+  let flujo;
+  try{ flujo = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
+  catch(err){ toast('Sin permiso de micrófono no puedo grabar. Dáselo en el candado de la barra de direcciones.'); return; }
+  const rec = new MediaRecorder(flujo), trozos = [], t0 = Date.now();
+  grabador = {rec};
+  rec.ondataavailable = ev => { if(ev.data && ev.data.size) trozos.push(ev.data); };
+  rec.onstop = async () => {
+    clearInterval(grabador.reloj); grabador = null; flujo.getTracks().forEach(t => t.stop());
+    b.setAttribute('aria-pressed', 'false'); b.textContent = '● Nota de voz';
+    const dur = (Date.now() - t0) / 1000; if(dur < .6 || !trozos.length){ toast('Demasiado corta: no la guardo.'); return; }
+    const t = $('#rapida').value.trim();
+    const e = nuevaEntrada({tipo:'voz', audio:new Blob(trozos, {type:rec.mimeType || trozos[0].type}), dur, html:t ? textoAHtml(t) : '', color:colorRapido, sin:$('#sinRapida').value.trim(), titulo:preguntaActual ? preguntaActual.slice(0, 80) : ''});
+    preguntaActual = ''; $('#preguntaTxt').hidden = true; $('#rapida').value = ''; $('#sinRapida').value = '';
+    E.push(e); await guardarEntrada(e); pintarTodo(); toast('Nota de voz guardada (' + minSeg(dur) + ').');
+  };
+  rec.start(); b.setAttribute('aria-pressed', 'true');
+  const tic = () => { b.textContent = '■ Parar · ' + minSeg((Date.now() - t0) / 1000); if(Date.now() - t0 > 300000) rec.stop(); };
+  tic(); grabador.reloj = setInterval(tic, 500);
 }
 async function guardarRapida(){
   const t = $('#rapida').value.trim(); if(!t){ $('#rapida').focus(); return; }
-  const e = nuevaEntrada({html:textoAHtml(t), color:colorRapido, sin:$('#sinRapida').value.trim()});
+  const e = nuevaEntrada({html:textoAHtml(t), color:colorRapido, sin:$('#sinRapida').value.trim(), titulo:preguntaActual ? preguntaActual.slice(0, 80) : ''});
+  preguntaActual = ''; $('#preguntaTxt').hidden = true;
   E.push(e); await guardarEntrada(e);
   $('#rapida').value = ''; $('#sinRapida').value = '';
   pintarTodo(); toast('Apuntado.');
@@ -444,12 +495,13 @@ function abrirFicha(id){
       <button class="btn contorno sm estrella-btn" id="fEstrella" aria-pressed="${!!e.estrella}">★ Para no olvidar</button>
       <button class="icono" id="fCerrar" aria-label="Cerrar">✕</button>
     </div>
-    <p class="label" style="opacity:.7">${e.tipo === 'nota' ? 'Nota' : e.tipo === 'foto' ? 'Foto' : 'A mano'} · ${fecha(e.creada)}, ${hora(e.creada)}</p>
+    <p class="label" style="opacity:.7">${e.tipo === 'nota' ? 'Nota' : e.tipo === 'voz' ? 'Nota de voz' : e.tipo === 'foto' ? 'Foto' : 'A mano'} · ${fecha(e.creada)}, ${hora(e.creada)}</p>
     <div class="ficha-dos">
       <div>
         ${e.img ? `<div class="ficha-img"><img src="${urlImg(e)}" alt=""></div>
           <div class="botones" style="margin:10px 0 14px"><button class="btn sm" id="fPintar">✎ Escribir o subrayar encima</button><button class="btn contorno sm" id="fBajarImg">Bajar imagen</button></div>
           <p class="label" style="margin-bottom:6px">Pasa a limpio lo que pone (opcional)</p>` : ''}
+        ${e.audio ? `<audio controls src="${urlAudio(e)}"></audio><div class="botones" style="margin:0 0 14px"><button class="btn contorno sm" id="fBajarAudio">Bajar el audio</button></div><p class="label" style="margin-bottom:6px">Apunta lo que canta, o lo que te sugiere (opcional)</p>` : ''}
         <div class="barra-txt" role="group" aria-label="Subrayar">
           <span class="label">Subrayar</span>
           ${MARCAS.map(([n, c]) => `<button class="marca-btn" data-marca="${n}" style="background:${c}" title="Subrayar en ${n}" aria-label="Subrayar en ${n}">A</button>`).join('')}
@@ -811,7 +863,7 @@ function bajar(nombre, contenido, tipo){
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 }
 async function bajarCopia(){
-  const ent = await Promise.all(E.map(async e => Object.assign({}, e, {img:await blobADatos(e.img), base:await blobADatos(e.base)})));
+  const ent = await Promise.all(E.map(async e => Object.assign({}, e, {img:await blobADatos(e.img), base:await blobADatos(e.base), audio:await blobADatos(e.audio)})));
   bajar(`bitacora-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({app:'altillolab-bitacora', version:1, entradas:ent, enlaces:L}), 'application/json');
   toast('Copia bajada. Guárdala donde no se pierda.');
 }
@@ -821,7 +873,7 @@ async function subirCopia(input){
     const j = JSON.parse(await f.text()); if(j.app !== 'altillolab-bitacora') throw new Error('no es una copia');
     let n = 0;
     for(const x of j.entradas || []){
-      const e = nuevaEntrada(Object.assign({}, x, {img:await datosABlob(x.img), base:await datosABlob(x.base)}));
+      const e = nuevaEntrada(Object.assign({}, x, {img:await datosABlob(x.img), base:await datosABlob(x.base), audio:await datosABlob(x.audio)}));
       const k = E.findIndex(y => y.id === e.id); if(k >= 0) E[k] = e; else E.push(e);
       await tx('entradas', 'readwrite', s => s.put(e)).catch(() => {}); n++;
     }
@@ -858,6 +910,9 @@ document.addEventListener('click', async ev => {
   switch(b.id){
     case 'guardarRapida': guardarRapida(); break;
     case 'aMano': abrirLienzo(null); break;
+    case 'notaVoz': notaVoz(); break;
+    case 'pregunta': preguntar(); break;
+    case 'fBajarAudio': if(abierta && abierta.audio){ bajar(`bitacora-voz-${abierta.id}.${/mp4|aac/.test(abierta.audio.type) ? 'm4a' : /ogg/.test(abierta.audio.type) ? 'ogg' : 'webm'}`, abierta.audio, abierta.audio.type || 'audio/webm'); } break;
     case 'fCerrar': cerrarFicha(true); break;
     case 'fGuardar': await cerrarFicha(true); toast('Guardado.'); break;
     case 'fEstrella': abierta.estrella = !abierta.estrella; b.setAttribute('aria-pressed', abierta.estrella); break;
@@ -947,5 +1002,6 @@ async function ejemplos(){
 arrancar();
 window.__bitacora = {get E(){ return E; }, get L(){ return L; }};
 </script>
+<script src="../lab-camino.js" defer></script>
 </body>
 </html>

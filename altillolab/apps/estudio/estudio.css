@@ -191,3 +191,28 @@ body::after{opacity:.05;mix-blend-mode:overlay}
 .medida-salida.buena b{color:var(--mostaza)}
 .medida-salida.mala{border-color:var(--tomate)}
 .medida-salida.mala b{color:var(--tomate)}
+
+/* ---------- guía, ideas, acordes de un dedo y color por pista ---------- */
+.guia{margin:0 0 14px;padding:14px 16px;border:1.5px dashed var(--mostaza);background:#2a2a2a}
+.guia ol{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;counter-reset:g}
+.guia li{counter-increment:g;font-size:.82rem;line-height:1.4;border-top:3px solid var(--mostaza);padding-top:8px}
+.guia li::before{content:"0" counter(g);font:400 1.6rem/1 var(--display);color:var(--mostaza);margin-right:8px}
+.guia li b{display:inline;font:400 1.3rem/1 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.guia li b::after{content:"";display:block;height:6px}
+.enlace{border:0;background:none;padding:0;cursor:pointer;font:inherit;color:var(--mostaza);text-decoration:underline}
+.ideas{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:10px;border-top:1.5px dashed var(--borde,#4b4b4b)}
+.ideas .quien{color:var(--mostaza)}
+select.idea{min-height:36px;max-width:100%;padding:.3em .5em;border:1.5px solid var(--mostaza);background:#161616;color:var(--tinta);font:700 .74rem var(--mono);border-radius:0;cursor:pointer}
+select.idea:disabled{opacity:.4;border-color:var(--borde,#4b4b4b);cursor:not-allowed}
+.cabp[style*="--pc"]{box-shadow:inset 4px 0 0 var(--pc)}
+.fila.sel .cabp[style*="--pc"]{box-shadow:inset 6px 0 0 var(--pc)}
+.acordes-pad{margin-bottom:10px;display:grid;gap:6px}
+.acordes-fila{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;touch-action:none}
+.pad-acorde{position:relative;min-height:62px;border:1.5px solid #0f0f0f;background:#3a3a3a;color:var(--tinta);cursor:pointer;display:grid;gap:2px;align-content:center;justify-items:center;padding:6px 2px;user-select:none;-webkit-user-select:none;touch-action:none}
+.pad-acorde small{font:700 .66rem var(--mono);color:var(--mostaza)}
+.pad-acorde b{font:700 .86rem/1.1 var(--mono);overflow-wrap:anywhere;text-align:center}
+.pad-acorde i{position:absolute;top:3px;right:5px;font:400 .6rem var(--mono);opacity:.5;font-style:normal}
+.pad-acorde:hover{background:#4a4a4a}
+.pad-acorde.pulsada{background:var(--mostaza);color:#111}
+.pad-acorde.pulsada small{color:#111}
+@media (max-width:620px){.pad-acorde{min-height:54px}.pad-acorde b{font-size:.7rem}.pad-acorde i{display:none}}

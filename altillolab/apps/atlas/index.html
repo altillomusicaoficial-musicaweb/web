@@ -18,6 +18,10 @@
 .busca .fila>.label{padding-top:11px}
 .busca .sub{display:block;font:400 .66rem/1.25 var(--mono);text-transform:none;letter-spacing:0;opacity:.75;margin-top:3px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
+.injerto .btn{margin-top:8px}
+.injerto .receta{margin-top:10px;padding:10px 12px;border:1.5px dashed var(--tomate);background:var(--claro);font-size:.86rem}
+.injerto .receta b{color:var(--tomate)}
+.injerto .receta .chip{margin-top:8px}
 .chip{min-height:38px;padding:.4em .8em;border:1.5px solid var(--tinta);background:var(--claro);cursor:pointer;font:700 .74rem/1.1 var(--mono)}
 .chip[aria-pressed="true"]{background:var(--tinta);color:var(--crema)}
 .chip.emo{background:var(--papel);box-shadow:3px 3px 0 var(--tinta);font-family:var(--serif);font-style:italic;font-weight:400;font-size:1.12rem;padding:.3em .8em}
@@ -97,7 +101,7 @@
     <div class="fila"><span class="label">Quiero que suene a<span class="sub">(muy subjetivo: es una pista, no una ley)</span></span><div class="chips" id="emociones"></div></div>
     <div class="fila"><span class="label">Familia</span><div class="chips" id="familias"></div></div>
     <div class="fila"><span class="label">Compás</span><div class="chips" id="metros"></div></div>
-    <div class="fila"><label class="label" for="q">Buscar</label><input class="txt buscar" id="q" type="search" placeholder="tumbao, Fela, 6/8, cadencia andaluza…"></div>
+    <div class="fila"><label class="label" for="q">Buscar</label><div class="chips"><input class="txt buscar" id="q" type="search" placeholder="tumbao, Fela, 6/8, cadencia andaluza…"><button class="btn sm" id="azar">⚄ Llévame a uno al azar</button></div></div>
   </section>
 
   <article class="carta ficha" id="ficha"></article>
@@ -125,6 +129,7 @@ const BAJO = {'1':0,'m':3,'3':4,'5':7,'6':9,'7':10,'8':12};
 const estiloDe = id => E.find(e => e.id === id);
 let est = {sel:'son', emo:[], fam:null, metro:null, q:''};
 try{ const g = JSON.parse(localStorage.getItem('altillolab-atlas') || '{}'); if(g.sel && estiloDe(g.sel)) est.sel = g.sel; }catch(e){}
+try{ const q = new URLSearchParams(location.search).get('estilo'); if(q && estiloDe(q)) est.sel = q; }catch(e){}
 let tempo = null, apagadas = new Set();
 function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), 2800); }
 
@@ -193,6 +198,7 @@ function pintarFicha(){
       <div><h3>Pincelada de armonía</h3><p>${esc(e.armonia)}</p><p style="margin-top:8px"><a href="../termograma/index.html">Probar los acordes en el Termograma →</a></p></div>
       <div><h3>Para escuchar</h3><ul>${e.refs.map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>
       <div><h3>A qué suele sonar</h3><p class="subj">${e.emociones.map(m => ATLAS_EMOCIONES.find(x => x.id === m).nombre).join(' · ')}<small>muy subjetivo</small></p></div>
+      <div class="injerto"><h3>El injerto</h3><p>Los estilos nuevos salen de cruzar dos viejos. Quédate con este ritmo y ponle la armonía de otro sitio.</p><button class="btn contorno sm" id="injertar">Cruzar con otro estilo</button><div id="injertoTxt" aria-live="polite"></div></div>
       <div><h3>Parientes</h3><div class="parientes">${e.parientes.map(p => `<button class="chip" data-estilo="${p}">${esc(estiloDe(p).nombre)}</button>`).join('')}</div></div>
     </div>`;
 }
@@ -236,6 +242,12 @@ document.addEventListener('click', ev => {
   if(b.dataset.estilo){ elegir(b.dataset.estilo, true); return; }
   if(b.dataset.fila !== undefined){ const k = +b.dataset.fila; apagadas.has(k) ? apagadas.delete(k) : apagadas.add(k); b.setAttribute('aria-pressed', !apagadas.has(k)); return; }
   if(b.id === 'play'){ sonando ? parar() : arrancar(); return; }
+  if(b.id === 'azar'){ const lista = E.filter(cumple).filter(e => e.id !== est.sel); const de = lista.length ? lista : E.filter(e => e.id !== est.sel); elegir(de[Math.floor(Math.random() * de.length)].id, true); return; }
+  if(b.id === 'injertar'){
+    const a = estiloDe(est.sel), otros = E.filter(e => e.familia !== a.familia), o = otros[Math.floor(Math.random() * otros.length)];
+    $('#injertoTxt').innerHTML = `<div class="receta"><b>Ritmo de ${esc(a.nombre)}</b> (${esc(a.compas)}, sobre ${tempo} ppm) <b>+ armonía de ${esc(o.nombre)}</b>: ${esc(o.armonia)}<br>Llévate el patrón al Estudio y toca encima esos acordes. Si chirría, ahí hay canción.<br><button class="chip" data-estilo="${o.id}">Ir a ${esc(o.nombre)} →</button></div>`;
+    return;
+  }
   if(b.id === 'limpiar'){ est.emo = []; est.fam = est.metro = null; est.q = ''; $('#q').value = ''; pintarFiltros(); pintarLista(); return; }
   if(b.id === 'alEstudio'){
     const e = estiloDe(est.sel);
@@ -251,5 +263,6 @@ document.addEventListener('input', ev => {
 });
 pintarFiltros(); pintarFicha(); pintarLista();
 </script>
+<script src="../lab-camino.js" defer></script>
 </body>
 </html>

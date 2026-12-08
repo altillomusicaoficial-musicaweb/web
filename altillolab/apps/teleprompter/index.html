@@ -62,6 +62,15 @@
 .pestanas button[aria-pressed="true"]{background:var(--tomate);color:#fff4e4}
 #letra{width:100%;min-height:380px;border:1.5px solid var(--tinta);background:var(--claro);font:400 1.05rem/1.55 var(--mono);padding:12px;resize:vertical;border-radius:0}
 .tiempos{list-style:none;padding:0;margin:0;display:grid;gap:4px;max-height:430px;overflow:auto;border:1.5px solid var(--tinta);background:var(--claro);padding:6px}
+.metrica{list-style:none;margin:0;display:grid;gap:3px;max-height:430px;overflow:auto;border:1.5px solid var(--tinta);background:var(--claro);padding:8px}
+.metrica li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:.86rem}
+.metrica li.hueco{display:block;height:10px}
+.metrica li.marca{display:block;font-family:var(--display);text-transform:uppercase;color:var(--tomate);margin-top:2px}
+.metrica .n{font:700 .86rem var(--mono);text-align:center;padding:3px 0;background:var(--tinta);color:var(--crema)}
+.metrica .n.raro{background:var(--tomate);color:#fff4e4}
+.metrica .r{font:700 .7rem var(--mono);padding:3px 7px;border:1.5px solid var(--tinta);color:#17140f;white-space:nowrap}
+.metrica .r.sola{background:transparent;color:inherit;border-style:dashed;opacity:.6}
+.metrica .v{overflow-wrap:anywhere}
 .tiempos li{display:grid;grid-template-columns:86px 26px 26px minmax(0,1fr);gap:5px;align-items:center}
 .tiempos li.hueco{display:block;height:8px}
 .tiempos li.marca .txt{font-family:var(--display);text-transform:uppercase;color:var(--tomate)}
@@ -149,9 +158,14 @@
       <div class="pestanas" role="tablist">
         <button data-vista="escribir" aria-pressed="true">Letra</button>
         <button data-vista="tiempos" aria-pressed="false">Tiempos</button>
+        <button data-vista="metrica" aria-pressed="false">Métrica</button>
       </div>
       <div id="vEscribir">
         <textarea id="letra" spellcheck="true" aria-label="Letra de la canción" placeholder="Pega o escribe la letra. Una línea por verso. Deja una línea en blanco entre estrofas. Las líneas entre corchetes, como [Estribillo], salen como rótulo."></textarea>
+      </div>
+      <div id="vMetrica" hidden>
+        <ol class="metrica" id="metrica"></ol>
+        <p class="nota">El número son las sílabas de cada verso, contadas como se cantan (juntando vocales entre palabras y con el ajuste del final). El color une los versos que riman en asonante. No es un examen: sirve para ver de un vistazo qué verso cojea o dónde se rompe la rima, y decidir si es a propósito.</p>
       </div>
       <div id="vTiempos" hidden>
         <ol class="tiempos" id="tiempos"></ol>
@@ -172,6 +186,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <audio id="audio" preload="auto"></audio>
 
+<script src="../lab-metrica.js"></script>
 <script>
 (function(){
 'use strict';
@@ -326,6 +341,30 @@ function pintarVersos(){
   filas = [...document.querySelectorAll('#versos .verso')];
   ultimo = -2; mover(true);
 }
+/* Métrica: sílabas por verso y rima asonante por estrofa */
+const COLORES_RIMA = ['#F5B700', '#E8694F', '#8fb7d6', '#9bbf6b', '#d99ad0', '#e0cf6a', '#6fc2b0', '#c9a27a'];
+function pintarMetrica(){
+  const ls = lineas(cancion()), M = window.LabMetrica; if(!M) return;
+  // estrofas: grupos de versos entre líneas en blanco o rótulos
+  const grupos = []; let g = [];
+  ls.forEach((l, i) => { const t = l.trim(); if(!t || /^\[.*\]$/.test(t)){ if(g.length) grupos.push(g); g = []; } else g.push(i); });
+  if(g.length) grupos.push(g);
+  const info = {}; const color = {}; let nc = 0;
+  grupos.forEach(gr => {
+    const sil = gr.map(i => M.silabas(ls[i])), cuenta = {}; sil.forEach(x => cuenta[x] = (cuenta[x] || 0) + 1);
+    const moda = +Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a])[0];
+    const rimas = gr.map(i => M.rima(ls[i])), veces = {}; rimas.forEach(r => veces[r] = (veces[r] || 0) + 1);
+    gr.forEach((i, k) => { info[i] = {n:sil[k], raro:gr.length > 2 && cuenta[moda] > 1 && Math.abs(sil[k] - moda) > 1, r:rimas[k], sola:veces[rimas[k]] < 2}; });
+  });
+  Object.values(info).forEach(x => { if(!x.sola && !(x.r in color)) color[x.r] = COLORES_RIMA[nc++ % COLORES_RIMA.length]; });
+  $('#metrica').innerHTML = ls.map((l, i) => {
+    const t = l.trim();
+    if(!t) return '<li class="hueco"></li>';
+    if(/^\[.*\]$/.test(t)) return `<li class="marca">${esc(t.slice(1, -1))}</li>`;
+    const x = info[i];
+    return `<li><span class="n ${x.raro ? 'raro' : ''}" title="${x.n} sílabas${x.raro ? ': se sale de la medida de su estrofa' : ''}">${x.n}</span><span class="v">${esc(t)}</span><span class="r ${x.sola ? 'sola' : ''}" ${x.sola ? '' : `style="background:${color[x.r]}"`} title="Rima asonante">${esc(x.r)}</span></li>`;
+  }).join('') || '<li class="v">Escribe la letra en la pestaña «Letra» y vuelve.</li>';
+}
 function pintarTiempos(){
   const c = cancion(), {ls, t, calc} = efectivos(c);
   $('#tiempos').innerHTML = ls.map((l, i) => {
@@ -349,7 +388,7 @@ function pintarAjustes(){
   $('#adelanto').value = estado.adelanto; $('#adelantoV').textContent = estado.adelanto.toFixed(2) + ' s';
   $('#vel').value = estado.vel; $('#espejo').setAttribute('aria-pressed', estado.espejo); $('#escenario').classList.toggle('espejo', estado.espejo);
 }
-function pintarTodo(){ const c = cancion(); $('#letra').value = c.texto; pintarLista(); pintarFuente(); pintarVersos(); pintarTiempos(); pintarMandos(); pintarAjustes(); }
+function pintarTodo(){ const c = cancion(); $('#letra').value = c.texto; pintarLista(); pintarFuente(); pintarVersos(); pintarTiempos(); if(!$('#vMetrica').hidden) pintarMetrica(); pintarMandos(); pintarAjustes(); }
 
 /* ---------- animación: qué verso toca y cuánto lleva ---------- */
 let ultimo = -2, desplaz = 0;
@@ -441,7 +480,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if(!b) return;
   const c = cancion();
   if(b.dataset.fuente){ pausa(); c.fuente = b.dataset.fuente; corriendo = false; relojBase = 0; await cargarAudio(); pintarFuente(); pintarMandos(); guardar(); return; }
-  if(b.dataset.vista){ document.querySelectorAll('[data-vista]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#vEscribir').hidden = b.dataset.vista !== 'escribir'; $('#vTiempos').hidden = b.dataset.vista !== 'tiempos'; if(b.dataset.vista === 'tiempos') pintarTiempos(); return; }
+  if(b.dataset.vista){ document.querySelectorAll('[data-vista]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#vEscribir').hidden = b.dataset.vista !== 'escribir'; $('#vTiempos').hidden = b.dataset.vista !== 'tiempos'; $('#vMetrica').hidden = b.dataset.vista !== 'metrica'; if(b.dataset.vista === 'tiempos') pintarTiempos(); if(b.dataset.vista === 'metrica') pintarMetrica(); return; }
   if(b.dataset.ir !== undefined){ const {t} = efectivos(c), v = t[+b.dataset.ir]; if(v != null){ saltar(Math.max(0, v - .6)); if(!sonando()) play(); } return; }
   if(b.dataset.mueve){ const [i, d] = b.dataset.mueve.split('|'), {t} = efectivos(c); if(t[+i] == null) return; if(!c.tiempos.length) c.tiempos = lineas(c).map(() => null); c.tiempos[+i] = Math.max(0, Math.round((t[+i] + +d) * 10) / 10); ultimo = -2; pintarTiempos(); guardar(); return; }
   switch(b.id){
@@ -536,5 +575,6 @@ window.addEventListener('focus', avisarEntrante);
 window.__tele = {get estado(){ return estado; }, efectivos, ahora};
 })();
 </script>
+<script src="../lab-camino.js" defer></script>
 </body>
 </html>

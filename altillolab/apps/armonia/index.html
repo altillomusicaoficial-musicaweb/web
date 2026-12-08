@@ -95,6 +95,17 @@
 .acorde .fun{font:700 .62rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 6px;justify-self:start;border:1.5px solid currentColor}
 .fun.T{color:#1B2845}.fun.S{color:#b38600}.fun.D{color:#d4261a}
 .nota-madre{font-size:.85rem;margin-bottom:12px;max-width:70ch}
+.rueda{margin-top:18px;border:1.5px dashed var(--tinta);padding:14px;background:var(--papel)}
+.rueda-cab h4{font-size:1.5rem}
+.rueda-cab p{font-size:.84rem;max-width:62ch;margin-top:4px}
+.rueda-pasos{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;min-height:58px;align-items:stretch}
+.rueda-paso{display:grid;gap:2px;min-width:74px;padding:8px 26px 8px 10px;border:1.5px solid var(--tinta);background:var(--claro);position:relative;text-align:left;cursor:pointer;font:700 .9rem/1.1 var(--mono)}
+.rueda-paso small{font:400 .68rem var(--mono);color:var(--tomate)}
+.rueda-paso.suena{background:var(--mostaza);color:#17140f}
+.rueda-paso .x{position:absolute;top:2px;right:2px;border:0;background:none;cursor:pointer;font:700 .9rem var(--mono);padding:4px 6px;color:inherit}
+.rueda-btn{display:flex;gap:8px;flex-wrap:wrap}
+.rueda-aviso{font-size:.8rem;margin-top:8px;min-height:1.2em}
+.rueda-vacia{font-family:var(--serif);font-style:italic;font-size:1.15rem;color:#6d6352;align-self:center}
 .progresiones{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .prog{border:1.5px solid var(--tinta);background:var(--papel);padding:14px;display:grid;gap:8px}
 .prog h4{font:400 1.5rem/1 var(--display);text-transform:uppercase}
@@ -190,6 +201,18 @@
     <p class="nota-madre" id="notaMadre" hidden></p>
     <div class="acordes" id="acordes"></div>
     <div class="postura" id="postura" hidden></div>
+    <div class="rueda" id="rueda">
+      <div class="rueda-cab"><h4 class="display">Tu rueda de acordes</h4><p>Toca un acorde de arriba y súmalo. O deja que el conejo te proponga una y cámbiale lo que no te guste.</p></div>
+      <div class="rueda-pasos" id="ruedaPasos"></div>
+      <div class="rueda-btn">
+        <button class="btn sm" id="ruedaMas">+ Sumar el acorde elegido</button>
+        <button class="btn contorno sm" id="ruedaAzar">⚄ Proponme una</button>
+        <button class="btn contorno sm" id="ruedaPlay">▶ En bucle</button>
+        <button class="btn contorno sm" id="ruedaEstudio">Llevar al Estudio</button>
+        <button class="btn contorno sm" id="ruedaVaciar">Vaciar</button>
+      </div>
+      <p class="rueda-aviso" id="ruedaAviso" role="status" aria-live="polite"></p>
+    </div>
   </section>
 
   <section class="bloque">
@@ -302,6 +325,14 @@ const CHULETA = {
 /* ======================= estado ======================= */
 let est = { nivel:1, tonica:[0,0], escala:'mayor', tipo:3, tempo:120 };
 try{ Object.assign(est, JSON.parse(localStorage.getItem('altillolab-armonia') || '{}')); }catch(e){}
+try{ // enlace desde el «Punto de partida»: ?tonica=0..11&escala=id
+  const q = new URLSearchParams(location.search), ei = ESCALAS.find(x => x.id === q.get('escala')), pc = parseInt(q.get('tonica'), 10);
+  if(ei){ est.escala = ei.id; est.nivel = Math.max(est.nivel, ei.nivel); }
+  if(pc >= 0 && pc < 12){
+    const men = ['menor','pmen','armonica','melodica','dorica','frigia','fdom','locria','blues','doble'].includes(est.escala);
+    est.tonica = (men ? MENORES : MAYORES).find(m => pcDe(...m) === pc) || est.tonica;
+  }
+}catch(e){}
 const guardar = () => { try{ localStorage.setItem('altillolab-armonia', JSON.stringify(est)); }catch(e){} };
 const $ = s => document.querySelector(s);
 const escalaActual = () => ESCALAS.find(e => e.id === est.escala) || ESCALAS[0];
@@ -458,6 +489,38 @@ function mostrarPostura(a){
       <p>${q.txt}</p><p style="margin-top:8px"><a href="../termograma/index.html">Ver todos los colores de acorde en el Termograma →</a></p></div>`;
 }
 
+/* ======================= tu rueda ======================= */
+let rueda = [], elegido = null, ruedaReloj = null;
+try{ rueda = JSON.parse(localStorage.getItem('altillolab-armonia-rueda') || '[]'); }catch(e){}
+const guardarRueda = () => { try{ localStorage.setItem('altillolab-armonia-rueda', JSON.stringify(rueda)); }catch(e){} };
+const pasoRueda = a => ({nombre:a.fund.nombre + (a.q.suf ? ' ' + a.q.suf : ''), rom:a.rom, pc:a.fund.pc, suf:a.q.suf, rel:a.alturas.map(x => x - a.alturas[0])});
+function avisoRueda(t){ $('#ruedaAviso').textContent = t; }
+function pintarRueda(){
+  $('#ruedaPasos').innerHTML = rueda.length ? rueda.map((p, k) => `<div class="rueda-paso" data-rueda="${k}" role="button" tabindex="0"><small>${p.rom}</small>${p.nombre}<button class="x" data-rquitar="${k}" aria-label="Quitar ${p.nombre}">×</button></div>`).join('')
+    : '<span class="rueda-vacia">Vacía. Cuatro acordes ya son una canción.</span>';
+}
+function sonarPasoRueda(p, dur){
+  const base = 48 + ((p.pc + 12 - 0) % 12); const m = base > 55 ? base - 12 : base;
+  p.rel.forEach(x => tocar(m + 12 + x, 0, dur, .12)); tocar(m, 0, dur, .13);
+}
+function pararRueda(){ clearInterval(ruedaReloj); ruedaReloj = null; $('#ruedaPlay').textContent = '▶ En bucle'; document.querySelectorAll('.rueda-paso').forEach(x => x.classList.remove('suena')); }
+function tocarRueda(){
+  if(ruedaReloj){ pararRueda(); return; }
+  if(!rueda.length){ avisoRueda('Primero suma algún acorde.'); return; }
+  pararSecuencia(); ctx(); let k = 0; const dur = 60 / est.tempo * 2;
+  const golpe = () => { if(!rueda.length){ pararRueda(); return; } k = k % rueda.length; sonarPasoRueda(rueda[k], dur * .95); document.querySelectorAll('.rueda-paso').forEach((x, j) => x.classList.toggle('suena', j === k)); iluminarAcorde(rueda[k].rel.map(x => (rueda[k].pc + x) % 12)); k++; };
+  golpe(); ruedaReloj = setInterval(golpe, dur * 1000); $('#ruedaPlay').textContent = '■ Parar';
+}
+function proponerRueda(){
+  const n = acordes.length; if(n < 5){ avisoRueda('Con esta escala, mejor elígelos a mano.'); return; }
+  const al = a => a[Math.floor(Math.random() * a.length)];
+  const moldes = n === 7 ? [[0,3,4,0],[0,5,3,4],[0,4,5,3],[5,3,0,4],[0,2,3,4],[1,4,0,5],[0,6,5,4],[0,3,0,4],[3,4,2,5],[0,5,1,4]] : [[0,2,3,0],[0,3,4,2]];
+  let m = al(moldes);
+  if(Math.random() < .4){ m = m.slice(); m[1 + Math.floor(Math.random() * 2)] = Math.floor(Math.random() * n); }
+  rueda = m.map(g => pasoRueda(acordes[g])); guardarRueda(); pintarRueda();
+  avisoRueda('Propuesta: ' + rueda.map(p => p.rom).join(' – ') + '. Dale a «En bucle» y canta encima lo primero que salga.');
+}
+
 /* ======================= interacción ======================= */
 function tocarEscala(arriba){
   pararSecuencia(); iluminarAcorde([]);
@@ -480,7 +543,8 @@ function tocarAcorde(a, cuando=0, dur=1.2){
   tocar(m0 + a.alturas[0] - 12, cuando, dur, .1);
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('button,[data-may],[data-men],.tecla'); if(!b) return;
+  const b = e.target.closest('button,[data-may],[data-men],.tecla,.rueda-paso'); if(!b) return;
+  if(b.classList.contains('rueda-paso')){ sonarPasoRueda(rueda[+b.dataset.rueda], 1.2); return; }
   if(b.dataset.nivel){ est.nivel = +b.dataset.nivel; est.tipo = est.nivel === 1 ? 3 : 4; pararSecuencia(); render(); return; }
   if(b.dataset.tipo){ est.tipo = +b.dataset.tipo; render(); return; }
   if(b.dataset.escala){ est.escala = b.dataset.escala; pararSecuencia(); render(); tocarEscala(true); return; }
@@ -488,10 +552,23 @@ document.addEventListener('click', e => {
   if(b.dataset.men !== undefined){ est.tonica = MENORES[+b.dataset.men]; if(!['menor','pmen','armonica','melodica','dorica','frigia','fdom','locria','blues','doble'].includes(est.escala)) est.escala = 'menor'; pararSecuencia(); render(); tocarEscala(true); return; }
   if(b.classList.contains('piedra')){ pararSecuencia(); iluminarAcorde([]); const i = +b.dataset.i, midi = midiTonica() + (+b.dataset.semis); tocar(midi, 0, .6); saltarA(i); sonarTecla(midi); $('#bocadillo').textContent = b.getAttribute('aria-label'); return; }
   if(b.classList.contains('tecla')){ const midi = +b.dataset.midi; tocar(midi, 0, .6); sonarTecla(midi); return; }
+  if(b.dataset.rquitar !== undefined){ rueda.splice(+b.dataset.rquitar, 1); guardarRueda(); pintarRueda(); return; }
+  if(b.id === 'ruedaMas'){ if(!elegido){ avisoRueda('Toca antes un acorde de la escala, aquí arriba.'); return; } if(rueda.length >= 12){ avisoRueda('Doce acordes ya es mucha rueda.'); return; } rueda.push(pasoRueda(elegido)); guardarRueda(); pintarRueda(); avisoRueda(''); return; }
+  if(b.id === 'ruedaAzar'){ pararRueda(); proponerRueda(); return; }
+  if(b.id === 'ruedaPlay'){ tocarRueda(); return; }
+  if(b.id === 'ruedaVaciar'){ pararRueda(); rueda = []; guardarRueda(); pintarRueda(); avisoRueda(''); return; }
+  if(b.id === 'ruedaEstudio'){
+    if(!rueda.length){ avisoRueda('Primero suma algún acorde.'); return; }
+    try{
+      localStorage.setItem('altillolab-portapapeles', JSON.stringify({tipo:'acordes', origen:'cuaderno de Armonía', cuando:Date.now(), acordes:rueda.map(p => ({pc:p.pc, id:A_TERMO[p.suf] ?? '', nombre:p.nombre, notas:p.rel.map(x => 48 + p.pc + x)}))}));
+      avisoRueda('Hecho. En el Estudio, elige un cajón y toca «Pegar lo que viene de fuera».');
+    }catch(err){ avisoRueda('Este navegador no deja guardar la rueda.'); }
+    return;
+  }
   if(b.id === 'subir') return tocarEscala(true);
   if(b.id === 'bajar') return tocarEscala(false);
   if(b.dataset.acorde !== undefined){
-    pararSecuencia(); const a = acordes[+b.dataset.acorde]; tocarAcorde(a); mostrarPostura(a);
+    pararSecuencia(); const a = acordes[+b.dataset.acorde]; elegido = a; tocarAcorde(a); mostrarPostura(a);
     document.querySelectorAll('.acorde').forEach(x => x.classList.toggle('activo', x === b));
     const piedras = [...document.querySelectorAll('.piedra')]; const i = piedras.findIndex(p => +p.dataset.pc === a.fund.pc);
     if(i >= 0) saltarA(i); iluminarAcorde(a.notas.map(n => n.pc));
@@ -517,7 +594,8 @@ $('#tempo').addEventListener('input', e => { est.tempo = +e.target.value; guarda
 window.addEventListener('resize', () => { const con = $('#conejo'); con.style.transition = 'none'; saltarA(posConejo, true); requestAnimationFrame(() => con.style.transition = ''); });
 
 try{ const d = new URLSearchParams(location.search).get('desde'); if(d && /^[\w.#-]+$/.test(d)){ const v = $('#volver'); v.href = '../../' + d; v.textContent = '← Volver a la sesión'; } }catch(e){}
-render();
+render(); pintarRueda();
 </script>
+<script src="../lab-camino.js" defer></script>
 </body>
 </html>
