@@ -30,6 +30,16 @@
     </div>
   </section>
 
+  <section class="guia" id="guia" aria-label="Primeros pasos" hidden>
+    <ol>
+      <li><b>Escucha</b>Dale al play (o a la barra espaciadora): hay una canción de ejemplo. Toca encima con el teclado de abajo.</li>
+      <li><b>Pon un suelo</b>En «Ideas», elige un ritmo y una rueda de acordes. Ya tienes sobre qué cantar.</li>
+      <li><b>Graba</b>Elige una pista, pulsa ● y toca o canta. Un compás de claqueta y entras. Si sale mal, Deshacer.</li>
+      <li><b>Hazla canción</b>Haz un segundo cajón para el estribillo y usa «Montar la canción». Luego, a Revisión.</li>
+    </ol>
+    <button class="btn contorno sm" id="guiaCerrar">Entendido, quitar esto</button>
+  </section>
+
   <section class="transporte" aria-label="Transporte">
     <button class="redondo rec" id="bRec" title="Grabar (R)" aria-label="Grabar">●</button>
     <button class="redondo" id="bPlay" title="Reproducir o parar (espacio)" aria-label="Reproducir">▶</button>
@@ -66,8 +76,9 @@
         <span class="estado-midi" id="estadoMidi"></span>
       </div>
     </div>
+    <div class="acordes-pad" id="acordesPad" hidden></div>
     <div class="teclado" id="teclado"></div>
-    <p class="ayuda">Con el teclado del ordenador: <b>A S D F G H J K</b> son las blancas y <b>W E T Y U</b> las negras. <b>Z</b> y <b>X</b> cambian de octava. Espacio reproduce y <b>R</b> graba.</p>
+    <p class="ayuda">Con el teclado del ordenador: <b>A S D F G H J K</b> son las blancas y <b>W E T Y U</b> las negras. <b>Z</b> y <b>X</b> cambian de octava. Los números <b>1</b> a <b>7</b> tocan los acordes de la tonalidad. Espacio reproduce y <b>R</b> graba. <button class="enlace" id="guiaVer">Ver los primeros pasos</button></p>
   </section>
 
   <section class="salidas">
@@ -117,6 +128,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../lab-sonido.js"></script>
+<script src="../atlas/estilos.js"></script>
 <script src="estudio.js"></script>
 <script src="../lab-camino.js" defer></script>
 </body>
