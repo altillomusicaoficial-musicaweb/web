@@ -407,22 +407,10 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-1.5deg);box-shadow:6px 6px 0
 .herr .ir{margin-top:auto;font:700 .72rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--tomate)}
 .herr .est{position:absolute;top:12px;right:10px}
 .herr.obras{background:repeating-linear-gradient(-45deg,var(--papel) 0 12px,var(--crema-2) 12px 24px)}
-/* ambiente de la portada: rayos de verbena, suelo de damero en perspectiva y guirnalda de banderines */
-.portada .rayos{position:absolute;inset:-30% -20% 0;z-index:0;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(255,244,228,.09) 0 7deg,transparent 7deg 14deg);-webkit-mask:radial-gradient(closest-side at 50% 55%,#000 30%,transparent 100%);mask:radial-gradient(closest-side at 50% 55%,#000 30%,transparent 100%);animation:gira-rayos 90s linear infinite}
-@keyframes gira-rayos{to{transform:rotate(360deg)}}
-.portada .suelo{position:absolute;left:-30%;right:-30%;bottom:calc(var(--r) * -1);height:44%;z-index:0;pointer-events:none;perspective:520px}
-.portada .suelo::before{content:"";position:absolute;inset:0;transform-origin:50% 100%;transform:rotateX(62deg);background:conic-gradient(var(--crema) 25%,var(--tinta) 0 50%,var(--crema) 0 75%,var(--tinta) 0) 0 0/90px 90px;-webkit-mask:linear-gradient(to top,#000 40%,transparent);mask:linear-gradient(to top,#000 40%,transparent)}
-.portada .guirnalda{position:absolute;left:0;right:0;top:0;height:70px;z-index:1;pointer-events:none;overflow:hidden}
-.portada .guirnalda svg{display:block;width:100%;height:100%}
-.portada .foco{position:absolute;left:50%;top:48%;width:min(120vw,1300px);aspect-ratio:1.6;transform:translate(-50%,-50%);z-index:0;pointer-events:none;background:radial-gradient(closest-side,rgba(245,183,0,.32),transparent 70%);animation:respira 5s ease-in-out infinite}
-@keyframes respira{50%{opacity:.6;transform:translate(-50%,-50%) scale(1.06)}}
-.portada .p-sillon{width:clamp(100px,13vw,220px);left:5%;bottom:calc(var(--r) + 4%);--g:-6deg;z-index:2}
-.portada .p-cerdita{width:clamp(60px,6.5vw,115px);right:9%;bottom:calc(var(--r) + 6%);--g:5deg;z-index:2}
-.portada .p-cassette{width:clamp(110px,13vw,210px);left:4%;top:16%;--g:-14deg;z-index:2}
 /* portada de vídeo: lo primero de la landing. Recorte de Ariana y David + PLAY; al darle, el vídeo entero (16:9, sin recortar) */
-.portada{position:relative;background:radial-gradient(120% 90% at 50% 42%,#ec4a33 0%,var(--tomate) 38%,var(--tomate-osc) 100%);color:var(--crema);min-height:calc(100svh - 62px + var(--r));overflow:hidden;isolation:isolate;display:flex;flex-direction:column}
+.portada{position:relative;background:radial-gradient(130% 100% at 50% 40%,var(--tomate) 55%,#bf2116 100%);color:var(--crema);min-height:calc(100svh - 62px + var(--r));overflow:hidden;isolation:isolate;display:flex;flex-direction:column}
 .portada .tapa{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(54px,7vh,80px) var(--gr) calc(var(--r) + clamp(14px,2.4vw,28px)) var(--gl);transition:opacity .45s,visibility .45s}
-.portada .rotulos{position:absolute;inset:clamp(54px,6vw,74px) var(--gr) auto var(--gl);display:flex;justify-content:space-between;gap:12px;z-index:3}
+.portada .rotulos{position:absolute;inset:clamp(18px,2.6vw,34px) var(--gr) auto var(--gl);display:flex;justify-content:space-between;gap:12px;z-index:3}
 .portada .rotulos span{background:var(--crema);color:var(--tinta);padding:6px 9px;transform:rotate(-2deg)}
 .portada .rotulos span+span{background:var(--mostaza);transform:rotate(2deg)}
 .portada .titulo{position:relative;text-align:center;z-index:1;pointer-events:none}
@@ -463,10 +451,7 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-1.5deg);box-shadow:6px 6px 0
   .portada .recorte{width:112vw;margin:-5vw -6vw 0}
   .btn-play,.btn-baja{min-height:58px;font-size:1.45rem;width:min(100%,340px);justify-content:center}
   .portada .botones{margin-top:-24px}
-  .portada .p-mono,.portada .d1,.portada .p-cassette{display:none}
-  .portada .p-sillon{width:84px;left:-2%}
-  .portada .p-cerdita{width:52px;right:2%}
-  .portada .suelo{height:30%}
+  .portada .p-mono{display:none}
 }
 </style>
 <link rel="canonical" href="https://altillomusica.com/altillolab/">
@@ -551,19 +536,11 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-1.5deg);box-shadow:6px 6px 0
 <main id="inicio">
   <!-- portada de vídeo -->
   <section class="portada" id="video" aria-label="Vídeo de presentación">
-    <div class="foco" aria-hidden="true"></div>
-    <div class="rayos" aria-hidden="true"></div>
-    <div class="suelo" aria-hidden="true"></div>
-    <div class="guirnalda" aria-hidden="true"><svg viewBox="0 0 1200 70" preserveAspectRatio="none"><path d="M0 6 Q600 46 1200 6" fill="none" stroke="#17140f" stroke-width="2"/><path d="M8 8 L42 10 L25 39Z" fill="#ede5d0"/><path d="M58 14 L92 16 L75 45Z" fill="#F5B700"/><path d="M108 20 L142 22 L125 51Z" fill="#17140f"/><path d="M158 25 L192 27 L175 56Z" fill="#ede5d0"/><path d="M208 29 L242 31 L225 60Z" fill="#2a5bd7"/><path d="M258 33 L292 35 L275 64Z" fill="#F5B700"/><path d="M308 37 L342 39 L325 68Z" fill="#ede5d0"/><path d="M358 39 L392 41 L375 70Z" fill="#F5B700"/><path d="M408 42 L442 44 L425 73Z" fill="#17140f"/><path d="M458 43 L492 45 L475 74Z" fill="#ede5d0"/><path d="M508 44 L542 46 L525 75Z" fill="#2a5bd7"/><path d="M558 45 L592 47 L575 76Z" fill="#F5B700"/><path d="M608 45 L642 47 L625 76Z" fill="#ede5d0"/><path d="M658 44 L692 46 L675 75Z" fill="#F5B700"/><path d="M708 43 L742 45 L725 74Z" fill="#17140f"/><path d="M758 42 L792 44 L775 73Z" fill="#ede5d0"/><path d="M808 39 L842 41 L825 70Z" fill="#2a5bd7"/><path d="M858 37 L892 39 L875 68Z" fill="#F5B700"/><path d="M908 33 L942 35 L925 64Z" fill="#ede5d0"/><path d="M958 29 L992 31 L975 60Z" fill="#F5B700"/><path d="M1008 25 L1042 27 L1025 56Z" fill="#17140f"/><path d="M1058 20 L1092 22 L1075 51Z" fill="#ede5d0"/><path d="M1108 14 L1142 16 L1125 45Z" fill="#2a5bd7"/><path d="M1158 8 L1192 10 L1175 39Z" fill="#F5B700"/></svg></div>
     <div class="tapa" id="tapa">
       <div class="rotulos label" aria-hidden="true"><span>Vídeo de presentación</span><span>Ariana &amp; David</span></div>
       <p class="titulo display" aria-hidden="true"><span class="t1"><span class="m"><span>Sube al</span></span></span><span class="t2"><span class="m"><span>Altillo<i>lab</i></span></span></span></p>
       <span class="trasto a p-flores" aria-hidden="true"><img src="../assets/img/collage-flores.webp" alt="" width="560" height="476"></span>
-      <span class="trasto b p-sillon" aria-hidden="true"><img src="../assets/img/figura-sillon.webp" alt="" width="1095" height="1200"></span>
-      <span class="trasto c p-cerdita" aria-hidden="true"><img src="../assets/img/figura-cerdita.webp" alt="" width="655" height="1200"></span>
-      <span class="trasto a p-cassette" aria-hidden="true"><img src="../assets/img/cassette-cinta.webp" alt="" width="906" height="603"></span>
       <span class="trasto c p-mono" aria-hidden="true"><img src="../assets/img/figura-mono.webp" alt="" width="822" height="1200"></span>
-      <span class="damero crema d1" aria-hidden="true"></span><span class="damero d2" aria-hidden="true"></span>
       <div class="recorte"><img src="../assets/img/recorte-ariana-david.webp" alt="Ariana y David, de Altillo" width="1354" height="963" fetchpriority="high"></div>
       <div class="botones">
         <button class="btn-play" type="button" id="v-play"><span class="tri" aria-hidden="true">▶</span>Play</button>
