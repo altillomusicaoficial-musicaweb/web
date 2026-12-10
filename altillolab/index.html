@@ -407,6 +407,51 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-1.5deg);box-shadow:6px 6px 0
 .herr .ir{margin-top:auto;font:700 .72rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--tomate)}
 .herr .est{position:absolute;top:12px;right:10px}
 .herr.obras{background:repeating-linear-gradient(-45deg,var(--papel) 0 12px,var(--crema-2) 12px 24px)}
+/* portada de vídeo: lo primero de la landing. Recorte de Ariana y David + PLAY; al darle, el vídeo entero (16:9, sin recortar) */
+.portada{position:relative;background:var(--tinta);color:var(--crema);min-height:calc(100svh - 62px + var(--r));overflow:hidden;isolation:isolate;display:flex;flex-direction:column}
+.portada .tapa{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(54px,7vh,80px) var(--gr) calc(var(--r) + clamp(14px,2.4vw,28px)) var(--gl);transition:opacity .45s,visibility .45s}
+.portada .rotulos{position:absolute;inset:clamp(18px,2.6vw,34px) var(--gr) auto var(--gl);display:flex;justify-content:space-between;gap:12px;z-index:3}
+.portada .rotulos span{background:var(--crema);color:var(--tinta);padding:6px 9px;transform:rotate(-2deg)}
+.portada .rotulos span+span{background:var(--mostaza);transform:rotate(2deg)}
+.portada .titulo{position:relative;text-align:center;z-index:1;pointer-events:none}
+.portada .titulo .t1{display:block;font-size:clamp(2.2rem,min(5.5vw,8.5svh),5.4rem);color:var(--crema)}
+.portada .titulo .t2{display:block;font-size:clamp(4rem,min(14vw,21svh),13rem);line-height:.8;color:var(--tomate);white-space:nowrap}
+.portada .titulo .t2 i{font-family:var(--serif);font-style:italic;text-transform:none;color:var(--crema);font-size:.42em;letter-spacing:-.01em;vertical-align:.9em;margin-left:.08em}
+.portada .titulo .m{display:inline-block;overflow:hidden;vertical-align:bottom;padding-top:.04em}
+.portada .titulo .m>span{display:inline-block;animation:sube .9s cubic-bezier(.2,.8,.2,1) both}
+.portada .titulo .t2 .m>span{animation-delay:.15s}
+.portada .recorte{position:relative;z-index:2;width:min(92vw,900px,calc((100svh - 62px - 340px) * 1.45));margin:calc(min(14vw,21svh) * -.3) auto 0;filter:drop-shadow(6px 14px 0 rgba(212,38,26,.9));animation:entra-duo 1s .25s cubic-bezier(.2,.8,.2,1) both}
+.portada .recorte img{width:100%;height:auto;transform:rotate(-1.5deg)}
+@keyframes entra-duo{from{transform:translateY(18%) scale(.96);opacity:0}}
+.portada .p-flores{width:clamp(110px,15vw,240px);left:-1%;top:38%;--g:-10deg;z-index:2}
+.portada .p-mono{width:clamp(70px,8vw,140px);right:3%;top:30%;--g:8deg;z-index:2}
+.portada .damero{position:absolute;z-index:2}
+.portada .d1{left:9%;top:24%} .portada .d2{right:12%;top:62%;width:40px;height:40px;background-size:20px 20px}
+.portada .botones{position:relative;z-index:4;display:flex;flex-wrap:wrap;justify-content:center;gap:14px 18px;margin-top:-34px}
+.btn-play,.btn-baja{display:inline-flex;align-items:center;gap:.6em;min-height:68px;padding:.7em 1.4em;border:2px solid var(--tinta);font:400 clamp(1.5rem,3.2vw,2.4rem)/1 var(--display);text-transform:uppercase;letter-spacing:.02em;text-decoration:none;cursor:pointer;box-shadow:6px 6px 0 var(--tinta);transition:transform .2s,box-shadow .2s,background .2s,color .2s}
+.btn-play{background:var(--tomate);color:#fff4e4;transform:rotate(-2deg)}
+.btn-play .tri{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:#fff4e4;color:var(--tomate);font-size:.8em;padding-left:.12em;animation:latepl 1.6s ease-in-out infinite}
+@keyframes latepl{50%{transform:scale(1.12)}}
+.btn-baja{background:var(--crema);color:var(--tinta);transform:rotate(1.5deg)}
+.btn-baja .fl{display:inline-block;animation:baja-fl 1.4s ease-in-out infinite}
+@keyframes baja-fl{50%{transform:translateY(.18em)}}
+.btn-play:hover,.btn-baja:hover{transform:rotate(0) translate(-2px,-2px);box-shadow:9px 9px 0 var(--tinta)}
+.btn-baja:hover{background:var(--mostaza)}
+.portada .dura{position:relative;z-index:4;margin-top:14px;color:var(--crema);opacity:.8}
+.portada .pantalla{position:absolute;inset:0 0 var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px var(--gr) 18px var(--gl);opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s;z-index:5}
+.portada .pantalla video{display:block;width:min(100%, calc((100svh - 62px - 110px) * 16 / 9));aspect-ratio:16/9;height:auto;object-fit:contain;background:#000;box-shadow:8px 8px 0 var(--tomate)}
+.portada .pantalla .tras{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.portada.reproduciendo .tapa{opacity:0;visibility:hidden}
+.portada.reproduciendo .pantalla{opacity:1;visibility:visible}
+.portada + .hero{border-radius:var(--r) var(--r) 0 0;margin-top:calc(var(--r) * -1)}
+@media (max-width:720px){
+  .portada .titulo .t1{font-size:13vw}
+  .portada .titulo .t2{font-size:24vw}
+  .portada .recorte{width:112vw;margin:-5vw -6vw 0}
+  .btn-play,.btn-baja{min-height:58px;font-size:1.45rem;width:min(100%,340px);justify-content:center}
+  .portada .botones{margin-top:-24px}
+  .portada .p-mono,.portada .d1{display:none}
+}
 </style>
 <link rel="canonical" href="https://altillomusica.com/altillolab/">
 <script type="application/ld+json">
@@ -488,8 +533,34 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-1.5deg);box-shadow:6px 6px 0
 </nav>
 
 <main id="inicio">
+  <!-- portada de vídeo -->
+  <section class="portada" id="video" aria-label="Vídeo de presentación">
+    <div class="tapa" id="tapa">
+      <div class="rotulos label" aria-hidden="true"><span>Vídeo de presentación</span><span>Ariana &amp; David</span></div>
+      <p class="titulo display" aria-hidden="true"><span class="t1"><span class="m"><span>Sube al</span></span></span><span class="t2"><span class="m"><span>Altillo<i>lab</i></span></span></span></p>
+      <span class="trasto a p-flores" aria-hidden="true"><img src="../assets/img/collage-flores.webp" alt="" width="560" height="476"></span>
+      <span class="trasto c p-mono" aria-hidden="true"><img src="../assets/img/figura-mono.webp" alt="" width="822" height="1200"></span>
+      <span class="damero crema d1" aria-hidden="true"></span><span class="damero d2" aria-hidden="true"></span>
+      <div class="recorte"><img src="../assets/img/recorte-ariana-david.webp" alt="Ariana y David, de Altillo" width="1203" height="701" fetchpriority="high"></div>
+      <div class="botones">
+        <button class="btn-play" type="button" id="v-play"><span class="tri" aria-hidden="true">▶</span>Play</button>
+        <a class="btn-baja" href="#curso">Conoce el curso <span class="fl" aria-hidden="true">↓</span></a>
+      </div>
+      <p class="dura label">3 min 36 s · con sonido</p>
+    </div>
+    <div class="pantalla" id="pantalla">
+      <video id="v-pres" controls playsinline preload="none" width="1920" height="1080">
+        <source src="video/presentacion-altillolab.mp4" type="video/mp4">
+      </video>
+      <div class="tras">
+        <a class="btn crema" href="#curso">Conoce el curso ↓</a>
+        <button class="btn contorno" type="button" id="v-cerrar" style="color:var(--crema)">Cerrar vídeo</button>
+      </div>
+    </div>
+  </section>
+
   <!-- 0 · portada -->
-  <section class="panel hero" data-sec>
+  <section class="panel hero" id="curso" data-sec>
     <span class="trasto a h-flores" data-par="-90" aria-hidden="true"><img src="../assets/img/collage-flores.webp" alt="" width="560" height="476"></span>
     <span class="trasto b h-sillon" data-par="70" aria-hidden="true"><img src="../assets/img/figura-sillon.webp" alt="" width="520" height="570"></span>
     <span class="trasto c h-cerdita" data-par="-50" aria-hidden="true"><img src="../assets/img/figura-cerdita.webp" alt="" width="229" height="420"></span>
@@ -1000,6 +1071,24 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-1.5deg);box-shadow:6px 6px 0
       pinta(); }
   }catch(e){}
 
+})();
+</script>
+<script>
+/* portada de vídeo: PLAY muestra el vídeo entero; se pausa al bajar */
+(function(){
+  var sec=document.getElementById('video'), v=document.getElementById('v-pres');
+  if(!sec||!v) return;
+  document.getElementById('v-play').addEventListener('click',function(){
+    sec.classList.add('reproduciendo'); v.play(); v.focus();
+  });
+  document.getElementById('v-cerrar').addEventListener('click',function(){
+    v.pause(); sec.classList.remove('reproduciendo'); document.getElementById('v-play').focus();
+  });
+  sec.querySelectorAll('a[href="#curso"]').forEach(function(a){ a.addEventListener('click',function(){ v.pause(); }); });
+  v.addEventListener('ended',function(){ sec.classList.remove('reproduciendo'); });
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){ es.forEach(function(e){ if(!e.isIntersecting && !v.paused) v.pause(); }); },{threshold:.25}).observe(sec);
+  }
 })();
 </script>
 </body>
