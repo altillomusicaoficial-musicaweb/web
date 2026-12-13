@@ -3,8 +3,7 @@
 const $=id=>document.getElementById(id), E=LabEnvios, S=LabSonido;
 const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
 const reloj=s=>{const d=Math.round(s*10);return Math.floor(d/600)+':'+(d%600/10).toFixed(1).padStart(4,'0');};
-const nombres=['Do','Do♯','Re','Mi♭','Mi','Fa','Fa♯','Sol','La♭','La','Si♭','Si'];
-const nombre=m=>nombres[m%12]+(Math.floor(m/12)-1);
+const nombre=m=>guia().nombre(m,true);
 const pantalla=$('screen'),ctx=pantalla.getContext('2d',{alpha:false});
 let clips=[],notas=[],pistas=[],t=0,indice=0,oct=4,seleccion=null,silencioVideo=false;
 let ac,voz,fondo,ambiente,bus,destino,analizador,play=false,grabando=false,exportando=false;
@@ -43,7 +42,7 @@ function numero(label,value,min,max,fn){
   l.appendChild(input);return l;
 }
 function historial(){
-  pila.push({clips:clips.map(c=>({...c})),notas:notas.map(n=>({...n})),pistas:pistas.map(p=>({...p})),silencioVideo,indice,t,formato,referencia});
+  pila.push({clips:clips.map(c=>({...c})),notas:notas.map(n=>({...n})),pistas:pistas.map(p=>({...p})),silencioVideo,indice,t,formato,referencia,tonalidad:{...tonalidad}});
   if(pila.length>24)pila.shift();
   $('undo').disabled=false;
 }
@@ -56,7 +55,7 @@ function guardar(){
 async function persistir(v){
   guardando=null;
   const archivo={
-    clips:clips.map(({medio,ini,fin,vel,zoom,x,y,mudo})=>({file:medio.file,ini,fin,vel,zoom,x,y,mudo})),formato,notas,silencioVideo,
+    clips:clips.map(({medio,ini,fin,vel,zoom,x,y,mudo})=>({file:medio.file,ini,fin,vel,zoom,x,y,mudo})),formato,notas,silencioVideo,tonalidad:{...tonalidad},
     pistas:pistas.map(({file,nombre,origen,desde,vol,mudo,bucle})=>({file,nombre,origen,desde,vol,mudo,bucle})),
     niveles:['original','notesVol','baseVol'].map(k=>$(k).value)
   };
@@ -133,6 +132,7 @@ function posicion(){
   if(play&&indice!==clipEn(t)){indice=clipEn(t);editar();}
   $('seek').value=t;$('now').textContent=reloj(t);
   $('needle').style.left='min(calc(100% - 3px), '+(100*t/tramo())+'%)';
+  moverCursor();
   if(play&&ampliacion>1)seguir(t);
   $('badge').textContent=grabando?'Grabando notas':esDemo()?'Escena de práctica':'Plano '+(clipEn(t)+1)+' de '+clips.length;
   if(exportando)$('progress').value=t/total();
@@ -255,7 +255,7 @@ function mandos(){
   $('play').textContent=play?'Ⅱ':'▶';$('play').setAttribute('aria-label',play?'Pausar':'Reproducir');
   $('record').innerHTML=grabando?'<i></i> Terminar':'<i></i> Grabar notas';
   $('record').setAttribute('aria-pressed',grabando);
-  $('guide').textContent=grabando?'Toca una nota o un acorde. Mantenlo pulsado para alargarlo.':'Pulsa «Grabar notas» y toca mientras ves la escena. Vuelve a grabar para sumar otra capa.';
+  guiaEditor();
   $('undo').disabled=!pila.length;
   $('send').disabled=!notas.length||grabando;
 }
@@ -590,7 +590,247 @@ document.addEventListener('drop',e=>{
   agregar(files,puntoDeEntrada(e)).then(()=>{if(audios.length)importar(audios);});
 });
 
+/* Estudio integrado. Las notas del montaje están en segundos, incluso al cambiar el tempo. */
+let tonalidad={tonica:0,escala:'mayor',soloEscala:false,tempo:96};
+let vistaEditor=true, pagina=-1, alturas=[], ancla=60, celda=0, arrastreNota=null;
+const guia=()=>S.escalas.crear(tonalidad.tonica,tonalidad.escala);
+const pasoNota=()=>30/tonalidad.tempo;
+const anchoPagina=()=>16*pasoNota();
+const paginaActual=()=>Math.floor(Math.max(0,Math.min(t,total()-.000001))/anchoPagina()+1e-9);
+const instrumentoActual=()=>$('instrument').value;
+const visible=m=>!tonalidad.soloEscala||guia().conjunto.has(m%12);
+
+function guiaEditor(){
+  $('guide').textContent=vistaEditor?'Toca una casilla para escribir. Arrastra la nota para moverla o su borde para alargarla.':
+    grabando?'Toca una nota o un acorde. Mantenlo pulsado para alargarlo.':'Pulsa «Grabar notas» y toca con la escena. Vuelve a grabar para sumar otra capa.';
+}
+function modoEditor(si){
+  vistaEditor=si;
+  $('verEditor').setAttribute('aria-pressed',si);
+  $('verTeclado').setAttribute('aria-pressed',!si);
+  $('editorMusical').hidden=!si;
+  $('tecladoDirecto').hidden=si;
+  guiaEditor();
+  if(si)pintarEditor(true);
+}
+function recuperarTono(p={}){
+  const g=S.escalas.crear(p.tonica,p.escala);
+  tonalidad={tonica:g.raiz,escala:g.id,soloEscala:!!p.soloEscala,tempo:clamp(Math.round(+p.tempo)||96,40,240)};
+  $('tonicaCine').value=g.raiz;$('escalaCine').value=g.id;
+  $('soloCine').setAttribute('aria-pressed',tonalidad.soloEscala);
+  $('notasEscala').innerHTML=g.guia;
+  $('tempoCine').value=tonalidad.tempo;
+  teclado();
+}
+function cambiarTono(valores){
+  if(ocupado||exportando)return;
+  parar();historial();recuperarTono({...tonalidad,...valores});
+  if(seleccion&&!visible(seleccion.m))seleccion=null;
+  partitura();centrarNotas();guardar();
+}
+function probar(m){
+  if(exportando||ocupado)return;
+  const c=sonido();
+  S.nota(c,voz,instrumentoActual(),m,c.currentTime,.32,.78);
+}
+function centrarNotas(m){
+  if(!vistaEditor||!alturas.length)return;
+  const objetivo=m??((oct+1)*12+(tonalidad.tonica%12)+(tonalidad.soloEscala?2:1));
+  ancla=alturas.reduce((a,b)=>Math.abs(a-objetivo)<Math.abs(b-objetivo)?a:b);
+  const caja=$('vistaMusical');
+  caja.scrollTop=Math.max(0,(alturas.indexOf(ancla)+.5)*altoFila()-(caja.clientHeight-28)/2);
+  pintarPuntero();
+}
+function altoFila(){return $('rejillaCine').offsetHeight/alturas.length||24;}
+function pintarPuntero(){
+  $('punteroNota').style.left=(celda*6.25)+'%';
+  $('punteroNota').style.top=alturas.indexOf(ancla)*altoFila()+'px';
+}
+function moverCursor(){
+  if(!vistaEditor)return;
+  if(pagina!==paginaActual())pintarEditor();
+  $('cursorCine').style.left='min(calc(100% - 2px), '+clamp(100*(t/anchoPagina()-pagina),0,100)+'%)';
+}
+function pintarPistas(){
+  const caja=$('pistasCine'), inst=instrumentoActual(), pistasNotas=new Map();
+  caja.replaceChildren();
+  for(const n of notas){
+    if(!pistasNotas.has(n.inst))pistasNotas.set(n.inst,[]);
+    pistasNotas.get(n.inst).push(n);
+  }
+  for(const [id,lista] of pistasNotas){
+    const ficha=S.INSTRUMENTOS.find(i=>i.id===id);
+    if(!ficha)continue;
+    const b=boton('',()=>elegirInstrumento(id));
+    b.setAttribute('aria-pressed',inst===id);
+    b.title=ficha.nombre+' · '+lista.length+(lista.length===1?' nota':' notas');
+    b.setAttribute('aria-label',b.title);
+    const titulo=document.createElement('span');titulo.textContent=ficha.nombre;
+    const dibujo=document.createElement('span');
+    const g=guia(),inicio=pagina*anchoPagina();
+    dibujo.innerHTML=lista.filter(n=>n.t<inicio+anchoPagina()&&n.t+n.d>inicio).map(n=>
+      '<i style="left:'+100*(n.t-inicio)/anchoPagina()+'%;width:'+100*n.d/anchoPagina()+'%;top:'+(12-n.m%12)+'px;background:'+g.color(n.m)+'"></i>').join('');
+    b.append(titulo,dibujo);caja.appendChild(b);
+  }
+}
+function pintarEditor(centrar=false){
+  if(!vistaEditor)return;
+  const g=guia(),inst=instrumentoActual(),ancho=anchoPagina();
+  pagina=paginaActual();
+  const inicio=pagina*ancho,fin=Math.min(total(),inicio+ancho);
+  const filas=g.filas(24,108,tonalidad.soloEscala);
+  const movidas=alturas.join()!==filas.join();
+  alturas=filas;
+  $('antesNotas').disabled=pagina===0;$('despuesNotas').disabled=fin>=total()-.000001;
+  $('compases').textContent=(pagina*2+1)+'–'+(pagina*2+2);
+  $('tiempoCine').innerHTML=Array.from({length:4},(_,i)=>inicio+i*ancho/4).map(s=>'<span>'+(s<total()?reloj(s):'')+'</span>').join('');
+  if(movidas||$('alturas').dataset.tono!==g.raiz+'-'+g.id){
+    $('alturas').dataset.tono=g.raiz+'-'+g.id;
+    $('alturas').innerHTML=filas.map(m=>'<button class="'+g.tipo(m)+'" data-m="'+m+'" tabindex="-1">'+g.nombre(m,true)+'</button>').join('');
+    $('fondoNotas').innerHTML=filas.map(m=>'<div class="'+g.tipo(m)+'"></div>').join('');
+  }
+  $('rejillaCine').style.setProperty('--limite',(100*(fin-inicio)/ancho)+'%');
+  const eventos=$('eventosCine');
+  eventos.replaceChildren();
+  let ocultas=0;
+  for(const n of notas){
+    if(!visible(n.m)){ocultas++;continue;}
+    if(n.inst!==inst||n.t>=fin||n.t+n.d<=inicio)continue;
+    const fila=filas.indexOf(n.m);
+    if(fila<0)continue;
+    const b=boton(g.nombre(n.m),e=>{if(!e.detail)elegirNota(n);});
+    b.className='evento '+g.tipo(n.m);
+    b.setAttribute('aria-pressed',seleccion===n);
+    b.title=nombre(n.m)+' · '+reloj(n.t)+' · '+segundos(n.d);
+    b.setAttribute('aria-label',b.title);
+    actualizarRectangulo(b,n);
+    b.onpointerdown=e=>iniciarNota(e,n,b);
+    b.oncontextmenu=e=>e.preventDefault();
+    eventos.appendChild(b);
+  }
+  $('ocultasCine').textContent=ocultas?(ocultas===1?'1 nota oculta · sigue sonando':ocultas+' notas ocultas · siguen sonando'):'';
+  const elegida=seleccion&&seleccion.inst===inst&&visible(seleccion.m)&&seleccion.t<fin&&seleccion.t+seleccion.d>inicio;
+  $('edicionNota').hidden=!elegida;
+  if(elegida)$('detalleNota').textContent=nombre(seleccion.m)+' · '+segundos(seleccion.d);
+  pintarPistas();
+  if(centrar||movidas)centrarNotas(elegida?seleccion.m:undefined);
+  moverCursor();
+}
+function actualizarRectangulo(b,n){
+  const ancho=anchoPagina(), inicio=pagina*ancho;
+  const x=Math.max(n.t,inicio),fin=Math.min(n.t+n.d,total(),inicio+ancho);
+  b.style.left=100*(x-inicio)/ancho+'%';
+  b.style.width=Math.max(0,100*(fin-x)/ancho)+'%';
+  b.style.top=100*alturas.indexOf(n.m)/alturas.length+'%';
+  b.textContent=guia().nombre(n.m);
+}
+function elegirInstrumento(id){
+  $('instrument').value=id;
+  if(id==='cello'||id==='bajo')oct=3;else if(id==='violin')oct=4;
+  seleccion=null;teclado();partitura();
+  const inicio=pagina*anchoPagina();
+  const primera=notas.find(n=>n.inst===id&&visible(n.m)&&n.t<inicio+anchoPagina()&&n.t+n.d>inicio);
+  centrarNotas(primera?.m);
+}
+function elegirNota(n,centrar=true){
+  seleccion=n;$('instrument').value=n.inst;
+  buscar(n.t);partitura();
+  if(centrar)centrarNotas(n.m);
+}
+function editarMusica(n,fn){
+  if(ocupado||exportando||grabando)return;
+  parar();historial();fn();seleccion=n;
+  if(n)buscar(n.t);
+  partitura();mandos();guardar();
+  if(n)probar(n.m);
+}
+function escribirNota(m,col){
+  const s=pagina*anchoPagina()+col*pasoNota();
+  if(s<0||s>=total()-.001||!visible(m))return;
+  const n={inst:instrumentoActual(),m,t:s,d:Math.min(total()-s,(+$('durCine').value||1)*2*pasoNota())};
+  const otra=notas.find(a=>a.m===m&&a.inst===n.inst&&Math.abs(a.t-s)<.00001);
+  if(otra){elegirNota(otra,false);return;}
+  editarMusica(n,()=>notas.push(n));
+}
+function alargarNota(dir){
+  const n=seleccion;if(!n)return;
+  editarMusica(n,()=>{n.d=clamp(n.d+dir*pasoNota(),.04,total()-n.t);});
+}
+function iniciarNota(e,n,b){
+  if(e.button>0||grabando||exportando||ocupado||arrastreNota)return;
+  e.preventDefault();e.stopPropagation();
+  parar();
+  const r=b.getBoundingClientRect();
+  const largo=e.clientX>=r.right-Math.min(11,r.width*.38);
+  const x=e.clientX,y=e.clientY, fila=alturas.indexOf(n.m),ancho=$('rejillaCine').getBoundingClientRect().width;
+  const propuesta={...n};
+  arrastreNota=e.pointerId;b.setPointerCapture(e.pointerId);
+  b.onpointermove=ev=>{
+    if(ev.pointerId!==arrastreNota)return;
+    const dc=Math.round((ev.clientX-x)*16/ancho),df=Math.round((ev.clientY-y)/altoFila());
+    if(!dc&&(largo||!df))Object.assign(propuesta,n);
+    else if(largo)propuesta.d=clamp(n.d+dc*pasoNota(),.04,total()-n.t);
+    else{
+      propuesta.t=clamp(n.t+dc*pasoNota(),0,Math.max(0,total()-.04));
+      propuesta.m=alturas[clamp(fila+df,0,alturas.length-1)];
+      propuesta.d=Math.min(n.d,total()-propuesta.t);
+    }
+    actualizarRectangulo(b,propuesta);
+  };
+  b.onpointerup=ev=>{
+    if(ev.pointerId!==arrastreNota)return;
+    b.onpointermove(ev);arrastreNota=null;
+    // Evita que el clic posterior al arrastre se interprete como otra nota.
+    bloquearClic=true;setTimeout(()=>{bloquearClic=false;},0);
+    if(n.m===propuesta.m&&n.t===propuesta.t&&n.d===propuesta.d){
+      elegirNota(n,false);probar(n.m);
+    }else editarMusica(n,()=>Object.assign(n,propuesta));
+  };
+  b.onpointercancel=b.onlostpointercapture=ev=>{
+    if(ev.pointerId===arrastreNota){arrastreNota=null;pintarEditor();}
+  };
+}
+$('verEditor').onclick=()=>modoEditor(true);
+$('verTeclado').onclick=()=>modoEditor(false);
+for(const [i,n] of S.escalas.notas.entries())$('tonicaCine').add(new Option(n,i));
+for(const e of S.escalas.tipos)$('escalaCine').add(new Option(e.nombre,e.id));
+$('tonicaCine').onchange=()=>cambiarTono({tonica:+$('tonicaCine').value});
+$('escalaCine').onchange=()=>cambiarTono({escala:$('escalaCine').value});
+$('soloCine').onclick=()=>cambiarTono({soloEscala:!tonalidad.soloEscala});
+$('tempoCine').onchange=()=>cambiarTono({tempo:+$('tempoCine').value||tonalidad.tempo});
+$('menosNota').onclick=()=>alargarNota(-1);
+$('masNota').onclick=()=>alargarNota(1);
+$('borrarNota').onclick=()=>{if(seleccion&&notas.includes(seleccion))editarMusica(null,()=>notas.splice(notas.indexOf(seleccion),1));};
+$('antesNotas').onclick=()=>buscar((pagina-1)*anchoPagina());
+$('despuesNotas').onclick=()=>buscar((pagina+1)*anchoPagina());
+$('tiempoCine').onclick=e=>{
+  const r=$('tiempoCine').getBoundingClientRect();
+  buscar((pagina+(e.clientX-r.left)/r.width)*anchoPagina());
+};
+$('alturas').onclick=e=>{const b=e.target.closest('button');if(b)probar(+b.dataset.m);};
+let bloquearClic=false;
+$('rejillaCine').onclick=e=>{
+  if(bloquearClic||e.target.closest('button'))return;
+  const r=$('rejillaCine').getBoundingClientRect();
+  const fila=Math.floor((e.clientY-r.top)*alturas.length/r.height);
+  if(fila<0||fila>=alturas.length)return;
+  ancla=alturas[fila];celda=clamp(Math.floor((e.clientX-r.left)*16/r.width),0,15);
+  pintarPuntero();escribirNota(ancla,celda);
+};
+$('rejillaCine').onkeydown=e=>{
+  if(e.target!==$('rejillaCine')||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter'].includes(e.key))return;
+  e.preventDefault();e.stopPropagation();
+  if(e.key==='Enter'){escribirNota(ancla,celda);return;}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight')celda=clamp(celda+(e.key==='ArrowRight'?1:-1),0,15);
+  else{
+    ancla=alturas[clamp(alturas.indexOf(ancla)+(e.key==='ArrowUp'?-1:1),0,alturas.length-1)];
+    centrarNotas(ancla);probar(ancla);
+  }
+  pintarPuntero();
+};
+
 function partitura(){
+  pintarEditor();
   const score=$('score'),panel=$('noteEditor');score.replaceChildren();panel.replaceChildren();
   const fuera=notas.filter(n=>n.t>=total());
   const visibles=notas.filter(n=>n.t<total());
@@ -599,7 +839,7 @@ function partitura(){
   for(const n of visibles){min=Math.min(min,n.m);max=Math.max(max,n.m);}
   for(const n of visibles){
     const descripcion=nombre(n.m)+' · '+n.t.toFixed(2)+' s';
-    const b=boton('',()=>{seleccion=n;buscar(n.t);partitura();});
+    const b=boton('',()=>elegirNota(n)); b.style.background=guia().color(n.m);
     b.setAttribute('aria-label',descripcion);b.title=descripcion;
     b.setAttribute('aria-pressed',n===seleccion);
     Object.assign(b.style,{left:100*n.t/tramo()+'%',width:100*Math.min(n.d,total()-n.t)/tramo()+'%',top:3+51*(max-n.m)/(max-min)+'px'});
@@ -613,17 +853,19 @@ function partitura(){
     const opt=new Option(nombre(n.m)+' · '+n.t.toFixed(2)+' s'+(n.t>=total()?' · fuera':''),i);
     lis.add(opt);if(n===seleccion)opt.selected=true;
   }
-  lis.onchange=()=>{seleccion=lis.value===''?null:notas[+lis.value];if(seleccion)buscar(seleccion.t);partitura();};
+  lis.onchange=()=>{if(lis.value!=='')elegirNota(notas[+lis.value]);else{seleccion=null;partitura();}};
   panel.append(lis);
   if(seleccion&&notas.includes(seleccion)){
     const n=seleccion;
-    function ajustar(key,v){cambio(()=>{n[key]=v;t=n.t;});seleccion=n;partitura();}
+    function ajustar(key,v){cambio(()=>{n[key]=v;t=n.t;});seleccion=n;$('instrument').value=n.inst;partitura();centrarNotas(n.m);}
+    const alturasValidas=guia().filas(24,108,tonalidad.soloEscala);
+    const inferior=alturasValidas.find(m=>m<n.m),superior=alturasValidas.slice().reverse().find(m=>m>n.m);
     const instrumento=document.createElement('select');instrumento.setAttribute('aria-label','Sonido de esta nota');
     for(const i of S.INSTRUMENTOS.filter(i=>i.id!=='bateria'))instrumento.add(new Option(i.nombre,i.id));
     instrumento.value=n.inst;instrumento.onchange=()=>ajustar('inst',instrumento.value);
     panel.append(instrumento,numero('Segundo',n.t,0,total()-.04,v=>ajustar('t',v)),
       numero('Duración',n.d,.04,Math.max(total(),n.d),v=>ajustar('d',v)),
-      boton('Bajar tono',()=>ajustar('m',n.m-1),n.m<=24),boton('Subir tono',()=>ajustar('m',n.m+1),n.m>=108),
+      boton('Bajar tono',()=>ajustar('m',inferior),inferior==null),boton('Subir tono',()=>ajustar('m',superior),superior==null),
       boton('Borrar nota',()=>cambio(()=>notas.splice(notas.indexOf(n),1))));
   }else if(fuera.length)panel.append('Fuera del vídeo · '+fuera.length);
   $('send').disabled=!notas.length||grabando;
@@ -657,25 +899,40 @@ function tecla(label,ms){
 const letras='awsedftgyhujk';
 function teclado(){
   const k=$('keys'),primera=(oct+1)*12;
+  const g=guia(),solo=tonalidad.soloEscala;
   k.replaceChildren();$('chords').replaceChildren();
   $('oct').textContent='Oct. '+oct;
   $('up').disabled=oct===6;$('down').disabled=oct===2;
-  for(const j of [0,2,4,5,7,9,11,12,1,3,6,8,10]){
-    const b=tecla(nombres[j%12],[primera+j]);
+  const pasos=solo?g.filas(primera,primera+12,true).reverse().map(m=>m-primera):[0,2,4,5,7,9,11,12,1,3,6,8,10];
+  k.style.gridTemplateColumns='repeat('+(solo?pasos.length:8)+',1fr)';
+  for(const j of pasos){
+    const b=tecla(g.nombre(primera+j),[primera+j]);
     b.dataset.nota=j;b.title=nombre(primera+j)+' · '+letras[j].toUpperCase();
     b.setAttribute('aria-label',b.title);
-    if([1,3,6,8,10].includes(j)){b.className='black';b.style.left=([0,2,4,5,7,9,11].filter(n=>n<j).length*12.5)+'%';}
+    if(!solo&&[1,3,6,8,10].includes(j)){b.className='black';b.style.left=([0,2,4,5,7,9,11].filter(n=>n<j).length*12.5)+'%';}
+    b.classList.add(g.tipo(primera+j));
     k.appendChild(b);
   }
-  for(const [s,acorde] of [['Do',[0,4,7]],['Sol',[-1,2,7]],['La m',[-3,0,4]],['Fa',[-3,0,5]]]){
-    const b=tecla(s,acorde.map(m=>m+primera));b.setAttribute('aria-label','Acorde de '+s);$('chords').appendChild(b);
+  const sc=g.intervalos;
+  for(const grado of (sc.length===7?[0,4,5,3]:[0,1,2,3])){
+    const ms=[0,2,4].map(k=>g.raiz+sc[(grado+k)%sc.length]+12*Math.floor((grado+k)/sc.length));
+    const base=ms[0], tercera=ms[1]-base, quinta=ms[2]-base;
+    const suf=tercera===3&&quinta===7?' m':quinta===6?' dim':quinta===8?' aum':tercera===4&&quinta===7?'':' · '+(grado+1);
+    const s=g.nombre(base)+suf;
+    const b=tecla(s,ms.map(m=>primera+((m+3)%12)-3));
+    b.setAttribute('aria-label','Acorde de '+s);$('chords').appendChild(b);
   }
 }
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||ocupado||exportando||$('render').open||document.querySelector('.lab-recibo[open]'))return;
   if(e.target.matches('input,select,textarea'))return;
   const i=letras.indexOf(e.key.toLowerCase());
-  if(i>=0)tocar(e.code,[(oct+1)*12+i],$('keys').querySelector('[data-nota="'+i+'"]'));
+  if(i>=0){
+    const base=(oct+1)*12;
+    const m=tonalidad.soloEscala?guia().filas(base,base+12,true).reverse().reduce((a,b)=>Math.abs(a-base-i)<=Math.abs(b-base-i)?a:b):base+i;
+    const tecla=$('keys').querySelector('[data-nota="'+(m-base)+'"]');
+    if(tecla)tocar(e.code,[m],tecla);
+  }
   if(e.code==='Space'&&!e.target.matches('button')){e.preventDefault();$('play').click();}
 });
 document.addEventListener('keyup',e=>soltar(e.code));
@@ -1034,7 +1291,7 @@ $('cancel').onclick=()=>{if(exportando)parar();$('render').close();};
 $('render').oncancel=()=>{if(exportando)parar();};
 $('export').onclick=renderizar;
 $('play').onclick=()=>play?parar():empezar();
-$('record').onclick=()=>{if(grabando)parar();else{parar();empezar(true);}};
+$('record').onclick=()=>{if(grabando){parar();modoEditor(true);}else{parar();modoEditor(false);empezar(true);}};
 $('rewind').onclick=()=>buscar(0);
 $('seek').oninput=e=>{buscar(+e.target.value);seguir(t);};
 $('score').onclick=e=>{
@@ -1044,20 +1301,20 @@ $('score').onclick=e=>{
 };
 $('undo').onclick=()=>{
   if(!pila.length)return;
-  parar();({clips,notas,pistas,silencioVideo,indice,t,formato,referencia}=pila.pop());seleccion=null;actualizar();guardar();limpiarMedios();
+  parar();({clips,notas,pistas,silencioVideo,indice,t,formato,referencia,tonalidad}=pila.pop());recuperarTono(tonalidad);seleccion=null;actualizar();guardar();limpiarMedios();
 };
 $('reset').onclick=()=>{
   parar();
   if(!confirm('¿Empezar un montaje nuevo? Se sustituirá el borrador de este navegador. Puedes deshacerlo mientras sigas aquí.'))return;
-  cambio(()=>{clips=[];notas=[];t=0;indice=0;pistas=[];silencioVideo=false;});
+  cambio(()=>{clips=[];notas=[];t=0;indice=0;pistas=[];silencioVideo=false;recuperarTono();});
 };
 $('capture').onclick=()=>$('camera').click();
 $('add').onclick=()=>$('files').click();
 for(const id of ['camera','files'])$(id).onchange=e=>{const files=Array.from(e.target.files);e.target.value='';agregar(files);};
-$('down').onclick=()=>{oct--;teclado();};$('up').onclick=()=>{oct++;teclado();};
+$('down').onclick=()=>{oct--;teclado();centrarNotas();};$('up').onclick=()=>{oct++;teclado();centrarNotas();};
 for(const i of S.INSTRUMENTOS.filter(i=>i.id!=='bateria'))$('instrument').add(new Option(i.nombre,i.id));
 $('instrument').value='cuerdas';
-$('instrument').onchange=()=>{if($('instrument').value==='cello')oct=3;else if($('instrument').value==='violin')oct=4;teclado();};
+$('instrument').onchange=()=>elegirInstrumento(instrumentoActual());
 for(const k of ['notesVol','baseVol','original'])$(k).oninput=()=>{nivel();actualizarSilencios();guardar();};
 $('loadBase').onclick=()=>$('music').click();
 $('music').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';if(files.length)importar(files);};
@@ -1068,10 +1325,10 @@ $('fromApps').onclick=()=>{
 };
 $('send').onclick=()=>{
   parar();
-  if(notas.length)E.enviar({tipo:'notas',origen:'Cine',notas});
+  if(notas.length)E.enviar({tipo:'notas',origen:'Cine',notas,...tonalidad});
 };
 async function restaurar(){
-  bloquear(true);teclado();pendientes();actualizar();
+  bloquear(true);recuperarTono();pendientes();actualizar();
   try{
     const p=await E.datos('proyecto');
     if(!p){$('saveState').textContent='Tu montaje se guardará en este navegador.';return;}
@@ -1080,6 +1337,8 @@ async function restaurar(){
     for(const c of p.clips)lista.push({medio:await leerClip(c.file),ini:c.ini,fin:c.fin,
       vel:clamp(c.vel||1,.25,4),zoom:clamp(c.zoom||1,.25,6),x:c.x||0,y:c.y||0,mudo:!!c.mudo});
     clips=lista;notas=p.notas;
+    recuperarTono(p.tonalidad);
+    if(notas.length&&S.INSTRUMENTOS.some(i=>i.id===notas[0].inst))$('instrument').value=notas[0].inst;
     formato=Object.hasOwn(formatos,p.formato)?p.formato:orientacion(clips[0]);
     ['original','notesVol','baseVol'].forEach((k,i)=>$(k).value=p.niveles[i]);
     silencioVideo=!!p.silencioVideo;
@@ -1090,7 +1349,7 @@ async function restaurar(){
     $('saveState').textContent='Borrador recuperado en este navegador';
   }catch{
     $('saveState').textContent='No se pudo recuperar el borrador. Comprueba los permisos del navegador.';
-  }finally{bloquear(false);actualizar();}
+  }finally{bloquear(false);actualizar();centrarNotas(notas.find(n=>n.inst===instrumentoActual()&&visible(n.m))?.m);}
 }
 restaurar();
 })();

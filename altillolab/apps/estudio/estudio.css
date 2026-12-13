@@ -325,3 +325,47 @@ select.idea{border-color:#595b60;padding:6px 10px;background:#27292d}
   .rollo-nombres{width:78px}
   .tocar-cab .mini-mandos{flex-wrap:wrap}
 }
+
+/* Tonalidad y notas del editor */
+.guia-tonal{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.guia-tonal span{flex:1 0 auto;min-width:31px;padding:4px 7px;background:#1e403a;border:1px solid #386a5e;border-radius:7px;text-align:center;color:#99efd7;font-size:.86rem;font-weight:650;line-height:1.3}
+.guia-tonal .raiz{background:#49381a;color:#ffda7d;border-color:#967630}
+.tono-rollo[hidden]{display:none}
+.tono-rollo{order:4;display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%}
+.tono-rollo select{padding-inline:7px;min-width:0;max-width:14em}
+.tono-rollo .palanca{white-space:nowrap}
+#rOcultas{color:#ffb6a8;font-size:.85rem}
+#rOcultas:empty{display:none}
+#rolloTitulo{margin-right:auto}
+#rolloCerrar{flex:none}
+#rolloMandos{order:3;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;gap:6px}
+#rolloMandos>*{flex:none;min-height:34px;font-size:.85rem}
+#rolloMandos [hidden]{display:none}
+#rolloNombres div{font-weight:650;border-left:3px solid transparent}
+#rolloNombres .diatonica{color:#a7f4df;background:#25403b;border-color:#65c7ad}
+#rolloNombres .raiz{color:#ffda7d;background:#4b3b20;border-color:#ffcb54}
+#rolloNombres .ajena{background:#1b1b1d;color:#bbbcc2}
+#rolloNombres div:hover{filter:brightness(1.35)}
+.rollo-lienzo .banda.diatonica{background:#54e4b711}
+.rollo-lienzo .banda.raiz{background:#ffcb5428}
+.rollo-lienzo .nota.diatonica,.rollo-lienzo .nota.raiz,.rollo-lienzo .nota.ajena{border-radius:4px;box-shadow:none;border:1px solid #12161980;background:#7be2c6}
+.rollo-lienzo .nota.raiz{background:#ffcb54}
+.rollo-lienzo .nota.ajena{background:#ffa493}
+.rollo-lienzo .nota.sel{outline:2px solid white;outline-offset:-1px}
+.tecla.diatonica{background:#b4eadb;color:#112620}
+.tecla.raiz{background:#ffcf6a;color:#341f04}
+.tecla.negra.diatonica{background:#195345;color:#e2fff7;box-shadow:inset 0 -5px #7be2c6}
+.tecla.negra.raiz{background:#704d17;color:white;box-shadow:inset 0 -5px #ffcb54}
+.tecla.ajena{filter:brightness(.72)}
+.tecla:has(b){flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;min-width:0}
+.tecla b{font:650 clamp(.65rem,1.8vw,.9rem) var(--ui)}
+.teclado .tecla.pulsada{background:#f5634a;color:white}
+@media(max-width:680px){
+  .tono-rollo{gap:5px}
+  .tono-rollo select,.tono-rollo .palanca{min-height:34px;height:34px;font-size:.82rem;padding:4px 6px}
+  #rEscala{flex:1}
+  .tono-rollo .guia-tonal{flex:1 0 100%}
+  .guia-tonal span{padding:3px 4px;min-width:24px}
+  #rollo .rollo-cab{gap:6px}
+  #rolloNombres{width:63px}
+}

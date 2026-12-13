@@ -191,5 +191,48 @@ function contexto(){
   return comun;
 }
 
-window.LabSonido = {hz, INSTRUMENTOS, PIEZAS, PIEZA_POR_MIDI, voz, nota, golpe, clic, wav, wavDeBuffer, contexto};
+/* La misma guía tonal para los dos editores. Cada fila conserva su número MIDI. */
+const NOTAS = ['Do','Do♯','Re','Mi♭','Mi','Fa','Fa♯','Sol','La♭','La','Si♭','Si'];
+const ESCALAS = [
+  {id:'mayor', nombre:'Mayor', s:[0,2,4,5,7,9,11]}, {id:'menor', nombre:'Menor', s:[0,2,3,5,7,8,10]},
+  {id:'dorica', nombre:'Dórica', s:[0,2,3,5,7,9,10]}, {id:'frigia', nombre:'Frigia', s:[0,1,3,5,7,8,10]},
+  {id:'fdom', nombre:'Flamenca (frigia mayor)', s:[0,1,4,5,7,8,10]}, {id:'mixolidia', nombre:'Mixolidia', s:[0,2,4,5,7,9,10]},
+  {id:'lidia', nombre:'Lidia', s:[0,2,4,6,7,9,11]}, {id:'armonica', nombre:'Menor armónica', s:[0,2,3,5,7,8,11]},
+  {id:'pmay', nombre:'Pentatónica mayor', s:[0,2,4,7,9]}, {id:'pmen', nombre:'Pentatónica menor', s:[0,3,5,7,10]},
+  {id:'blues', nombre:'Blues', s:[0,3,5,6,7,10]}
+];
+const naturales=[0,2,4,5,7,9,11], cacheEscalas=new Map();
+function escalaMusical(tonica,id){
+  const e=ESCALAS.find(x=>x.id===id)||ESCALAS[0];
+  const raiz=Number.isInteger(tonica)&&tonica>=0&&tonica<12?tonica:0;
+  const clave=raiz+':'+e.id;
+  if(cacheEscalas.has(clave))return cacheEscalas.get(clave);
+  const pcs=e.s.map(i=>(i+raiz)%12), conjunto=new Set(pcs);
+  const primera=naturales.findIndex(n=>NOTAS[n]===NOTAS[raiz].replace(/[♯♭]/,''));
+  const grados=({pmay:[0,1,2,4,5],pmen:[0,2,3,4,6],blues:[0,2,3,4,4,6]})[e.id]||[0,1,2,3,4,5,6];
+  const etiquetas=NOTAS.slice(), alteraciones=Array(12).fill(0);
+  pcs.forEach((pc,i)=>{
+    const natural=naturales[(primera+grados[i])%7];
+    const d=(pc-natural+18)%12-6;
+    etiquetas[pc]=NOTAS[natural]+(d<0?'♭':'♯').repeat(Math.abs(d));
+    alteraciones[pc]=d;
+  });
+  const tipo=m=>m%12===raiz?'raiz':conjunto.has(m%12)?'diatonica':'ajena';
+  const nombre=(m,oct=false)=>etiquetas[m%12]+(oct?Math.floor((m-alteraciones[m%12])/12)-1:'');
+  function filas(min,max,solo){
+    const r=[];
+    for(let m=max;m>=min;m--)if(!solo||conjunto.has(m%12))r.push(m);
+    return r;
+  }
+  function cercana(m){
+    for(let i=0;i<12;i++)for(const p of [m-i,m+i])if(p>=0&&p<=127&&conjunto.has(p%12))return p;
+    return m;
+  }
+  const colores={raiz:'#ffcb54',diatonica:'#7be2c6',ajena:'#ffa493'};
+  const guia=pcs.map((pc,j)=>'<span class="'+tipo(pc)+'" title="'+(j?'Grado '+(j+1):'Tónica')+'">'+nombre(pc)+'</span>').join('');
+  const modelo={raiz,id:e.id,intervalos:e.s,pcs,conjunto,tipo,nombre,filas,cercana,guia,color:m=>colores[tipo(m)]};
+  cacheEscalas.set(clave,modelo);
+  return modelo;
+}
+window.LabSonido = {hz, INSTRUMENTOS, PIEZAS, PIEZA_POR_MIDI, voz, nota, golpe, clic, wav, wavDeBuffer, contexto, escalas:{notas:NOTAS, tipos:ESCALAS, crear:escalaMusical}};
 })();

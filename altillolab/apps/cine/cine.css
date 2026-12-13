@@ -202,3 +202,87 @@ progress{width:100%;margin-bottom:14px;accent-color:var(--aqua)}
  #badge{font-size:.77rem;top:8px;left:8px}
 }
 @media(max-height:590px){.viewer{position:static}#screen{height:43vh}}
+
+/* Estudio de la banda sonora */
+.guia-tonal{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.guia-tonal span{flex:1 0 auto;min-width:31px;padding:4px 7px;background:#1e403a;border:1px solid #386a5e;border-radius:7px;text-align:center;color:#99efd7;font-size:.86rem;font-weight:650;line-height:1.3}
+.guia-tonal .raiz{background:#49381a;color:#ffda7d;border-color:#967630}
+@media(min-width:931px){
+  .desk{grid-template-columns:minmax(0,1.22fr) minmax(410px,1fr);align-items:start}
+  .viewer{position:sticky;top:10px}
+  .screen{min-height:min(36vw,51vh)}
+}
+.music{gap:9px;justify-content:flex-start;--fila:22px;--nombre:59px}
+.music button,.music select,.pulso-cine input{font-size:.89rem;min-height:36px;border-radius:8px;padding:.47em .7em;min-width:0}
+.music .range button{font-size:1.13rem;padding:0}
+.modo-musica{display:grid;grid-template-columns:1fr 1fr;padding:3px;gap:3px;border-radius:11px;background:#14171d}
+.modo-musica button{border:0;background:transparent;color:var(--muted)}
+.modo-musica button[aria-pressed=true]{background:#39424d;color:white;box-shadow:0 1px 5px #0004}
+.tono-cine,.pulso-cine,#edicionNota{display:flex;align-items:center;gap:7px}
+.tono-cine #escalaCine,.pulso-cine select{flex:1}
+#soloCine{white-space:nowrap;flex:none}
+#soloCine[aria-pressed=true]{background:#7be2c6;border-color:transparent;color:#13221e}
+.pulso-cine{margin-bottom:7px}
+.pulso-cine label{display:flex;align-items:center;gap:5px;font-size:.86rem;color:#cbd2d9}
+.pulso-cine input{width:63px;color:white;background:#14171d;border:1px solid #474e59;padding:5px;font-variant-numeric:tabular-nums}
+.pulso-cine button{width:36px;font-size:1.35rem;padding:0}
+#vistaMusical{height:clamp(211px,32vh,298px);overflow-y:auto;overflow-x:hidden;position:relative;background:#14171d;border:1px solid #424852;border-radius:10px;overscroll-behavior:contain;scrollbar-color:#606771 #14171d;scrollbar-width:thin}
+.filaTiempo,.cuerpoNotas{display:grid;grid-template-columns:var(--nombre) minmax(0,1fr)}
+.filaTiempo{position:sticky;top:0;z-index:4;height:28px;background:#303642;border-bottom:1px solid #4d5360;color:#dde2ea}
+#compases{font-size:.79rem;line-height:28px;text-align:center;color:#ffda7d}
+#tiempoCine{display:grid;grid-template-columns:repeat(4,1fr);cursor:pointer}
+#tiempoCine span{font-size:.77rem;line-height:28px;font-variant-numeric:tabular-nums;padding-left:4px;border-left:1px solid #59616c;white-space:nowrap}
+#alturas button,#fondoNotas>div{height:var(--fila);min-height:0;border:0;border-bottom:1px solid #ffffff0f;border-radius:0}
+#alturas button{display:block;width:100%;padding:0 0 0 7px;text-align:left;font-size:.81rem;border-left:3px solid transparent;background:#1a1d23;color:#b8c0cf}
+#alturas .raiz{color:#ffda7d;background:#4b3b20;border-color:#ffcb54}
+#alturas .diatonica{color:#a7f4df;background:#25403b;border-color:#65c7ad}
+#alturas button:hover{filter:brightness(1.3)}
+#rejillaCine{position:relative;cursor:crosshair;isolation:isolate;outline-offset:-2px;user-select:none;touch-action:pan-y}
+#fondoNotas .diatonica{background:#54e4b714}
+#fondoNotas .raiz{background:#ffcb5428}
+#fondoNotas{background:linear-gradient(90deg,#ffffff42 1px,transparent 1px) 0 0/50% 100%,linear-gradient(90deg,#ffffff20 1px,transparent 1px) 0 0/12.5% 100%,linear-gradient(90deg,#ffffff0e 1px,transparent 1px) 0 0/6.25% 100%}
+#eventosCine,#cursorCine,#punteroNota,#rejillaCine:after{position:absolute;inset:0;pointer-events:none}
+#eventosCine{overflow:hidden}
+#rejillaCine:after{content:'';left:var(--limite);background:repeating-linear-gradient(135deg,#17191eda 0 5px,#222732eb 5px 10px);cursor:default}
+#cursorCine{z-index:3;right:auto;width:2px;background:#fff9e9;box-shadow:0 0 6px #fff8}
+#punteroNota{display:none;width:6.25%;height:var(--fila);outline:2px solid white;outline-offset:-2px}
+#rejillaCine:focus-visible #punteroNota{display:block}
+#eventosCine .evento{position:absolute;pointer-events:auto;min-width:7px;min-height:0;height:calc(var(--fila) - 2px);margin-top:1px;cursor:grab;overflow:hidden;border:0;border-radius:4px;box-shadow:inset 0 0 0 1px #0004;background:#ffa493;color:#142222;text-align:left;font-size:.72rem;white-space:nowrap;padding:0 0 0 3px;touch-action:none}
+#eventosCine .diatonica{background:#7be2c6}
+#eventosCine .raiz{background:#ffcb54}
+#eventosCine .evento[aria-pressed=true]{outline:2px solid white;outline-offset:-2px;z-index:1}
+#eventosCine .evento:after{content:'';position:absolute;right:0;top:4px;bottom:4px;width:min(38%,11px);background:linear-gradient(90deg,transparent 45%,#13252477 45% 65%,transparent 65%);cursor:ew-resize}
+#edicionNota{margin-top:7px}
+#detalleNota{margin-right:auto;color:#f5eede}
+#edicionNota button{min-width:35px}
+#borrarNota{color:#ffb6a8}
+#ocultasCine{display:block;color:#ffb6a8;margin-top:5px}
+#ocultasCine:empty,#pistasCine:empty{display:none}
+#pistasCine{display:grid;gap:4px;max-height:102px;overflow:auto;margin-top:7px}
+#pistasCine button{display:grid;grid-template-columns:minmax(66px,28%) minmax(0,1fr);padding:3px 6px;min-height:30px;text-align:left;align-items:center;font-size:.78rem;color:#d4d8de;background:#191d24}
+#pistasCine button[aria-pressed=true]{border-color:#78cdbd;background:#1c3535;color:#b1f3df}
+#pistasCine span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pistasCine span+span{position:relative;height:18px;border-left:1px solid #ffffff32;background:linear-gradient(90deg,#ffffff13 1px,transparent 1px) 0 0/12.5% 100%}
+#pistasCine i{height:4px;min-width:2px;border-radius:1px;position:absolute}
+#guide{font-size:.88rem}
+#tecladoDirecto .keys button{display:flex;padding:.5rem 0}
+#keys .diatonica{background:#b4eadb;color:#132621}
+#keys .raiz{background:#ffcf6a;color:#341f04}
+#keys .black.diatonica{background:#195345;color:#e2fff7;border-bottom-color:#7be2c6}
+#keys .black.raiz{background:#704d17;color:white;border-bottom-color:#ffcb54}
+#keys .ajena{filter:brightness(.7)}
+#keys button.on{background:#ff8169;color:#221817}
+#chords{margin-top:8px}
+@media(max-width:600px){
+  .music{--fila:27px;--nombre:52px;gap:7px}
+  .music button,.music select{padding-inline:7px;font-size:.83rem}
+  #vistaMusical{height:clamp(188px,29vh,239px)}
+  .pulso-cine,.tono-cine{gap:4px}
+  .pulso-cine label{gap:3px;font-size:.77rem}
+  .pulso-cine input{width:49px}
+  .guia-tonal span{padding:3px;min-width:23px}
+  #tiempoCine span{font-size:.7rem;padding-left:2px}
+  #record{font-size:.8rem}
+  #composer{font-size:1.1rem}
+  #keys button{font-size:.78rem}
+}

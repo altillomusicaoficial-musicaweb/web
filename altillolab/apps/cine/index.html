@@ -6,7 +6,7 @@
 <meta name="description" content="Monta los vídeos de tu móvil y toca una banda sonora mientras los ves. Un taller de AltilloLAB.">
 <title>Cine · AltilloLAB</title>
 <link rel="stylesheet" href="../marca.css">
-<link rel="stylesheet" href="cine.css">
+<link rel="stylesheet" href="cine.css?v=escala1">
 </head>
 <body>
 <header class="lab-bar"><div class="wrap">
@@ -52,13 +52,51 @@
     </section>
     <section class="music panel" aria-labelledby="composer">
       <div class="row between"><h2 id="composer">Banda sonora</h2><button id="record" aria-pressed="false"><i></i> Grabar notas</button></div>
-      <p id="guide">Pulsa «Grabar notas» y toca mientras ves la escena. Vuelve a grabar para sumar otra capa.</p>
+      <div class="modo-musica" role="group" aria-label="Componer la banda sonora">
+        <button id="verEditor" aria-pressed="true" aria-controls="editorMusical">Estudio</button>
+        <button id="verTeclado" aria-pressed="false" aria-controls="tecladoDirecto">Teclado</button>
+      </div>
       <div class="row controls">
         <select id="instrument" aria-label="Instrumento"></select>
         <div class="row range" aria-label="Octava"><button id="down" aria-label="Bajar octava">−</button><span id="oct">Oct. 4</span><button id="up" aria-label="Subir octava">+</button></div>
       </div>
-      <div class="keys" id="keys" aria-label="Teclado musical"></div>
-      <div class="chords" id="chords" aria-label="Acordes"></div>
+      <div class="tono-cine">
+        <select id="tonicaCine" aria-label="Tónica" title="Tónica"></select>
+        <select id="escalaCine" aria-label="Escala" title="Escala"></select>
+        <button id="soloCine" aria-pressed="false" title="Ocultar las demás filas sin borrar ni silenciar notas">Solo escala</button>
+      </div>
+      <div class="guia-tonal" id="notasEscala" aria-label="Notas de la escala"></div>
+      <div id="editorMusical" aria-label="Estudio de la banda sonora">
+        <div class="pulso-cine">
+          <label>Tempo <input id="tempoCine" type="number" value="96" min="40" max="240" step="1" title="Ajusta la rejilla sin mover las notas del vídeo"></label>
+          <select id="durCine" aria-label="Duración de la nota nueva">
+            <option value=".5">½ pulso</option><option value="1" selected>1 pulso</option>
+            <option value="2">2 pulsos</option><option value="4">4 pulsos</option>
+          </select>
+          <button id="antesNotas" aria-label="Dos compases antes" title="Dos compases antes">‹</button>
+          <button id="despuesNotas" aria-label="Dos compases después" title="Dos compases después">›</button>
+        </div>
+        <div id="vistaMusical">
+          <div class="filaTiempo"><output id="compases"></output><div id="tiempoCine" title="Toca la regla para ir a ese momento"></div></div>
+          <div class="cuerpoNotas">
+            <div id="alturas"></div>
+            <div id="rejillaCine" tabindex="0" role="group" aria-label="Escribir notas. Usa las flechas para elegir y pulsa Intro para escribir.">
+              <div id="fondoNotas"></div><div id="eventosCine"></div><i id="punteroNota"></i><i id="cursorCine"></i>
+            </div>
+          </div>
+        </div>
+        <div id="pistasCine" aria-label="Pistas por instrumento"></div>
+        <div id="edicionNota" hidden><output id="detalleNota"></output>
+          <button id="menosNota" aria-label="Acortar nota">−</button><button id="masNota" aria-label="Alargar nota">+</button>
+          <button id="borrarNota">Borrar</button>
+        </div>
+        <small id="ocultasCine" role="status"></small>
+      </div>
+      <div id="tecladoDirecto" hidden>
+        <div class="keys" id="keys" aria-label="Teclado musical"></div>
+        <div class="chords" id="chords" aria-label="Acordes"></div>
+      </div>
+      <p id="guide"></p>
       <div class="row mix">
         <label>Notas<input type="range" id="notesVol" min="0" max="1" value=".82" step=".01"></label>
         <label>Pistas añadidas<input type="range" id="baseVol" min="0" max="1" value=".7" step=".01"></label>
@@ -142,10 +180,10 @@
   <div class="row"><a class="main" id="download" hidden>Guardar vídeo</a><button id="cancel">Cancelar</button></div>
 </dialog>
 <div id="toast" role="status" hidden></div>
-<script src="../lab-sonido.js"></script>
+<script src="../lab-sonido.js?v=escala1"></script>
 <script src="../lab-envios.js"></script>
 <script src="paisaje.js"></script>
-<script src="cine.js"></script>
+<script src="cine.js?v=escala1"></script>
 <script src="../lab-camino.js" defer></script>
 </body>
 </html>
