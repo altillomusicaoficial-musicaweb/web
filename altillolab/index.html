@@ -396,6 +396,8 @@ dialog.precios::backdrop{background:rgba(23,20,15,.72)}
 .solo-online h3{font-size:clamp(1.7rem,4vw,2.3rem);color:var(--tomate);margin-top:4px}
 .solo-online p{font-size:.88rem;margin-top:4px}
 .solo-online .label{font-size:.7rem;margin:0}
+.solo-online .incluye{margin:8px 0 0;padding-left:1.1em;font-size:.88rem}
+.solo-online .incluye li{margin-top:3px}
 .solo-online .cifra{font:400 clamp(2.2rem,5vw,2.9rem)/1 var(--display);white-space:nowrap;text-align:right}
 .solo-online .cifra small{display:block;font:700 .66rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-top:6px}
 @media (max-width:540px){ .solo-online{grid-template-columns:1fr} .solo-online .cifra{text-align:left} }
@@ -958,8 +960,14 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-1.5deg);box-shadow:6px 6px 0
     </div>
     <p class="iva">Precios presenciales con el IVA incluido (600 € + 21 % de IVA). Diez sesiones de 3 horas, muestra final y acceso a grabaciones, materiales y apps del lab.</p>
     <div class="solo-online">
-      <div><p class="label">¿No puedes venir los miércoles?</p><h3 class="display">Solo online</h3><p>Acceso a la plataforma del lab: los vídeos de las sesiones, los materiales y las apps, para seguirlo a tu ritmo desde casa.</p></div>
-      <p class="cifra">120 €<small>IVA incluido · un pago</small></p>
+      <div><p class="label">¿No puedes venir los miércoles?</p><h3 class="display">Solo online</h3>
+        <ul class="incluye">
+          <li>Acceso a los recursos del lab: vídeos de las sesiones y materiales.</li>
+          <li>Las apps del laboratorio, sin fecha de caducidad.</li>
+          <li>Un coloquio personal con Ariana y David una vez al mes, durante los 3 meses del curso.</li>
+          <li>Los vídeos siguen disponibles 6 meses más después del curso.</li>
+        </ul></div>
+      <p class="cifra">181,50 €<small>150 € + IVA · un pago</small></p>
     </div>
     <ul class="descuentos">
       <li id="pronto-pago"><b>−10 %</b><span>si te inscribes antes del 31 de diciembre.</span></li>
@@ -971,7 +979,7 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-1.5deg);box-shadow:6px 6px 0
       <h3>Escríbenos aquí mismo</h3>
       <div class="fila">
         <label>Tu nombre<input name="nombre" autocomplete="name" required></label>
-        <label>Qué opción te interesa<select name="pago"><option>Un pago (726 €)</option><option>Dos pagos (2 × 363 €)</option><option>Cada mes (3 × 242 €)</option><option>Solo online (120 €)</option><option>Aún no lo sé</option></select></label>
+        <label>Qué opción te interesa<select name="pago"><option>Un pago (726 €)</option><option>Dos pagos (2 × 363 €)</option><option>Cada mes (3 × 242 €)</option><option>Solo online (181,50 €)</option><option>Aún no lo sé</option></select></label>
       </div>
       <label>Qué haces o qué te gustaría preguntarnos<textarea name="msg" placeholder="Toco la guitarra, escribo letras, me interesa la producción..."></textarea></label>
       <div class="acc">
