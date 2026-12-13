@@ -390,6 +390,15 @@ dialog.precios::backdrop{background:rgba(23,20,15,.72)}
 .opcion p{font-size:.85rem;margin-top:6px}
 .opcion .sello-o{position:absolute;top:-11px;right:10px;background:var(--mostaza);font:700 .66rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 7px;transform:rotate(3deg)}
 .precios .iva{font-size:.82rem;margin-top:12px}
+.precios .modo-t{margin-top:20px;font-size:.72rem}
+.precios .modo-t + .opciones{margin-top:14px}
+.solo-online{margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 22px;align-items:center;border:1.5px dashed var(--tinta);padding:16px 18px;background:var(--crema-2,#e4dbc3);transform:rotate(.4deg)}
+.solo-online h3{font-size:clamp(1.7rem,4vw,2.3rem);color:var(--tomate);margin-top:4px}
+.solo-online p{font-size:.88rem;margin-top:4px}
+.solo-online .label{font-size:.7rem;margin:0}
+.solo-online .cifra{font:400 clamp(2.2rem,5vw,2.9rem)/1 var(--display);white-space:nowrap;text-align:right}
+.solo-online .cifra small{display:block;font:700 .66rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-top:6px}
+@media (max-width:540px){ .solo-online{grid-template-columns:1fr} .solo-online .cifra{text-align:left} }
 .descuentos{list-style:none;padding:0;margin-top:18px;border-top:1.5px solid var(--tinta)}
 .descuentos li{display:flex;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px dotted var(--linea);font-size:.92rem}
 .descuentos b{font:400 1.35rem/1 var(--display);color:var(--tomate);min-width:3.4em}
@@ -941,12 +950,17 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-1.5deg);box-shadow:6px 6px 0
     <p class="label" style="display:flex;gap:10px;align-items:center"><span class="damero"></span>Laboratorio Altillo · 13 ene a 17 mar 2027</p>
     <h2 class="display" id="precios-t">Inscríbete</h2>
     <p class="script sub">Precios claros. Elige cómo pagar y escríbenos.</p>
+    <p class="modo-t label">Presencial · miércoles de 18 a 21 h en Chulona Mía + todo el material online</p>
     <div class="opciones">
       <div class="opcion"><span class="sello-o">La más fácil</span><span class="k">Un pago</span><p class="cifra">726 €</p><p>Todo el curso de una vez.</p></div>
       <div class="opcion"><span class="k">Dos pagos</span><p class="cifra">2 × 363 €</p><p>Sin intereses.</p></div>
       <div class="opcion"><span class="k">Cada mes</span><p class="cifra">3 × 242 €</p><p>Enero, febrero y marzo, financiado con nosotros.</p></div>
     </div>
-    <p class="iva">Todos los precios llevan el IVA incluido (600 € + 21 % de IVA). Diez sesiones de 3 horas, muestra final y acceso a grabaciones, materiales y apps del lab.</p>
+    <p class="iva">Precios presenciales con el IVA incluido (600 € + 21 % de IVA). Diez sesiones de 3 horas, muestra final y acceso a grabaciones, materiales y apps del lab.</p>
+    <div class="solo-online">
+      <div><p class="label">¿No puedes venir los miércoles?</p><h3 class="display">Solo online</h3><p>Acceso a la plataforma del lab: los vídeos de las sesiones, los materiales y las apps, para seguirlo a tu ritmo desde casa.</p></div>
+      <p class="cifra">120 €<small>IVA incluido · un pago</small></p>
+    </div>
     <ul class="descuentos">
       <li id="pronto-pago"><b>−10 %</b><span>si te inscribes antes del 31 de diciembre.</span></li>
       <li><b>−10 %</b><span>por cada persona que traigas, hasta 4.</span></li>
@@ -957,7 +971,7 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-1.5deg);box-shadow:6px 6px 0
       <h3>Escríbenos aquí mismo</h3>
       <div class="fila">
         <label>Tu nombre<input name="nombre" autocomplete="name" required></label>
-        <label>Cómo pagarías<select name="pago"><option>Un pago (726 €)</option><option>Dos pagos (2 × 363 €)</option><option>Cada mes (3 × 242 €)</option><option>Aún no lo sé</option></select></label>
+        <label>Qué opción te interesa<select name="pago"><option>Un pago (726 €)</option><option>Dos pagos (2 × 363 €)</option><option>Cada mes (3 × 242 €)</option><option>Solo online (120 €)</option><option>Aún no lo sé</option></select></label>
       </div>
       <label>Qué haces o qué te gustaría preguntarnos<textarea name="msg" placeholder="Toco la guitarra, escribo letras, me interesa la producción..."></textarea></label>
       <div class="acc">
