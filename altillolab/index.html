@@ -363,6 +363,49 @@ footer a{color:var(--mostaza)}
 .js .rv{transform:translateY(18px) rotate(var(--rg,-2deg)) scale(.96);transform-origin:left center;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
 .js .rv.in{transform:none}
 
+
+/* inscríbete: botón destacado + ventana de precios */
+.nav-cta{display:inline-flex!important;align-items:center;gap:.5em;background:var(--tomate);color:#fff4e4!important;border:1.5px solid var(--tinta)!important;box-shadow:4px 4px 0 var(--tinta);padding:11px 16px!important;font-weight:700;transform:rotate(-2deg);animation:llama 3.2s ease-in-out infinite;transition:transform .2s, box-shadow .2s}
+.nav-cta:hover{transform:rotate(0) translate(-2px,-2px);box-shadow:6px 6px 0 var(--tinta);color:#fff4e4!important}
+.nav-cta::after{content:"€";display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--mostaza);color:var(--tinta);font-size:.8em}
+.nav li:last-child::before{display:none}
+@keyframes llama{0%,86%,100%{transform:rotate(-2deg)}89%{transform:rotate(3deg) scale(1.06)}92%{transform:rotate(-4deg) scale(1.06)}95%{transform:rotate(1deg)}}
+.btn.grande{font-size:1.05rem;padding:1.05em 1.8em;box-shadow:6px 6px 0 var(--tinta)}
+.btn.grande:hover{box-shadow:3px 3px 0 var(--tinta)}
+dialog.precios{width:min(820px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1.5px solid var(--tinta);background:var(--crema);color:var(--tinta);box-shadow:10px 10px 0 var(--tomate);overflow:auto;overscroll-behavior:contain}
+dialog.precios[open]{animation:sube .45s cubic-bezier(.2,.7,.2,1)}
+dialog.precios::backdrop{background:rgba(23,20,15,.72)}
+@keyframes sube{from{opacity:0;transform:translateY(40px) rotate(-1.5deg)}to{opacity:1;transform:none}}
+.precios .dentro{padding:clamp(20px,4vw,40px);position:relative}
+.precios .cerrar{position:absolute;top:12px;right:12px;width:44px;height:44px;border:1.5px solid var(--tinta);background:var(--crema);font:400 1.6rem/1 var(--display);cursor:pointer}
+.precios .cerrar:hover{background:var(--tinta);color:var(--crema)}
+.precios h2{font-size:clamp(3rem,10vw,5.6rem);color:var(--tomate);line-height:.9}
+.precios .sub{font-size:clamp(1.3rem,2.6vw,1.9rem);margin-top:4px}
+.opciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-top:22px}
+.opcion{background:var(--papel,#f4eedd);border:1.5px solid var(--tinta);padding:16px;position:relative}
+.opcion:nth-child(1){transform:rotate(-1deg);box-shadow:5px 5px 0 var(--tinta)} .opcion:nth-child(2){transform:rotate(.8deg)} .opcion:nth-child(3){transform:rotate(-.4deg)}
+.opcion .k{font:700 .72rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--tomate)}
+.opcion .cifra{font:400 clamp(2.4rem,6vw,3.2rem)/1 var(--display);margin-top:8px;white-space:nowrap}
+.opcion .cifra small{font-size:.45em}
+.opcion p{font-size:.85rem;margin-top:6px}
+.opcion .sello-o{position:absolute;top:-11px;right:10px;background:var(--mostaza);font:700 .66rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 7px;transform:rotate(3deg)}
+.precios .iva{font-size:.82rem;margin-top:12px}
+.descuentos{list-style:none;padding:0;margin-top:18px;border-top:1.5px solid var(--tinta)}
+.descuentos li{display:flex;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px dotted var(--linea);font-size:.92rem}
+.descuentos b{font:400 1.35rem/1 var(--display);color:var(--tomate);min-width:3.4em}
+.escribe{margin-top:26px;background:var(--tinta);color:var(--crema);padding:clamp(16px,3vw,26px);display:grid;gap:12px}
+.escribe h3{font:400 clamp(1.8rem,4vw,2.4rem)/1 var(--display);text-transform:uppercase;color:var(--mostaza)}
+.escribe label{font:700 .72rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;display:grid;gap:7px}
+.escribe input,.escribe select,.escribe textarea{font:400 1rem/1.4 var(--mono);padding:11px 12px;border:1.5px solid var(--crema);background:var(--crema);color:var(--tinta);border-radius:0;width:100%}
+.escribe textarea{min-height:80px;resize:vertical}
+.escribe .fila{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.escribe .acc{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:4px}
+.escribe .btn.contorno{background:transparent;color:var(--crema);border-color:var(--crema)}
+.escribe .peq{font-size:.8rem;opacity:.8}
+.escribe .peq a{color:var(--mostaza)}
+.precios .dentro > .label{padding-right:56px}
+@media (max-width:540px){ .escribe .fila{grid-template-columns:1fr} .opciones{gap:10px;margin-top:16px} .opcion{padding:10px 14px;display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:baseline} .opcion .k{grid-column:1/-1} .opcion .cifra{font-size:2.1rem;margin-top:4px} .opcion p{margin-top:0} }
+@media (prefers-reduced-motion:reduce){ .nav-cta{animation:none} }
 @media (max-width:900px){
   .hero .grid{grid-template-columns:1fr}
   .lado{display:none}
@@ -528,7 +571,7 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-1.5deg);box-shadow:6px 6px 0
       <li><a href="#temario">Temario</a></li>
       <li><a href="#practico">Fechas</a></li>
       <li><a href="#recursos">Recursos</a></li>
-      <li><a href="#contacto">Apúntate</a></li>
+      <li><a class="nav-cta" href="inscripcion/" data-precios>Inscríbete</a></li>
     </ul>
   </div>
 </nav>
@@ -575,7 +618,7 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-1.5deg);box-shadow:6px 6px 0
       </div>
       <p class="bajada">Un laboratorio de composición y producción musical para gente que ya toca algo y tiene ganas de crear sus propias canciones (o terminar las que tiene a medias en las notas del móvil..)</p>
       <div class="acciones">
-        <a class="btn" href="#contacto">Quiero subir</a>
+        <a class="btn" href="inscripcion/" data-precios>Inscríbete y mira precios</a>
         <a class="btn contorno" href="#carta">¿Esto qué es?</a>
       </div>
     </div>
@@ -884,13 +927,67 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-1.5deg);box-shadow:6px 6px 0
         <span class="trasto" data-par="40" aria-hidden="true"><img src="../assets/img/collage-ariana-v3.webp" alt="" width="700" height="487" style="--g:-5deg"></span>
       </div>
       <div class="form" id="inscribete">
-        <p style="font-size:1.05rem;line-height:1.5">La ficha se rellena en cinco minutos. Al enviarla te llega el resguardo por correo y te sale el enlace para pagar la reserva de tu plaza.</p>
-        <a class="btn" href="inscripcion/" style="background:var(--tinta);border-color:var(--tinta);justify-self:start">Inscríbete</a>
+        <p style="font-size:1.05rem;line-height:1.5">Mira los precios, escríbenos ahí mismo y te contestamos enseguida. Si ya lo tienes claro, la ficha se rellena en cinco minutos y te llega el resguardo por correo.</p>
+        <a class="btn grande" href="inscripcion/" data-precios style="justify-self:start">Inscríbete · ver precios</a>
         <p class="msg">¿Dudas antes de apuntarte? Ariana, <a href="tel:+34629788980">629 788 980</a> · David, <a href="tel:+34638527425">638 527 425</a>.</p>
       </div>
     </div>
   </section>
 </main>
+
+<dialog class="precios" id="precios" aria-labelledby="precios-t">
+  <div class="dentro">
+    <button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
+    <p class="label" style="display:flex;gap:10px;align-items:center"><span class="damero"></span>Laboratorio Altillo · 13 ene a 17 mar 2027</p>
+    <h2 class="display" id="precios-t">Inscríbete</h2>
+    <p class="script sub">Precios claros. Elige cómo pagar y escríbenos.</p>
+    <div class="opciones">
+      <div class="opcion"><span class="sello-o">La más fácil</span><span class="k">Un pago</span><p class="cifra">726 €</p><p>Todo el curso de una vez.</p></div>
+      <div class="opcion"><span class="k">Dos pagos</span><p class="cifra">2 × 363 €</p><p>Sin intereses.</p></div>
+      <div class="opcion"><span class="k">Cada mes</span><p class="cifra">3 × 242 €</p><p>Enero, febrero y marzo, financiado con nosotros.</p></div>
+    </div>
+    <p class="iva">Todos los precios llevan el IVA incluido (600 € + 21 % de IVA). Diez sesiones de 3 horas, muestra final y acceso a grabaciones, materiales y apps del lab.</p>
+    <ul class="descuentos">
+      <li id="pronto-pago"><b>−10 %</b><span>si te inscribes antes del 31 de diciembre.</span></li>
+      <li><b>−10 %</b><span>por cada persona que traigas, hasta 4.</span></li>
+      <li><b>30 %</b><span>es el tope: los descuentos se suman hasta un 30 % (como mínimo pagas 508,20 €).</span></li>
+      <li><b>Tarde</b><span>¿Llegas a mitad de curso? Puedes entrar y pagas la parte proporcional.</span></li>
+    </ul>
+    <form class="escribe" id="f-escribe">
+      <h3>Escríbenos aquí mismo</h3>
+      <div class="fila">
+        <label>Tu nombre<input name="nombre" autocomplete="name" required></label>
+        <label>Cómo pagarías<select name="pago"><option>Un pago (726 €)</option><option>Dos pagos (2 × 363 €)</option><option>Cada mes (3 × 242 €)</option><option>Aún no lo sé</option></select></label>
+      </div>
+      <label>Qué haces o qué te gustaría preguntarnos<textarea name="msg" placeholder="Toco la guitarra, escribo letras, me interesa la producción..."></textarea></label>
+      <div class="acc">
+        <button class="btn" type="submit">Enviar por WhatsApp</button>
+        <a class="btn contorno" href="inscripcion/">Ya lo tengo claro: ficha de inscripción</a>
+      </div>
+      <p class="peq">Te contesta Ariana por WhatsApp. ¿Prefieres llamar? Ariana, <a href="tel:+34629788980">629 788 980</a> · David, <a href="tel:+34638527425">638 527 425</a>.</p>
+    </form>
+  </div>
+</dialog>
+<script>
+(function(){
+  var d = document.getElementById('precios');
+  if(!d || typeof d.showModal !== 'function') return; /* sin dialog: los enlaces van a la ficha */
+  var hoy = new Date(), fin = new Date('2027-01-01T00:00:00+01:00');
+  if(hoy >= fin){ var pp = document.getElementById('pronto-pago'); if(pp) pp.remove(); }
+  function abrir(e){ if(e) e.preventDefault(); if(!d.open) d.showModal(); }
+  document.querySelectorAll('[data-precios]').forEach(function(a){ a.addEventListener('click', abrir); });
+  d.querySelector('[data-cerrar]').addEventListener('click', function(){ d.close(); });
+  d.addEventListener('click', function(e){ if(e.target === d) d.close(); });
+  d.addEventListener('close', function(){ if(location.hash === '#precios') history.replaceState(null, '', location.pathname + location.search); });
+  if(location.hash === '#precios') abrir();
+  document.getElementById('f-escribe').addEventListener('submit', function(e){
+    e.preventDefault();
+    var f = e.target, t = 'Hola, soy ' + f.nombre.value.trim() + '. Me interesa el AltilloLAB (enero-marzo 2027).\nCómo pagaría: ' + f.pago.value + '.';
+    if(f.msg.value.trim()) t += '\n' + f.msg.value.trim();
+    window.open('https://wa.me/34629788980?text=' + encodeURIComponent(t), '_blank', 'noopener');
+  });
+})();
+</script>
 
 <footer>
   <div class="wrap">
