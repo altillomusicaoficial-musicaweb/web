@@ -88,6 +88,7 @@
 .toast.ver{transform:translateX(-50%) translateY(0);visibility:visible}
 @media (prefers-reduced-motion:reduce){.boton-azar.girando{animation:none}.recorte{transform:none}}
 </style>
+<script defer src="../lab-envios.js"></script>
 </head>
 <body>
 <header class="lab-bar">
@@ -390,8 +391,7 @@ document.addEventListener('click', async e => {
     }
     case 'aTele': {
       if(!est.cuaderno.trim()){ toast('El cuaderno está vacío'); return; }
-      escribir('altillolab-letra-entrante', {texto:est.cuaderno.trim(), titulo:'Letra no creativa', origen:'Biblioteca', cuando:Date.now()});
-      toast('Lista. Abre el Teleprompter y toca «Usarlo en una canción nueva».', 3800); break;
+      LabEnvios.enviar({destino:'teleprompter',tipo:'letra',texto:est.cuaderno.trim(),titulo:'Letra no creativa',origen:'Biblioteca'}); break;
     }
     case 'copiar': {
       const txt = est.cuaderno.trim() + (est.creditos.length ? '\n\n— Fuentes —\n' + est.creditos.map(c => [c.origen, c.titulo, c.url].filter(Boolean).join(' · ')).join('\n') : '');

@@ -129,6 +129,7 @@
     <span class="estado-fuente" id="estadoFuente"></span>
     <label class="btn contorno sm" for="subirAudio" id="etiquetaAudio">Elegir audio</label>
     <input type="file" id="subirAudio" accept="audio/*" hidden>
+    <button class="btn contorno sm" id="audioCine" hidden>Enviar audio a Cine</button>
   </div>
 
   <div class="mesa">
@@ -186,6 +187,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <audio id="audio" preload="auto"></audio>
 
+<script src="../lab-envios.js"></script>
 <script src="../lab-metrica.js"></script>
 <script>
 (function(){
@@ -328,6 +330,7 @@ function pintarFuente(){
   const c = cancion();
   document.querySelectorAll('[data-fuente]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fuente === c.fuente));
   $('#etiquetaAudio').hidden = c.fuente !== 'audio';
+  $('#audioCine').hidden = c.fuente !== 'audio'||!c.audioId;
   let txt = '';
   if(c.fuente === 'audio') txt = c.audioId ? (audio.src ? `Audio: <b>${esc(c.nombreAudio)}</b>` : 'Este audio no está en este dispositivo: vuelve a elegirlo.') : 'Elige el audio de la canción.';
   if(c.fuente === 'estudio') txt = estudio.visto && Date.now() - estudio.visto < 4000 ? `Estudio conectado${estudio.cancion ? ': <b>' + esc(estudio.cancion) + '</b>' : ''}` : (estudio.visto ? 'Estudio conectado (parado)' : 'Esperando al Estudio. Ábrelo desde su botón Teleprompter o en otra pestaña.');
@@ -484,6 +487,13 @@ document.addEventListener('click', async e => {
   if(b.dataset.ir !== undefined){ const {t} = efectivos(c), v = t[+b.dataset.ir]; if(v != null){ saltar(Math.max(0, v - .6)); if(!sonando()) play(); } return; }
   if(b.dataset.mueve){ const [i, d] = b.dataset.mueve.split('|'), {t} = efectivos(c); if(t[+i] == null) return; if(!c.tiempos.length) c.tiempos = lineas(c).map(() => null); c.tiempos[+i] = Math.max(0, Math.round((t[+i] + +d) * 10) / 10); ultimo = -2; pintarTiempos(); guardar(); return; }
   switch(b.id){
+    case 'audioCine': {
+      pausa();
+      const blob=await idb('audios','readonly',s=>s.get(c.audioId));
+      if(!blob){toast('Vuelve a elegir tu archivo de audio.');break;}
+      await LabEnvios.enviar({tipo:'mezcla',destino:'cine',origen:'Teleprompter',titulo:c.titulo||c.nombreAudio},blob);
+      break;
+    }
     case 'play': if(marcando){ terminarMarcar(); pausa(); return; } sonando() ? pausa() : play(); break;
     case 'marcar': marcando ? terminarMarcar() : empezarMarcar(); break;
     case 'ahora': marcarAhora(); break;

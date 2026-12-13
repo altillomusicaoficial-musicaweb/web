@@ -23,6 +23,10 @@ const INSTRUMENTOS = [
   {id:'teclas', nombre:'Teclado eléctrico'},
   {id:'organo', nombre:'Órgano'},
   {id:'colchon',nombre:'Colchón (pad)'},
+  {id:'violin',nombre:'Violín'},
+  {id:'cello',nombre:'Violonchelo'},
+  {id:'cuerdas',nombre:'Sección de cuerdas'},
+  {id:'pizz',nombre:'Cuerdas · pizzicato'},
   {id:'cuerda', nombre:'Cuerda pulsada'},
   {id:'bajo',   nombre:'Bajo'},
   {id:'silbo',  nombre:'Silbido (melodía)'},
@@ -34,6 +38,10 @@ const RECETA = {
   teclas: {osc:[['sine',1,1,0],['sine',4,.16,0],['triangle',1,.3,6]],   lp:[2600,1400], a:.004, d:2.2, s:.0, r:.3, vol:.30},
   organo: {osc:[['sine',1,1,0],['sine',2,.5,0],['sine',3,.25,0],['sine',4,.12,0]], lp:[5000,5000], a:.012, d:.1, s:1, r:.08, vol:.17},
   colchon:{osc:[['sawtooth',1,.6,-8],['sawtooth',1,.6,8],['triangle',.5,.4,0]], lp:[1300,1300], a:.25, d:.4, s:.85, r:.7, vol:.14},
+  violin: {osc:[['sawtooth',1,.72,0],['triangle',1,.34,2],['sine',2,.16,0]], lp:[1700,4200], a:.073,d:.24,s:.78,r:.2,vol:.21,arco:9},
+  cello:  {osc:[['sawtooth',1,.65,0],['triangle',1,.58,-2],['sine',2,.26,1],['sine',3,.11,0]],lp:[850,2200],a:.108,d:.3,s:.84,r:.33,vol:.23,arco:6},
+  cuerdas:{osc:[['sawtooth',1,.44,-7],['sawtooth',1,.53,5],['triangle',1,.63,0],['sine',2,.18,-4]],lp:[1150,3350],a:.164,d:.55,s:.82,r:.52,vol:.19,arco:4},
+  pizz:   {osc:[['triangle',1,1,0],['sawtooth',1,.39,3],['sine',2,.32,-1]],lp:[6100,570],a:.005,d:.38,s:0,r:.14,vol:.31},
   cuerda: {osc:[['sawtooth',1,.8,0],['square',1,.25,3]], lp:[4200,500], a:.003, d:.9, s:.0, r:.15, vol:.22},
   bajo:   {osc:[['sawtooth',1,.7,0],['sine',1,1,0]], lp:[900,260], a:.005, d:.5, s:.55, r:.1, vol:.36},
   silbo:  {osc:[['sine',1,1,0],['triangle',1,.15,0]], lp:[4000,4000], a:.04, d:.2, s:.9, r:.12, vol:.22, vibrato:true}
@@ -54,6 +62,15 @@ function voz(ctx, dest, inst, midi, t, dur, vel){
     o.type = tipo; o.frequency.value = f * mult; o.detune.value = des; og.gain.value = nivel;
     o.connect(og); og.connect(lp); o.start(t); return o;
   });
+  if(R.arco){
+    const l=ctx.createOscillator(), profundidad=ctx.createGain();
+    l.frequency.value=inst==='cello'?4.7:5.45;
+    profundidad.gain.setValueAtTime(0,t);
+    profundidad.gain.linearRampToValueAtTime(R.arco,t+.38);
+    l.connect(profundidad);
+    oscs.forEach(o=>profundidad.connect(o.detune));
+    l.start(t); oscs.push(l);
+  }
   if(R.vibrato){
     const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = 5.2; lg.gain.value = f * .006;
     l.connect(lg); oscs.forEach(o => lg.connect(o.frequency)); l.start(t); oscs.push(l);
@@ -61,16 +78,26 @@ function voz(ctx, dest, inst, midi, t, dur, vel){
   lp.connect(g); g.connect(dest);
   const pico = R.vol * vel, sost = Math.max(.0001, pico * R.s);
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(pico, t + R.a);
-  g.gain.setTargetAtTime(sost, t + R.a, Math.max(.02, R.d / 3));
+  const ataque=dur==null?R.a:Math.min(R.a,Math.max(.003,dur*.45));
+  g.gain.linearRampToValueAtTime(pico, t + ataque);
+  g.gain.setTargetAtTime(sost, t + ataque, Math.max(.02, R.d / 3));
   function soltar(cuando){
-    const tf = Math.max(cuando == null ? ctx.currentTime : cuando, t + R.a);
-    try{ g.gain.cancelScheduledValues(tf); }catch(e){}
+    const tf = Math.max(cuando == null ? ctx.currentTime : cuando, t + .002);
+    const v=tf<t+ataque?pico*(tf-t)/ataque:sost+(pico-sost)*Math.exp(-(tf-t-ataque)/Math.max(.02,R.d/3));
+    g.gain.cancelScheduledValues(tf);
+    if(tf<=t+ataque)g.gain.linearRampToValueAtTime(v,tf);
+    else g.gain.setValueAtTime(v,tf);
     g.gain.setTargetAtTime(0, tf, Math.max(.01, R.r / 3));
     oscs.forEach(o => { try{ o.stop(tf + R.r * 2 + .05); }catch(e){} });
   }
   if(dur != null) soltar(t + Math.max(.03, dur));
-  return {soltar, cortar(){ soltar(ctx.currentTime); }};
+  return {soltar, cortar(){
+    const ahora=ctx.currentTime;
+    g.gain.cancelScheduledValues(ahora);
+    if(ahora<=t)g.gain.setValueAtTime(0,ahora);
+    else g.gain.setTargetAtTime(0,ahora,.007);
+    oscs.forEach(o=>{try{o.stop(ahora+.04);}catch{}});
+  }};
 }
 
 /* ---------- batería y percusión ---------- */

@@ -81,6 +81,7 @@
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);visibility:hidden;background:var(--tinta);color:var(--crema);padding:12px 18px;font:700 .8rem var(--mono);transition:transform .3s;z-index:100;max-width:calc(100vw - 32px)}
 .toast.ver{transform:translateX(-50%) translateY(0);visibility:visible}
 </style>
+<script defer src="../lab-envios.js"></script>
 </head>
 <body>
 <header class="lab-bar">
@@ -182,7 +183,8 @@ function pintarFicha(){
       <div class="mandos">
         <button class="btn" id="play">${sonando ? '■ Parar' : '▶ Escuchar el patrón'}</button>
         <label>Tempo <input type="range" id="tempo" min="${Math.round(e.toca * .55)}" max="${Math.round(e.toca * 1.4)}" value="${tempo}"> <b id="tempoV">${tempo}</b></label>
-        <button class="btn contorno sm" id="alEstudio">Llevar al Estudio</button>
+        <button class="btn" id="alEstudio">Enviar ritmo a Estudio</button>
+      <button class="btn contorno" id="aCine">Enviar ritmo a Cine</button>
       </div>
       <div class="rejilla" id="rejilla">
         <div class="linea cuenta"><span></span><div class="pasos">${cuenta.map((c, p) => `<i class="${ini.has(p) && p ? 'ini' : ''}">${c}</i>`).join('')}</div></div>
@@ -249,12 +251,11 @@ document.addEventListener('click', ev => {
     return;
   }
   if(b.id === 'limpiar'){ est.emo = []; est.fam = est.metro = null; est.q = ''; $('#q').value = ''; pintarFiltros(); pintarLista(); return; }
-  if(b.id === 'alEstudio'){
+  if(b.id === 'alEstudio'||b.id==='aCine'){
     const e = estiloDe(est.sel);
-    try{
-      localStorage.setItem('altillolab-portapapeles', JSON.stringify({tipo:'patron', origen:'Atlas', cuando:Date.now(), estilo:e.nombre, bpm:tempo, pasos:e.pasos, div:e.div, tono:e.tono, compas:e.compas, filas:e.filas.map(f => [f[0], f[1]])}));
-      toast(`«${e.nombre}» listo. En el Estudio, elige un cajón y toca «Pegar lo que viene de fuera».`);
-    }catch(err){ toast('Este navegador no deja guardar el patrón.'); }
+    const cine=b.id==='aCine',filas=e.filas.filter((f,k)=>!cine||!apagadas.has(k)).map(f=>[f[0],f[1]]);
+    if(!filas.length){alert('Activa al menos una línea del ritmo.');return;}
+    parar(); LabEnvios.enviar({tipo:'patron', destino:cine?'cine':'estudio',origen:'Atlas', cuando:Date.now(), estilo:e.nombre, bpm:tempo, pasos:e.pasos, div:e.div, tono:e.tono, compas:e.compas, filas});
   }
 });
 document.addEventListener('input', ev => {

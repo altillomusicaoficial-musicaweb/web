@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Estudio de composición · AltilloLAB</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ede5d0'/%3E%3Crect x='4' y='4' width='12' height='12' fill='%23d4261a'/%3E%3Crect x='16' y='16' width='12' height='12' fill='%23d4261a'/%3E%3C/svg%3E">
-<meta name="description" content="Estudio sencillo para componer: pistas de audio y de teclado, cajones para hacer bucles, tonalidad, tempo, afinador y exportación.">
+<meta name="description" content="Estudio sencillo para componer: pistas de audio y de teclado, partes para hacer bucles, tonalidad, tempo, afinador y exportación.">
 <link rel="stylesheet" href="../marca.css">
 <link rel="stylesheet" href="estudio.css">
 </head>
@@ -20,7 +20,7 @@
 <main class="wrap estudio">
   <section class="cabecera">
     <div>
-      <span class="cinta">Tu cuaderno de maquetas</span>
+      <span class="subtitulo">Tu cuaderno de maquetas</span>
       <h1 class="display">Estudio</h1>
     </div>
     <div class="proyecto">
@@ -31,40 +31,42 @@
   </section>
 
   <section class="guia" id="guia" aria-label="Primeros pasos" hidden>
-    <ol>
-      <li><b>Escucha</b>Dale al play (o a la barra espaciadora): hay una canción de ejemplo. Toca encima con el teclado de abajo.</li>
-      <li><b>Pon un suelo</b>En «Ideas», elige un ritmo y una rueda de acordes. Ya tienes sobre qué cantar.</li>
-      <li><b>Graba</b>Elige una pista, pulsa ● y toca o canta. Un compás de claqueta y entras. Si sale mal, Deshacer.</li>
-      <li><b>Hazla canción</b>Haz un segundo cajón para el estribillo y usa «Montar la canción». Luego, a Revisión.</li>
-    </ol>
-    <button class="btn contorno sm" id="guiaCerrar">Entendido, quitar esto</button>
+    <p><b>¿Por dónde empiezo?</b> Pulsa reproducir. Elige un bloque de color para cambiar sus notas o toca encima con el teclado.</p>
+    <button class="btn contorno sm" id="guiaCerrar">Entendido</button>
   </section>
-
-  <section class="transporte" aria-label="Transporte">
-    <button class="redondo rec" id="bRec" title="Grabar (R)" aria-label="Grabar">●</button>
+  <section class="aviso-fuera" id="avisoFuera" tabindex="-1" aria-label="Ideas recibidas" hidden></section>
+  <section class="transporte" aria-label="Reproducción y grabación">
     <button class="redondo" id="bPlay" title="Reproducir o parar (espacio)" aria-label="Reproducir">▶</button>
-    <button class="palanca" id="bBucle" aria-pressed="true" title="Repetir el cajón elegido">⟲ Bucle</button>
-    <button class="palanca" id="bClic" aria-pressed="true" title="Metrónomo">Clic</button>
+    <button class="redondo rec" id="bRec" title="Grabar (R)" aria-label="Grabar">●</button>
+    <button class="palanca" id="bBucle" aria-pressed="true" title="Repetir la parte elegida">Bucle</button>
+    <button class="palanca" id="bClic" aria-pressed="true" title="Metrónomo">Metrónomo</button>
     <label class="mando">Tempo <input type="number" id="tempo" min="40" max="240" step="1" inputmode="numeric"></label>
-    <label class="mando">Compás <select id="compas"><option>4/4</option><option>3/4</option><option>6/8</option><option>12/8</option></select></label>
-    <span class="posicion" id="posicion" aria-live="off">A · 1.1</span>
+    <label class="mando compas">Compás <select id="compas"><option>4/4</option><option>3/4</option><option>6/8</option><option>12/8</option></select></label>
+    <div class="lectura"><span id="posicion" class="posicion">Estrofa · 1.1</span><span id="tiempo">0:00</span></div>
     <span class="medidor" id="medidor" title="Nivel de entrada" hidden><i></i></span>
     <button class="btn contorno sm" id="bDeshacer" disabled title="Ctrl+Z (⌘Z en Mac)">↶ Deshacer</button>
     <button class="btn contorno sm" id="bRehacer" disabled title="Ctrl+Mayús+Z (⌘⇧Z en Mac)">↷ Rehacer</button>
+    <div class="avance" id="avance" role="progressbar" aria-label="Reproducción" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
   </section>
-
-  <section class="tonalidad" aria-label="Tonalidad y rejilla">
+  <div class="acciones">
+    <button class="btn contorno" id="masCuerdas">+ Cuerdas</button>
+    <button class="btn contorno" data-app="atlas">Ritmos</button>
+    <button class="btn contorno" data-app="armonia">Acordes</button>
+    <button class="btn contorno" id="aCine">Enviar mezcla a Cine</button>
+    <button class="btn contorno" id="opciones" aria-expanded="false" aria-controls="avanzado">Tonalidad y ajustes</button>
+  </div>
+  <section id="avanzado" hidden class="tonalidad"  aria-label="Tonalidad y rejilla">
     <label class="mando">Tonalidad <select id="tonica"></select></label>
     <label class="mando">Escala <select id="escala"></select></label>
     <button class="palanca" id="bAjustar" aria-pressed="false" title="Lo que toques se lleva a la nota más cercana de la escala">Llevar lo que toque a la tonalidad</button>
     <label class="mando">Cuadrar al grabar <select id="cuadrar"><option value="0">No</option><option value="2">A corcheas</option><option value="1">A la casilla</option></select></label>
   </section>
 
-  <p class="aviso-fuera" id="avisoFuera" hidden></p>
 
-  <section class="lienzo" id="lienzo" aria-label="Pistas y cajones"><div class="tabla" id="tabla"></div></section>
 
-  <section class="herr-cajon" id="herrCajon" aria-label="Acciones sobre el cajón elegido"></section>
+  <section class="lienzo" id="lienzo" aria-label="Pistas y partes"><div class="tabla" id="tabla"></div></section>
+
+  <section class="herr-cajon" id="herrCajon" aria-label="Acciones sobre la parte elegida"></section>
 
   <section class="tocar" aria-label="Teclado">
     <div class="tocar-cab">
@@ -83,10 +85,10 @@
 
   <section class="salidas">
     <div>
-      <h2 class="display">Sacarlo de aquí</h2>
+      <h2 class="display">Compartir y exportar</h2>
       <p>Todo lo que hagas se puede abrir en un programa más grande (Ableton, Logic, GarageBand, Reaper): el MIDI lleva las notas y los WAV el sonido.</p>
       <div class="botones">
-        <button class="btn" id="aRevision">Llevar a Revisión →</button>
+        <button class="btn" id="aRevision">Enviar mezcla a Revisión</button>
         <button class="btn contorno" id="xMezcla">Mezcla en WAV</button>
         <button class="btn contorno" id="xMidi">Notas en MIDI</button>
         <button class="btn contorno" id="xPistas">Pistas sueltas en WAV</button>
@@ -108,7 +110,7 @@
 </main>
 
 <nav class="muelle" id="muelle" aria-label="Otras herramientas"></nav>
-<aside class="cajonera" id="cajonera" aria-hidden="true">
+<aside inert class="cajonera" id="cajonera" aria-hidden="true">
   <header><h2 class="display" id="cajoneraTitulo"></h2><a class="lab-volver" id="cajoneraFuera" target="_blank" rel="noopener">Abrir aparte ↗</a><button class="icono" id="cajoneraCerrar" aria-label="Cerrar">✕</button></header>
   <div class="cajonera-cuerpo" id="cajoneraCuerpo"></div>
 </aside>
@@ -120,13 +122,15 @@
       <div class="mini-mandos" id="rolloMandos"></div>
       <button class="icono" id="rolloCerrar" aria-label="Cerrar">✕</button>
     </header>
+    <div class="avance mini-avance" id="avanceRollo" aria-hidden="true"><i></i></div>
     <div class="rollo-vista" id="rolloVista"><div class="rollo-nombres" id="rolloNombres"></div><div class="rollo-lienzo" id="rolloLienzo"></div></div>
-    <p class="ayuda">Clic en un hueco pone una nota; clic en una nota la elige (con Mayús o Ctrl sumas más) y arrastrando en vacío haces un recuadro para elegir varias. Arrastra las elegidas para moverlas, o su borde derecho para alargarlas; flechas para moverlas, Supr o doble clic para borrar, Ctrl+A todas. Con el teclado MIDI (o el del ordenador) cada nota se escribe en la línea amarilla y avanza; si tocas varias a la vez, sale un acorde. Las filas claras son las notas de la tonalidad.</p>
+    <details class="ayuda"><summary>Cómo editar las notas</summary>Clic en un hueco pone una nota; clic en una nota la elige (con Mayús o Ctrl sumas más) y arrastrando en vacío haces un recuadro para elegir varias. Arrastra las elegidas para moverlas, o su borde derecho para alargarlas; flechas para moverlas, Supr o doble clic para borrar, Ctrl+A todas. Con el teclado MIDI (o el del ordenador) cada nota se escribe en la línea amarilla y avanza; si tocas varias a la vez, sale un acorde. Las filas claras son las notas de la tonalidad.</details>
   </div>
 </div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><form class="carta" id="modalForm"><p id="modalTxt"></p><input class="txt" id="modalIn"><div class="btns"><button type="button" class="btn contorno sm" id="modalNo">Cancelar</button><button class="btn sm" id="modalSi">Aceptar</button></div></form></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="../lab-envios.js"></script>
 <script src="../lab-sonido.js"></script>
 <script src="../atlas/estilos.js"></script>
 <script src="estudio.js"></script>

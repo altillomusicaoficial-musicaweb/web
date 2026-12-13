@@ -117,6 +117,7 @@
 .chuleta .carta h4{font:400 1.5rem/1 var(--display);text-transform:uppercase;color:var(--tomate);margin-bottom:8px}
 .chuleta .carta p{font-size:.86rem}
 </style>
+<script defer src="../lab-envios.js"></script>
 </head>
 <body>
 <header class="lab-bar">
@@ -208,7 +209,8 @@
         <button class="btn sm" id="ruedaMas">+ Sumar el acorde elegido</button>
         <button class="btn contorno sm" id="ruedaAzar">⚄ Proponme una</button>
         <button class="btn contorno sm" id="ruedaPlay">▶ En bucle</button>
-        <button class="btn contorno sm" id="ruedaEstudio">Llevar al Estudio</button>
+        <button class="btn" id="ruedaEstudio">Enviar acordes a Estudio</button>
+      <button class="btn contorno" id="ruedaCine">Enviar acordes a Cine</button>
         <button class="btn contorno sm" id="ruedaVaciar">Vaciar</button>
       </div>
       <p class="rueda-aviso" id="ruedaAviso" role="status" aria-live="polite"></p>
@@ -557,12 +559,9 @@ document.addEventListener('click', e => {
   if(b.id === 'ruedaAzar'){ pararRueda(); proponerRueda(); return; }
   if(b.id === 'ruedaPlay'){ tocarRueda(); return; }
   if(b.id === 'ruedaVaciar'){ pararRueda(); rueda = []; guardarRueda(); pintarRueda(); avisoRueda(''); return; }
-  if(b.id === 'ruedaEstudio'){
+  if(b.id === 'ruedaEstudio'||b.id==='ruedaCine'){
     if(!rueda.length){ avisoRueda('Primero suma algún acorde.'); return; }
-    try{
-      localStorage.setItem('altillolab-portapapeles', JSON.stringify({tipo:'acordes', origen:'cuaderno de Armonía', cuando:Date.now(), acordes:rueda.map(p => ({pc:p.pc, id:A_TERMO[p.suf] ?? '', nombre:p.nombre, notas:p.rel.map(x => 48 + p.pc + x)}))}));
-      avisoRueda('Hecho. En el Estudio, elige un cajón y toca «Pegar lo que viene de fuera».');
-    }catch(err){ avisoRueda('Este navegador no deja guardar la rueda.'); }
+    pararRueda(); LabEnvios.enviar({tipo:'acordes',destino:b.id==='ruedaCine'?'cine':'estudio',paso:120/est.tempo, origen:'Armonía', cuando:Date.now(), acordes:rueda.map(p => ({pc:p.pc, id:A_TERMO[p.suf] ?? '', nombre:p.nombre, notas:p.rel.map(x => 48 + p.pc + x)}))});
     return;
   }
   if(b.id === 'subir') return tocarEscala(true);

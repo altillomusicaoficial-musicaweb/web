@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Caja de herramientas · AltilloLAB</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ede5d0'/%3E%3Crect x='4' y='4' width='12' height='12' fill='%23d4261a'/%3E%3Crect x='16' y='16' width='12' height='12' fill='%23d4261a'/%3E%3C/svg%3E">
-<meta name="description" content="Las apps del Laboratorio Altillo: Estudio, Coetus, Revisión, Armonía, Termograma, Atlas, Biblioteca, Teleprompter y Bitácora.">
+<meta name="description" content="Las apps del Laboratorio Altillo: Estudio, Cine, Coetus, Revisión, Armonía, Termograma, Atlas, Biblioteca, Teleprompter y Bitácora.">
 <link rel="stylesheet" href="marca.css">
 <style>
 /* Layout: cabecera grande y una rejilla de fichas tipo carta, una por herramienta, con su concepto y su estado. */
@@ -51,6 +51,28 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-.6deg);box-shadow:9px 9px 0 
 .chispa .btn.contorno{color:var(--crema);border-color:var(--crema)}
 .chispa .btn.contorno:hover{background:var(--crema);color:var(--tinta)}
 .ar{background:#E8694F33}.de{background:#F5B70044}.co{background:#d4261a22}
+
+:root{--mono:system-ui,-apple-system,"Segoe UI",sans-serif}
+.lab-hero h1{font-size:clamp(2.6rem,6vw,4.4rem)}
+.lab-hero p{max-width:76ch;font-size:1.04rem}
+.trae,.herr,.chispa,.cf,.btn{border-radius:12px}
+.trae{border-color:#b9ae98;gap:6px;padding:16px}
+.trae b{font:650 1.04rem/1.26 var(--mono)}
+.trae span,.herr .abrir,.cf span.d,.chispa-cab p,.herr p{font-size:.96rem;line-height:1.45}
+.trae.nada{border-color:transparent}
+.herr .conceptos span,.lab-volver,.btn.sm{font:600 .9rem var(--mono);letter-spacing:0;text-transform:none}
+.herr{border-color:#bdb29e;box-shadow:none}
+.herr .num{font-size:1.35rem}
+.herr .conceptos span{border-radius:6px;border-width:1px}
+.herr.grande,.herr.cine{grid-column:span 1}
+.herr.cine,.trae.cine{background:#20242c;color:#fff4db}
+.herr.cine .num,.herr.cine .abrir,.trae.cine span{color:#ffcb54}
+.rutas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin:12px 0 34px}
+.rutas article{padding:14px 0;border-top:2px solid currentColor}
+.rutas p{margin-top:5px}
+.rutas a{color:var(--tomate-osc);font-weight:600;text-underline-offset:3px}
+#bandeja{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 24px}
+#bandeja a{background:#254539;color:white;padding:10px 16px;border-radius:8px;font-weight:600}
 </style>
 </head>
 <body>
@@ -64,13 +86,15 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-.6deg);box-shadow:9px 9px 0 
   <section class="lab-hero">
     <span class="cinta">Caja de herramientas</span>
     <h1 class="display">Herramientas<span class="script">para seguir creando cuando acabe el curso</span></h1>
-    <p>Apps hechas en el altillo para grabar tus maquetas, sacar canciones de oído, entender la armonía, orientarte entre estilos, revisar tus grabaciones, escribir con textos encontrados y cantar con la letra delante. Todo funciona en el navegador, también en el móvil, y lo que guardes se queda en tu dispositivo.</p>
+    <p>Empieza con una idea y llévala a Estudio para grabarla. Tus proyectos se quedan en este navegador. Para cambiar de dispositivo, descarga una copia.</p>
   </section>
 
-  <section class="traes" aria-labelledby="traesT">
+  <div id="bandeja" aria-live="polite" hidden></div>
+  <section class="traes"  aria-labelledby="traesT">
     <h2 class="display" id="traesT">¿Qué traes hoy?</h2>
     <div class="traes-lista">
       <a class="trae nada" href="#chispa"><b>Nada. Estoy en blanco</b><span>Te doy un punto de partida, aquí abajo ↓</span></a>
+      <a class="trae cine" href="cine/index.html"><b>Un vídeo del móvil</b><span>Cine · Montar y ponerle música</span></a>
       <a class="trae" href="bitacora/index.html"><b>Una frase o una idea suelta</b><span>Bitácora: apúntala antes de que se vaya</span></a>
       <a class="trae" href="bitacora/index.html"><b>Una melodía en la cabeza</b><span>Bitácora: tararéala en una nota de voz</span></a>
       <a class="trae" href="atlas/index.html"><b>Ganas de un ritmo</b><span>Atlas: encuentra el estilo y llévate el patrón</span></a>
@@ -98,15 +122,25 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-.6deg);box-shadow:9px 9px 0 
     </div>
   </section>
 
-  <h2 class="display todas">Las nueve</h2>
+  <h2 class="display todas">Tres caminos para crear</h2>
+  <section class="rutas" aria-label="Cómo conectar las apps">
+    <article><h3>Del ritmo a la canción</h3><p>Elige un ritmo en <a href="atlas/index.html">Atlas</a> y unos acordes en <a href="armonia/index.html">Armonía</a>. Envíalos a <a href="estudio/index.html">Estudio</a> y añádelos a la misma parte.</p></article>
+    <article><h3>De la letra a la voz</h3><p>Pasa un texto de <a href="biblioteca/index.html">Biblioteca</a> al <a href="teleprompter/index.html">Teleprompter</a>. Ábrelo desde Estudio para cantar con la letra delante.</p></article>
+    <article><h3>De una escena a su música</h3><p>Monta tus planos en <a href="cine/index.html">Cine</a>. Graba notas y envíalas a <a href="estudio/index.html">Estudio</a> para arreglarlas. Devuelve la mezcla a Cine como base.</p></article>
+  </section>
+  <h2 class="display todas">Todas las herramientas</h2>
   <div class="herramientas">
     <a class="herr grande" href="estudio/index.html">
-      <span class="cinta estado">Nueva · la que lo junta todo</span>
       <span class="num">00</span>
       <h2 class="display">Estudio</h2>
-      <p>Tu cuaderno de maquetas: pistas de voz y de teclado, cajones para hacer bucles, tonalidad, tempo, afinador y volumen por pista. Desde dentro se abren las demás herramientas, y lo que hagas sale en MIDI y WAV.</p>
+      <p>Combina tus ideas en pistas. Graba voz, toca el teclado, añade cuerdas y escucha cada parte en bucle. Exporta MIDI y WAV o lleva la mezcla a Cine y Revisión.</p>
       <div class="conceptos"><span class="ar">Arraigo</span><span class="de">Deseo</span><span class="co">Contradicción</span></div>
       <span class="abrir">Abrir →</span>
+    </a>
+    <a class="herr cine" href="cine/index.html">
+      <span class="num">09</span><h2 class="display">Cine</h2>
+      <p>Graba o importa varios vídeos. Elige el orden, recorta los planos y toca encima con cuerdas, teclas y acordes. Exporta la película con tu música.</p>
+      <span class="abrir">Abrir Cine</span>
     </a>
     <a class="herr" href="coetus/index.html">
       <span class="num">01</span>
@@ -173,6 +207,19 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-.6deg);box-shadow:9px 9px 0 
 
   <footer class="lab-pie"><p>AltilloLAB · Ariana y David. Las apps no piden cuenta ni guardan nada fuera de tu navegador.</p></footer>
 </main>
+<script src="lab-envios.js"></script>
+<script>
+function verBandeja(){
+  const el=document.getElementById('bandeja');el.replaceChildren();
+  for(const [id,nombre] of [['estudio','Estudio'],['cine','Cine']]){
+    const n=LabEnvios.pendientes(id).length;if(!n)continue;
+    const a=document.createElement('a');a.textContent='Abrir '+nombre+' · '+n+(n===1?' envío pendiente':' envíos pendientes');
+    a.href=id+'/index.html';el.append(a);
+  }
+  el.hidden=!el.children.length;
+}
+['storage','pageshow'].forEach(evento=>window.addEventListener(evento,verBandeja));verBandeja();
+</script>
 <script src="atlas/estilos.js"></script>
 <script>
 /* Punto de partida: cinco decisiones al azar (ritmo, casa, rueda, regla de letra y límite) para arrancar una canción. */

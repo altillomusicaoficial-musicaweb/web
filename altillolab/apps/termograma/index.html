@@ -69,6 +69,7 @@
 .toast.ver{transform:translateX(-50%) translateY(0);visibility:visible}
 @media (prefers-reduced-motion:reduce){.celda,.celda.suena,.escala-t .aguja{transition:none;animation:none}}
 </style>
+<script defer src="../lab-envios.js"></script>
 </head>
 <body>
 <header class="lab-bar">
@@ -111,7 +112,8 @@
     <div class="frase-ac" id="frase"></div>
     <div class="botones">
       <button class="btn" id="tocarFrase">▶ Escuchar la frase</button>
-      <button class="btn contorno" id="alEstudio">Llevar al Estudio</button>
+      <button class="btn" id="alEstudio">Enviar acordes a Estudio</button>
+      <button class="btn contorno" id="aCine">Enviar acordes a Cine</button>
       <button class="btn contorno" id="vaciar">Vaciar</button>
     </div>
   </section>
@@ -256,12 +258,9 @@ document.addEventListener('click', e => {
   if(b.id === 'tocarFrase') tocarFrase();
   if(b.id === 'vaciar'){ est.frase = []; guardar(); pintarFrase(); }
   if(b.id === 'volverT'){ delete est.mias[est.sel]; guardar(); pintar(); }
-  if(b.id === 'alEstudio'){
+  if(b.id === 'alEstudio'||b.id==='aCine'){
     if(!est.frase.length){ toast('Primero añade acordes a la frase'); return; }
-    try{
-      localStorage.setItem('altillolab-portapapeles', JSON.stringify({tipo:'acordes', origen:'Termograma', cuando:Date.now(), acordes:est.frase.map(p => ({pc:p.pc, id:p.id, nombre:A.nombre(p.pc, p.id), notas:A.notas(p.pc, p.id)}))}));
-      toast('Hecho. En el Estudio, elige un cajón y toca «Pegar lo que viene de fuera».');
-    }catch(err){ toast('Este navegador no deja guardar: abre el Estudio en esta misma página.'); }
+    LabEnvios.enviar({tipo:'acordes',destino:b.id==='aCine'?'cine':'estudio',paso:1.4, origen:'Termograma', cuando:Date.now(), acordes:est.frase.map(p => ({pc:p.pc, id:p.id, nombre:A.nombre(p.pc, p.id), notas:A.notas(p.pc, p.id)}))});
   }
 });
 document.addEventListener('input', e => {

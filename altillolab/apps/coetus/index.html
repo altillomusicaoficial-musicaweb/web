@@ -386,6 +386,8 @@
   </div>
 </div>
 
+<script src="../lab-envios.js" defer></script>
+<style>.lab-recibo{max-width:min(91vw,440px);padding:24px;border:0;border-radius:14px;color:#24221f;background:#fff9ed;font:1rem/1.5 system-ui}.lab-recibo::backdrop{background:#15131499}.lab-recibo .botones{display:flex;gap:12px;flex-wrap:wrap}.lab-recibo a{color:#982c22;text-decoration:underline}</style>
 <header class="lab-bar"><div class="wrap"><a class="lab-logo" href="../../index.html">Altillo<span class="lab">LAB</span><span class="script">· coetus</span></a><a class="lab-volver" id="volverLab" href="../index.html">← Herramientas</a></div></header>
 <div class="app" id="app">
   <header class="hero">
@@ -1194,6 +1196,8 @@
     html += '<div class="field"><label>Compás</label>'+selectHtml('rhythmTimeSig_'+m.id, TIME_SIGS.map(function(t){return{v:t,l:t};}), r.timeSig)+'</div>';
     html += '<div class="field"><label>Tempo (BPM)</label><input type="number" class="tempo-input" min="20" max="300" step="1" id="rhythmTempo_'+m.id+'" value="'+(r.tempo||100)+'"></div>';
     html += '<button class="btn btn-accent btn-sm play-btn" data-rhythm-play="'+m.id+'" id="rhythmPlayBtn_'+m.id+'">▶ Reproducir patrón</button>';
+    html += '<button class="btn btn-ghost btn-sm" data-rhythm-estudio="'+m.id+'">Enviar ritmo a Estudio</button>';
+    html += '<button class="btn btn-ghost btn-sm" data-rhythm-cine="'+m.id+'">Enviar ritmo a Cine</button>';
     html += '</div>';
     html += '<div class="note-palette">';
     DURATIONS.forEach(function(d){
@@ -1223,6 +1227,8 @@
     html += '<div class="field"><label>Compás</label>'+selectHtml('staffTimeSig_'+m.id, TIME_SIGS.map(function(t){return{v:t,l:t};}), s.timeSig)+'</div>';
     html += '<div class="field"><label>Tempo (BPM)</label><input type="number" class="tempo-input" min="20" max="300" step="1" id="staffTempo_'+m.id+'" value="'+(s.tempo||100)+'"></div>';
     html += '<button class="btn btn-accent btn-sm play-btn" data-staff-play="'+m.id+'" id="staffPlayBtn_'+m.id+'">▶ Reproducir melodía</button>';
+    html += '<button class="btn btn-ghost btn-sm" data-staff-estudio="'+m.id+'">Enviar melodía a Estudio</button>';
+    html += '<button class="btn btn-ghost btn-sm" data-staff-cine="'+m.id+'">Enviar melodía a Cine</button>';
     html += '</div>';
     html += '<div class="pitch-controls">';
     html += '<div class="field"><label>Nota</label>'+selectHtml('staffLetter_'+m.id, PITCH_LETTERS.map(function(p){return{v:p,l:p};}), null)+'</div>';
@@ -1397,6 +1403,10 @@
         else if((id = el.getAttribute('data-staff-clear'))){ clearNotes(song, id, 'staff'); }
         else if((id = el.getAttribute('data-staff-tuplet'))){ armTuplet('staff', id, Number(el.getAttribute('data-n')), Number(el.getAttribute('data-m'))); }
         else if((id = el.getAttribute('data-staff-tuplet-cancel'))){ cancelTuplet('staff', id); }
+        else if((id=el.getAttribute('data-staff-estudio'))){ enviarPentagrama('staff',song,id); }
+        else if((id=el.getAttribute('data-rhythm-estudio'))){ enviarPentagrama('rhythm',song,id); }
+        else if((id=el.getAttribute('data-staff-cine'))){ enviarPentagrama('staff',song,id,'cine'); }
+        else if((id=el.getAttribute('data-rhythm-cine'))){ enviarPentagrama('rhythm',song,id,'cine'); }
         else if((id = el.getAttribute('data-rhythm-play'))){ togglePlayback('rhythm', song, id); }
         else if((id = el.getAttribute('data-staff-play'))){ togglePlayback('staff', song, id); }
       });
@@ -1946,6 +1956,24 @@
     delete activePlayback[key];
   }
 
+  function enviarPentagrama(kind,song,id,destino='estudio'){
+    const mk=findMark(song.id,id), data=mk[kind], notas=[];
+    let t=0;
+    for(const n of data.notes){
+      if(n.bar)continue;
+      const d=beatsFor(n)*60/(data.tempo||100);
+      if(!(d>0))continue;
+      if(!n.rest){
+        const m=kind==='rhythm'?38:Math.round(69+12*Math.log2(noteFrequency(n.letter,n.octave,n.accidental)/440));
+        notas.push({inst:kind==='rhythm'?'bateria':'piano',m,t,d:d*.9});
+      }
+      t+=d;
+    }
+    if(!notas.length)return toast('Escribe alguna nota antes de enviar.');
+    stopPlayback(kind+'_'+id);updatePlayUi(kind,id,false);
+    const audio=document.getElementById('audioEl');if(audio)audio.pause();
+    LabEnvios.enviar({tipo:'notas',destino,origen:'Coetus',titulo:kind==='rhythm'?'Ritmo':'Melodía',duracion:t,notas});
+  }
   function togglePlayback(kind, song, markId){
     var mk = findMark(song.id, markId); if(!mk) return;
     var key = kind+'_'+markId;

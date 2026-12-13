@@ -80,3 +80,13 @@ html.incrustada .vacio{color:#8a8578}
 html.incrustada :is(.chip:not(.vivo):not(.emo),.sel-escala button,.alternar button,.maquinas button,.barra-sel .btn,.fuente button,.fundamentales button)[aria-pressed="true"]{background:var(--mostaza);color:#111;border-color:#0f0f0f}
 /* Paneles que ya eran oscuros (mapa, patrón, camino, salida): recuperan sus colores de siempre */
 html.incrustada :is(.mapa,.patron,.camino-caja,.salida){--tinta:#181818;--crema:#ede5d0;--crema-2:#e4dbc3;--papel:#f4eedd;--claro:#fffaf0}
+
+/* Confirmación común en las herramientas que envían material. */
+.lab-recibo{background:#fffaf0;color:#231f1b;width:min(92vw,460px);padding:24px;border:1px solid #25201c;border-radius:16px;box-shadow:0 12px 64px #0005;font:1rem/1.5 system-ui,sans-serif}
+.lab-recibo::backdrop{background:#17140fa8}
+.lab-recibo form{display:grid;gap:14px}
+.lab-recibo p{overflow-wrap:anywhere}
+.lab-recibo .botones{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+.lab-recibo .btn{font:600 .94rem system-ui;letter-spacing:0;text-transform:none;border-radius:9px}
+.lab-recibo .btn.contorno{color:#211d19;border-color:#938c81;background:#fff}
+.lab-recibo a.btn{color:white;background:#b5291c;border-color:#b5291c}

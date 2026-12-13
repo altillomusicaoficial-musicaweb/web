@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Monta los vídeos de tu móvil y toca una banda sonora mientras los ves. Un taller de AltilloLAB.">
+<title>Cine · AltilloLAB</title>
+<link rel="stylesheet" href="../marca.css">
+<link rel="stylesheet" href="cine.css">
+</head>
+<body>
+<header class="lab-bar"><div class="wrap">
+  <a class="lab-logo" href="../index.html">Altillo<span class="lab">LAB</span><span class="script">· cine</span></a>
+  <div class="links"><a id="studio" href="../estudio/index.html">Estudio</a><a href="../index.html">Herramientas</a></div>
+</div></header>
+<main class="wrap">
+  <div class="top">
+    <div><h1>Cine</h1><p>Haz que la escena suene a tu manera.</p></div>
+    <div class="row"><button id="undo" disabled>Deshacer</button><button id="reset">Nuevo</button><button class="main" id="export">Exportar vídeo</button></div>
+  </div>
+  <div id="incoming" hidden></div>
+  <div class="desk">
+    <section class="viewer" aria-label="Visor">
+      <div class="screen">
+        <canvas id="screen" width="1280" height="720" aria-label="Vista previa del montaje"></canvas>
+        <span id="badge">Escena de práctica</span>
+      </div>
+      <div class="transport">
+        <button id="rewind" aria-label="Volver al inicio" title="Volver al inicio"><svg viewBox="0 0 24 24"><path d="M5 5h2v14H5zM19 5v14L8 12z"/></svg></button>
+        <button id="play" class="play" aria-label="Reproducir">▶</button>
+        <output id="now">0:00.0</output>
+        <input id="seek" type="range" min="0" max="12" value="0" step=".01" aria-label="Posición del vídeo">
+        <output id="length">0:12.0</output>
+      </div>
+      <div id="framing" hidden>
+        <div class="row frame-controls">
+          <label for="scale">Tamaño</label>
+          <input type="range" id="scale" min="25" max="600" step="1" value="100">
+          <output id="scaleValue" for="scale">100 %</output>
+          <button id="fitImage" title="Centrar y mostrar la imagen completa">Ajustar</button>
+          <button id="fillImage" title="Cubrir todo el cuadro, recortando los márgenes">Llenar</button>
+        </div>
+        <div class="row frame-meta">
+          <span>Arrastra la imagen para encuadrar.</span>
+          <select id="format" aria-label="Formato de todo el montaje">
+            <option value="horizontal">Horizontal · 16:9</option>
+            <option value="vertical">Vertical · 9:16</option>
+            <option value="cuadrado">Cuadrado · 1:1</option>
+          </select>
+        </div>
+      </div>
+    </section>
+    <section class="music panel" aria-labelledby="composer">
+      <div class="row between"><h2 id="composer">Banda sonora</h2><button id="record" aria-pressed="false"><i></i> Grabar notas</button></div>
+      <p id="guide">Pulsa «Grabar notas» y toca mientras ves la escena. Vuelve a grabar para sumar otra capa.</p>
+      <div class="row controls">
+        <select id="instrument" aria-label="Instrumento"></select>
+        <div class="row range" aria-label="Octava"><button id="down" aria-label="Bajar octava">−</button><span id="oct">Oct. 4</span><button id="up" aria-label="Subir octava">+</button></div>
+      </div>
+      <div class="keys" id="keys" aria-label="Teclado musical"></div>
+      <div class="chords" id="chords" aria-label="Acordes"></div>
+      <div class="row mix">
+        <label>Notas<input type="range" id="notesVol" min="0" max="1" value=".82" step=".01"></label>
+        <label>Pistas añadidas<input type="range" id="baseVol" min="0" max="1" value=".7" step=".01"></label>
+      </div>
+      <div class="row bottom">
+        <button id="loadBase">+ Archivo de audio</button>
+        <button class="soft" id="fromApps" aria-expanded="false" aria-controls="appAudio">+ Desde otras apps</button>
+        <button id="send">Enviar notas a Estudio</button>
+      </div>
+      <div id="appAudio" hidden>
+        <p>Abre una app y pulsa «Enviar a Cine» junto al sonido que quieras usar. Al volver, elige «Añadir pista».</p>
+        <nav aria-label="Crear sonido en otra app">
+          <a href="../estudio/index.html">Estudio · Mezcla</a>
+          <a href="../bitacora/index.html">Bitácora · Voz</a>
+          <a href="../revision/index.html">Revisión · Versión</a>
+          <a href="../atlas/index.html">Atlas · Ritmo</a>
+          <a href="../armonia/index.html">Armonía · Acordes</a>
+          <a href="../termograma/index.html">Termograma · Frase</a>
+          <a href="../coetus/index.html">Coetus · Partitura</a>
+          <a href="../teleprompter/index.html">Teleprompter · Audio</a>
+        </nav>
+      </div>
+    </section>
+    <section class="panel edit" id="editPanel" aria-labelledby="montaje">
+      <div class="row between"><h2 id="montaje">Montaje</h2><div class="row"><button id="capture">Grabar vídeo</button><button class="main" id="add">+ Añadir vídeos</button></div></div>
+      <div class="row between tools" id="tools" hidden>
+        <span id="dragInfo" role="status">Arrastra un plano para moverlo o tira de sus bordes para recortarlo.</span>
+        <div class="row zoom" role="group" aria-label="Ampliar la línea de tiempo">
+          <button id="zoomOut" aria-label="Alejar línea de tiempo">−</button>
+          <output id="zoomLabel">1×</output>
+          <button id="zoomIn" aria-label="Ampliar línea de tiempo">+</button>
+          <button id="zoomFit">Ver todo</button>
+        </div>
+      </div>
+      <div class="row audio-camera" id="cameraMix" hidden>
+        <strong>Audio del vídeo</strong>
+        <button id="muteAll" aria-pressed="false">Silenciar vídeo</button>
+        <label>Volumen<input type="range" id="original" min="0" max="1" value=".2" step=".01"></label>
+        <button id="muteShot" aria-pressed="false">Silenciar plano</button>
+        <small id="waveHelp">Toca la onda de un plano para silenciarlo.</small>
+      </div>
+      <div class="scroll" id="scroll">
+        <div class="timeline" id="timeline">
+          <div id="ruler" aria-label="Regla de tiempo"></div>
+          <div id="shots"></div>
+          <div id="originalWaves" role="group" aria-label="Audio original de cada plano" hidden></div>
+          <div id="audioLayers" aria-label="Pistas añadidas" hidden></div>
+          <div id="score" aria-label="Notas grabadas"></div>
+          <div class="needle" id="needle"></div>
+          <div id="ghost" hidden></div>
+          <div id="dropLine" hidden></div>
+        </div>
+      </div>
+      <div class="row editing" id="editing"></div>
+      <section id="trackMix" aria-label="Mezclador de pistas" hidden></section>
+      <div class="row" id="noteEditor" hidden></div>
+      <p id="hint">Prueba con el paisaje o añade vídeos de tu galería. El primer vídeo sustituye al paisaje.</p>
+    </section>
+  </div>
+  <div class="row status"><span id="saveState" role="status"></span><span>Los vídeos se quedan en este dispositivo.</span></div>
+  <details><summary>Cómo montar tus vídeos</summary>
+    <p>Añade vídeos desde el móvil o suéltalos aquí desde una carpeta. Arrastra un plano por el centro para cambiarlo de sitio. Los demás se colocan a su lado y la música sigue en el mismo segundo.</p>
+    <p>Tira de los bordes amarillos para quitar o recuperar vídeo. Si llegas al límite de la grabación, al estirar se aplica cámara lenta, hasta un cuarto de la velocidad original. Con «Velocidad» puedes volver a 1×. Para editar un plano muy corto, tócalo para ampliarlo.</p>
+    <p>Arrastra por la regla de tiempo para buscar un fotograma y pulsa «Dividir» para cortar. Con «Tamaño» acercas o alejas la imagen del plano. Muévela en el visor con el dedo o el ratón. «Ajustar» recupera el encuadre completo. El formato se aplica al vídeo entero.</p>
+  </details>
+  <details><summary>Cómo llevar tu música de una app a otra</summary>
+    <p>Toca la onda de un plano para silenciarlo. Vuelve a tocarla para escuchar de nuevo el sonido original. «Silenciar vídeo» apaga el audio de todos los planos y conserva las pistas añadidas.</p>
+    <p>En «Desde otras apps» puedes elegir la herramienta. Por ejemplo, en Estudio pulsa «Enviar mezcla a Cine». En Cine, elige «Añadir pista». Cada envío tiene su propio volumen. Arrastra la onda para moverla o coloca el cursor donde quieres que empiece y pulsa «Aquí».</p>
+    <p>Usa el mismo navegador y dispositivo. Si cambias de equipo, descarga la mezcla en WAV desde Estudio y abre «Archivo de audio» en Cine. «Enviar notas a Estudio» lleva solo las notas que toques aquí.</p>
+    <p>En el ordenador toca las teclas A S D F G H J K y W E T Y U. La barra espaciadora reproduce y pausa. Para cortar un vídeo, selecciona el clip, busca el momento exacto y elige «Dividir».</p>
+  </details>
+  <footer class="lab-pie">AltilloLAB · Cine</footer>
+</main>
+<input hidden id="files" type="file" accept="video/*" multiple>
+<input hidden id="camera" type="file" accept="video/*" capture="environment">
+<input hidden id="music" type="file" accept="audio/*" multiple>
+<dialog id="render">
+  <h2>Exportar vídeo</h2>
+  <p id="renderStatus"></p>
+  <progress id="progress" max="1" value="0"></progress>
+  <div class="row"><a class="main" id="download" hidden>Guardar vídeo</a><button id="cancel">Cancelar</button></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="../lab-sonido.js"></script>
+<script src="../lab-envios.js"></script>
+<script src="paisaje.js"></script>
+<script src="cine.js"></script>
+<script src="../lab-camino.js" defer></script>
+</body>
+</html>

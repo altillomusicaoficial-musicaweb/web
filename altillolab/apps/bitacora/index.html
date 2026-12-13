@@ -152,6 +152,7 @@ mark[data-c="azul"]{background:#b5dcff}
 .voz-chip i{display:inline-block;width:34px;height:12px;background:repeating-linear-gradient(90deg,var(--mostaza) 0 2px,transparent 2px 5px)}
 .nota audio,.ficha audio{width:100%;margin:4px 0 10px}
 </style>
+<script defer src="../lab-envios.js"></script>
 </head>
 <body>
 <header class="lab-bar">
@@ -501,7 +502,7 @@ function abrirFicha(id){
         ${e.img ? `<div class="ficha-img"><img src="${urlImg(e)}" alt=""></div>
           <div class="botones" style="margin:10px 0 14px"><button class="btn sm" id="fPintar">✎ Escribir o subrayar encima</button><button class="btn contorno sm" id="fBajarImg">Bajar imagen</button></div>
           <p class="label" style="margin-bottom:6px">Pasa a limpio lo que pone (opcional)</p>` : ''}
-        ${e.audio ? `<audio controls src="${urlAudio(e)}"></audio><div class="botones" style="margin:0 0 14px"><button class="btn contorno sm" id="fBajarAudio">Bajar el audio</button></div><p class="label" style="margin-bottom:6px">Apunta lo que canta, o lo que te sugiere (opcional)</p>` : ''}
+        ${e.audio ? `<audio controls src="${urlAudio(e)}"></audio><div class="botones" style="margin:0 0 14px"><button class="btn sm" id="fEstudio">Enviar voz a Estudio</button><button class="btn contorno sm" id="fCine">Enviar voz a Cine</button><button class="btn contorno sm" id="fBajarAudio">Bajar el audio</button></div><p class="label" style="margin-bottom:6px">Apunta lo que canta, o lo que te sugiere (opcional)</p>` : ''}
         <div class="barra-txt" role="group" aria-label="Subrayar">
           <span class="label">Subrayar</span>
           ${MARCAS.map(([n, c]) => `<button class="marca-btn" data-marca="${n}" style="background:${c}" title="Subrayar en ${n}" aria-label="Subrayar en ${n}">A</button>`).join('')}
@@ -912,6 +913,9 @@ document.addEventListener('click', async ev => {
     case 'aMano': abrirLienzo(null); break;
     case 'notaVoz': notaVoz(); break;
     case 'pregunta': preguntar(); break;
+    case 'fEstudio': case 'fCine':
+      if(abierta?.audio){const destino=b.id==='fCine'?'cine':'estudio';leerFicha(); await guardarEntrada(abierta); LabEnvios.enviar({tipo:'voz',destino,titulo:tituloDe(abierta),origen:'Bitácora'},abierta.audio);}
+      break;
     case 'fBajarAudio': if(abierta && abierta.audio){ bajar(`bitacora-voz-${abierta.id}.${/mp4|aac/.test(abierta.audio.type) ? 'm4a' : /ogg/.test(abierta.audio.type) ? 'ogg' : 'webm'}`, abierta.audio, abierta.audio.type || 'audio/webm'); } break;
     case 'fCerrar': cerrarFicha(true); break;
     case 'fGuardar': await cerrarFicha(true); toast('Guardado.'); break;
@@ -922,7 +926,7 @@ document.addEventListener('click', async ev => {
     case 'fTele': {
       leerFicha(); const t = textoPlano(abierta.html);
       if(!t){ toast('Esta entrada no tiene texto. Si es una foto, pásala a limpio en el recuadro.'); break; }
-      try{ localStorage.setItem('altillolab-letra-entrante', JSON.stringify({texto:t, titulo:tituloDe(abierta), origen:'Bitácora', cuando:Date.now()})); toast('Listo: abre el Teleprompter y toca «Usarlo en una canción nueva».'); }catch(err){ toast('Este navegador no deja pasar el texto.'); }
+      LabEnvios.enviar({destino:'teleprompter',tipo:'letra',texto:t,titulo:tituloDe(abierta),origen:'Bitácora'});
       break;
     }
     case 'fBorrar':

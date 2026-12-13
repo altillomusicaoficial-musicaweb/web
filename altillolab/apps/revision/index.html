@@ -92,6 +92,7 @@
 .pasos-rev li::before{content:"0" counter(p);display:block;font:400 2rem/1 var(--display);color:var(--tomate)}
 .pasos-rev b{display:block;font:400 1.3rem/1 var(--display);text-transform:uppercase;margin-bottom:4px}
 </style>
+<script defer src="../lab-envios.js"></script>
 </head>
 <body>
 <header class="lab-bar">
@@ -301,6 +302,8 @@ function render(){
     </div>
     <div class="acciones" style="margin-bottom:18px">
       ${v.id!==c.actualId ? `<button class="btn contorno sm" data-accion="hacer-actual">★ Marcar como actual</button>` : ''}
+      <button class="btn sm" id="aEstudio">Enviar versión a Estudio</button>
+        <button class="btn contorno sm" id="aCine">Enviar versión a Cine</button>
       <button class="btn contorno sm" data-accion="renombrar-version">✎ Renombrar versión</button>
       <button class="btn contorno sm" data-accion="traer-pendientes" ${c.versiones.indexOf(v)===0?'disabled':''}>↧ Traer pendientes de la anterior</button>
       <button class="btn contorno sm" data-accion="borrar-version">🗑 Borrar versión</button>
@@ -514,6 +517,13 @@ async function leerBuzon(){
 document.addEventListener('click', async e => {
   const t = e.target.closest('button,[data-accion]'); if(!t) return;
   const c = cancionSel(), v = versionSel(c);
+  if((t.id==='aEstudio'||t.id==='aCine')&&v){
+    audio.pause();
+    const blob=await leerAudio(v.audioId);
+    if(!blob){toast('Vuelve a cargar el audio de esta versión.');return;}
+    await LabEnvios.enviar({tipo:'voz',destino:t.id==='aCine'?'cine':'estudio',origen:'Revisión',titulo:c.titulo+' · '+v.nombre},blob);
+    return;
+  }
   if(t.id === 'nuevaCancion' || t.dataset.accion === 'nueva'){
     const titulo = (await pedir('¿Cómo se llama la canción?', '') || '').trim(); if(!titulo) return;
     const nueva = { id:uid(), titulo, versiones:[], actualId:null };

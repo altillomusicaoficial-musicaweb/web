@@ -17,7 +17,7 @@ const ESCALAS = [
 ];
 // pulsos por compás, casillas por pulso, cifra para el MIDI y cuántas negras dura un pulso
 const COMPASES = {'4/4':{pulsos:4,sub:4,cifra:[4,2],negra:1}, '3/4':{pulsos:3,sub:4,cifra:[3,2],negra:1}, '6/8':{pulsos:2,sub:3,cifra:[6,3],negra:1.5}, '12/8':{pulsos:4,sub:3,cifra:[12,3],negra:1.5}};
-const PROGRAMA_GM = {piano:0, teclas:4, organo:16, colchon:89, cuerda:24, bajo:33, silbo:78};
+const PROGRAMA_GM = {piano:0, teclas:4, organo:16, colchon:89, cuerda:24, violin:40, cello:42, cuerdas:48, pizz:45, bajo:33, silbo:78};
 const APPS = [
   {id:'armonia', nombre:'Armonía', url:'../armonia/index.html'},
   {id:'termograma', nombre:'Termograma', url:'../termograma/index.html'},
@@ -75,12 +75,18 @@ function idb(store, modo, fn){
 const limpio = () => JSON.stringify(proy, (k, v) => k[0] === '_' ? undefined : v);
 function guardar(){
   clearTimeout(guardar.t);
-  guardar.t = setTimeout(() => {
-    const i = indice.find(x => x.id === proy.id); if(i) i.nombre = proy.nombre; else indice.push({id:proy.id, nombre:proy.nombre});
-    idb('proyectos', 'readwrite', s => s.put(limpio(), proy.id));
-    idb('meta', 'readwrite', s => { s.put(indice, 'indice'); return s.put(proy.id, 'ultimo'); });
-  }, 350);
+  guardar.t = setTimeout(guardarAhora,350);
 }
+function guardarAhora(){
+    if(!proy)return;
+    clearTimeout(guardar.t);guardar.t=null;
+    const i = indice.find(x => x.id === proy.id); if(i) i.nombre = proy.nombre; else indice.push({id:proy.id, nombre:proy.nombre});
+    const id=proy.id,txt=limpio();
+    const datos=idb('proyectos','readwrite',s=>s.put(txt,id));
+    const meta=idb('meta','readwrite',s=>{s.put(indice,'indice');return s.put(id,'ultimo');});
+    return Promise.all([datos,meta]).then(([a,b])=>a===id&&b==='ultimo');
+}
+window.addEventListener('pagehide',()=>{if(rep)parar();if(guardar.t)guardarAhora();});
 function botonesDeshacer(){ $('#bDeshacer').disabled = !pila.length; $('#bRehacer').disabled = !rehechos.length; }
 function marcar(){ pila.push(limpio()); if(pila.length > 60) pila.shift(); rehechos = []; botonesDeshacer(); }
 function olvidarHistoria(){ pila = []; rehechos = []; botonesDeshacer(); }
@@ -189,8 +195,8 @@ function arrancar(grabar){
     marcar(); const p = pistaSel(); rep.pistaRec = p.id;
     if(p.tipo === 'audio'){ captura = {t0:null, trozos:[]}; rep.audio = true; }
   }
-  reloj = setInterval(tic, 25); tic(); cuadro = requestAnimationFrame(pintarCursor);
-  $('#bPlay').textContent = '■'; $('#bPlay').classList.add('sonando'); $('#bRec').classList.toggle('activo', !!grabar);
+  reloj = setInterval(tic, 25); tic(); pintarCursor();
+  $('#bPlay').setAttribute('aria-label','Parar'); $('#bPlay').textContent = '■'; $('#bPlay').classList.add('sonando'); $('#bRec').classList.toggle('activo', !!grabar);
 }
 function tic(){
   if(!rep) return;
@@ -206,6 +212,7 @@ function tic(){
   if(rep.audio && rep.bucle && v >= rep.bucle[1]){ terminarAudio(rep.bucle[1]); rep.audio = false; rep.grabando = false; $('#bRec').classList.remove('activo'); }
   if(!rep.bucle && v >= rep.fin + .05) parar();
   if(rep && rep.voces.length > 400) rep.voces.splice(0, 200);
+  if(rep && rep.fuentes.length > 400) rep.fuentes.splice(0,200);
 }
 function parar(silencio){
   if(!rep){ return; }
@@ -220,21 +227,70 @@ function parar(silencio){
   avisarMarcos(0, false);
   r.voces.forEach(v => { try{ v.cortar(); }catch(e){} });
   r.fuentes.forEach(f => { try{ f.stop(); }catch(e){} });
-  $('#bPlay').textContent = '▶'; $('#bPlay').classList.remove('sonando'); $('#bRec').classList.remove('activo');
-  const cur = $('#cursorRep'); if(cur) cur.style.display = 'none';
+  $('#bPlay').setAttribute('aria-label','Reproducir'); $('#bPlay').textContent = '▶'; $('#bPlay').classList.remove('sonando'); $('#bRec').classList.remove('activo');
+  for(const el of document.querySelectorAll('.cursor-rep')) el.style.display='none';
+  progreso(0,0);
+  $('#posicion').textContent=cajonSel().nombre+' · 1.1';
+  const oir=$('[data-r="oir"]');if(oir)oir.textContent='▶ Oír la parte';
   if(r.grabando && !silencio){ pintarTabla(); pintarHerr(); guardar(); }
 }
-function pintarCursor(){
-  if(!rep) return;
-  const v = Math.max(rep.vIni, vAhora()), s = posCancion(v), ini = inicios(), P = CP();
-  let k = proy.cajones.length - 1; for(let i = 0; i < ini.length; i++) if(s < ini[i] + largo(proy.cajones[i]) - 1e-7){ k = i; break; }
-  const cj = proy.cajones[k], dentro = Math.min(largo(cj), s - ini[k]);
-  const el = document.querySelector(`.cc[data-cajon="${cj.id}"]`), cur = $('#cursorRep');
-  if(el && cur){ cur.style.display = 'block'; cur.style.left = (el.offsetLeft + el.offsetWidth * dentro / largo(cj)) + 'px'; }
-  $('#posicion').textContent = `${cj.nombre} · ${Math.floor(dentro / P.pulsos) + 1}.${Math.floor(dentro % P.pulsos) + 1}`;
-  avisarMarcos(s * rep.spp, vAhora() >= rep.vIni);
-  cuadro = requestAnimationFrame(pintarCursor);
+function progreso(fraccion,segundos){
+  const n=Math.max(0,Math.min(1,fraccion));
+  $('#avance i').style.transform='scaleX('+n+')';
+  $('#avance').setAttribute('aria-valuenow',Math.round(n*100));
+  const texto=Math.floor(segundos/60)+':'+String(Math.floor(segundos%60)).padStart(2,'0');
+  if($('#tiempo').textContent!==texto)$('#tiempo').textContent=texto;
+  if(!rep)$('#avanceRollo i').style.transform='scaleX(0)';
 }
+// Las cabeceras fijas pueden cubrir el inicio de una parte al volver en bucle.
+function seguir(vista,x,margen){
+  const libre=vista.clientWidth-margen;
+  if(libre<30)return;
+  const izq=vista.scrollLeft+margen;
+  if(x<izq || x>izq+libre-5)vista.scrollLeft=Math.max(0,x-margen-libre*.12);
+}
+function dibujarPosicion(){
+  if(!rep)return;
+  const real=vAhora(),v=Math.max(rep.vIni,real),s=Math.min(total(),posCancion(v));
+  const ini=inicios(),P=CP();
+  let k=ini.findIndex((a,i)=>s<a+largo(proy.cajones[i])-1e-7);
+  if(k<0)k=ini.length-1;
+  const cj=proy.cajones[k],L=largo(cj),dentro=Math.max(0,Math.min(L-1e-6,s-ini[k])),f=dentro/L;
+  const [a,b]=rep.bucle||[rep.vIni,rep.fin];
+  progreso((s-a)/(b-a),(s-a)*rep.spp);
+  const el=document.querySelectorAll('.cab-cajones .cc')[k],cur=$('#cursorRep');
+  if(el&&cur){
+    const x=el.offsetLeft+f*el.offsetWidth;
+    seguir($('#lienzo'),x,$('.cab-cajones .cabp').offsetWidth);
+    cur.style.display='block';cur.style.transform='translate3d('+x+'px,0,0)';
+  }
+  if(rollo){
+    const nota=$('#cursorNotas'),misma=rollo.cj.id===cj.id;
+    $('#avanceRollo i').style.transform='scaleX('+(misma?f:(s-a)/(b-a))+')';
+    const oir=$('[data-r="oir"]');if(oir&&oir.textContent!=='■ Parar')oir.textContent='■ Parar';
+    if(nota){
+      nota.style.display=misma?'block':'none';
+      if(misma){
+        const x=f*$('#rolloLienzo').offsetWidth;
+        nota.style.transform='translate3d('+x+'px,0,0)';
+        const margen=$('#rolloNombres').offsetWidth;
+        seguir($('#rolloVista'),margen+x,margen);
+      }
+    }
+  }
+  const pos=real<rep.vIni&&rep.grabando?'Entras en '+Math.ceil(rep.vIni-real):cj.nombre+' · '+(Math.floor(dentro/P.pulsos)+1)+'.'+(Math.floor(dentro%P.pulsos)+1);
+  if($('#posicion').textContent!==pos)$('#posicion').textContent=pos;
+  avisarMarcos(s*rep.spp,real>=rep.vIni);
+}
+function pintarCursor(){
+  if(!rep)return;
+  cuadro=requestAnimationFrame(pintarCursor);
+  dibujarPosicion();
+}
+document.addEventListener('visibilitychange',()=>{
+  if(rep&&!document.hidden){cancelAnimationFrame(cuadro);pintarCursor();}
+});
+
 
 /* ---------- tocar en directo y grabar notas ---------- */
 const sonando = {};
@@ -383,7 +439,7 @@ function afinar(){
 }
 
 /* ---------- pintar ---------- */
-const ancho = c => Math.max(96, c.compases * 48);
+const ancho = c => Math.max(150, c.compases * 77);
 const COLORES_PISTA = ['#ff5a43', '#F5B700', '#7fc8a9', '#c79bf2', '#8fb8d0', '#f29bbd', '#c9d36a', '#f0a05a'];
 const colorPista = p => p.inst === 'bateria' ? '#ede5d0' : COLORES_PISTA[Math.max(0, proy.pistas.filter(x => x.inst !== 'bateria').indexOf(p)) % COLORES_PISTA.length];
 function vistaClip(p, cj){
@@ -400,20 +456,21 @@ function vistaClip(p, cj){
 }
 function pintarTabla(){
   const cjSel = cajonSel(), pSel = pistaSel();
-  let h = `<div class="fila cab-cajones"><div class="cabp">Pistas ↓ · Cajones →</div>` + proy.cajones.map(c => `
+  let h = `<div class="fila cab-cajones"><div class="cabp">Pistas y partes</div>` + proy.cajones.map(c => `
     <div class="cc ${c === cjSel ? 'sel' : ''}" data-cajon="${c.id}" style="width:${ancho(c)}px">
-      <input value="${esc(c.nombre)}" data-nombre-cajon="${c.id}" aria-label="Nombre del cajón" maxlength="18">
+      <input value="${esc(c.nombre)}" data-nombre-cajon="${c.id}" aria-label="Nombre de la parte" maxlength="18">
       <span class="comp"><button data-comp="-1" data-cj="${c.id}" aria-label="Menos compases">−</button>${c.compases} comp.<button data-comp="1" data-cj="${c.id}" aria-label="Más compases">+</button></span>
-    </div>`).join('') + `<button class="mas-cajon" id="masCajon" title="Añadir un cajón" aria-label="Añadir un cajón">+</button></div>`;
+    </div>`).join('') + `<button class="mas-cajon" id="masCajon" title="Añadir una parte" aria-label="Añadir una parte">+</button></div>`;
   h += proy.pistas.map(p => `<div class="fila ${p === pSel ? 'sel' : ''}" data-pista="${p.id}">
       <div class="cabp" data-cab="${p.id}" style="--pc:${colorPista(p)}">
         <input class="nom" value="${esc(p.nombre)}" data-nombre-pista="${p.id}" aria-label="Nombre de la pista" maxlength="24">
         ${p.tipo === 'midi' ? `<select data-inst="${p.id}" aria-label="Sonido">${S.INSTRUMENTOS.map(i => `<option value="${i.id}" ${i.id === p.inst ? 'selected' : ''}>${i.nombre}</option>`).join('')}</select>` : `<span class="tipo">Audio · micro o tarjeta</span>`}
         <div class="ctl"><input type="range" min="0" max="1" step=".01" value="${p.vol}" data-vol="${p.id}" aria-label="Volumen de ${esc(p.nombre)}">
-          <button class="mini" data-mudo="${p.id}" aria-pressed="${p.mudo}" title="Silenciar">M</button><button class="mini s" data-solo="${p.id}" aria-pressed="${p.solo}" title="Solo">S</button><button class="mini" data-quitar-pista="${p.id}" title="Quitar la pista" aria-label="Quitar la pista">×</button></div>
+          <button class="mini" data-mudo="${p.id}" aria-pressed="${p.mudo}" aria-label="Silenciar ${esc(p.nombre)}" title="Silenciar">M</button><button class="mini s" data-solo="${p.id}" aria-pressed="${p.solo}" aria-label="Solo ${esc(p.nombre)}" title="Solo">S</button><button class="mini" data-quitar-pista="${p.id}" title="Quitar la pista" aria-label="Quitar la pista">×</button></div>
       </div>` + proy.cajones.map(c => { const v = vistaClip(p, c); return `<button class="celda ${v ? '' : 'vacia'} ${p === pSel && c === cjSel ? 'sel' : ''}" data-celda="${p.id}|${c.id}" style="width:${ancho(c)}px" aria-label="${esc(p.nombre)}, ${esc(c.nombre)}${v ? '' : ', vacío'}">${v}</button>`; }).join('') + `</div>`).join('');
-  h += `<div class="fila mas-pista"><div class="cabp"><button class="btn contorno sm" id="masMidi">+ Teclado</button><button class="btn contorno sm" id="masAudio">+ Audio</button></div></div><div class="cursor-rep" id="cursorRep"></div>`;
+  h += `<div class="fila mas-pista"><div class="cabp"><button class="btn contorno sm" id="masMidi">+ Pista</button><button class="btn contorno sm" id="masAudio">+ Audio</button></div></div><div class="cursor-rep" id="cursorRep"></div>`;
   $('#tabla').innerHTML = h;
+  if(rep) dibujarPosicion();
 }
 function pintarHerr(){
   const p = pistaSel(), cj = cajonSel(); if(!p){ $('#herrCajon').innerHTML = '<span class="quien">Añade una pista para empezar.</span>'; return; }
@@ -423,16 +480,16 @@ function pintarHerr(){
     <button class="btn contorno sm" data-h="copiar" ${lleno ? '' : 'disabled'}>Copiar</button>
     <button class="btn contorno sm" data-h="pegar" ${porta && porta.tipo === p.tipo ? '' : 'disabled'}>Pegar</button>
     <button class="btn contorno sm" data-h="vaciar" ${lleno ? '' : 'disabled'}>Vaciar</button>
-    <button class="btn contorno sm" data-h="duplicar" title="Copia este cajón entero, con todas sus pistas, justo después">Duplicar cajón</button>
-    <button class="btn contorno sm" data-h="izq" ${k > 0 ? '' : 'disabled'} aria-label="Mover el cajón a la izquierda">←</button>
-    <button class="btn contorno sm" data-h="der" ${k < proy.cajones.length - 1 ? '' : 'disabled'} aria-label="Mover el cajón a la derecha">→</button>
-    <button class="btn contorno sm" data-h="borrar-cajon" ${proy.cajones.length > 1 ? '' : 'disabled'}>Quitar cajón</button>
+    <button class="btn contorno sm" data-h="duplicar" title="Copia esta parte entera, con todas sus pistas, justo después">Duplicar parte</button>
+    <button class="btn contorno sm" data-h="izq" ${k > 0 ? '' : 'disabled'} aria-label="Mover la parte a la izquierda">←</button>
+    <button class="btn contorno sm" data-h="der" ${k < proy.cajones.length - 1 ? '' : 'disabled'} aria-label="Mover la parte a la derecha">→</button>
+    <button class="btn contorno sm" data-h="borrar-cajon" ${proy.cajones.length > 1 ? '' : 'disabled'}>Quitar parte</button>
     <div class="ideas">
       <span class="quien">Ideas</span>
-      <select class="idea" id="ritmoAtlas" aria-label="Poner un ritmo del Atlas en este cajón"><option value="">Poner un ritmo…</option>${ritmosAtlas()}</select>
-      <select class="idea" id="ruedaIdea" aria-label="Poner una rueda de acordes en este cajón"><option value="">Poner una rueda de acordes…</option>${RUEDAS.map((r, i) => `<option value="${i}">${r.n}</option>`).join('')}</select>
+      <select class="idea" id="ritmoAtlas" aria-label="Poner un ritmo del Atlas en esta parte"><option value="">Poner un ritmo…</option>${ritmosAtlas()}</select>
+      <select class="idea" id="ruedaIdea" aria-label="Poner una rueda de acordes en esta parte"><option value="">Poner una rueda de acordes…</option>${RUEDAS.map((r, i) => `<option value="${i}">${r.n}</option>`).join('')}</select>
       <select class="idea" id="transformar" aria-label="Transformar lo que hay en esta casilla" ${p.tipo === 'midi' && lleno ? '' : 'disabled'}><option value="">Transformar…</option>${(p.inst === 'bateria' ? TRANSF.filter(t => t.bat) : TRANSF.filter(t => !t.soloBat)).map(t => `<option value="${t.id}">${t.n}</option>`).join('')}</select>
-      <select class="idea" id="montar" aria-label="Montar la canción con estos cajones"><option value="">Montar la canción…</option>${FORMAS.map((f, i) => `<option value="${i}">${f.n}</option>`).join('')}</select>
+      <select class="idea" id="montar" aria-label="Montar la canción con estas partes"><option value="">Montar la canción…</option>${FORMAS.map((f, i) => `<option value="${i}">${f.n}</option>`).join('')}</select>
     </div>`;
 }
 function pintarTransporte(){
@@ -474,14 +531,14 @@ function acordeFuera(clave){ const ms = acordesSonando[clave]; if(!ms) return; d
 function pintarTodo(){
   if(!pistaDe(sel.pista)) sel.pista = proy.pistas[0] ? proy.pistas[0].id : null;
   if(!proy.cajones.find(c => c.id === sel.cajon)) sel.cajon = proy.cajones[0].id;
-  pintarTransporte(); pintarTabla(); pintarHerr(); pintarTeclado(); mezclar();
+  pintarTransporte(); pintarTabla(); pintarHerr(); pintarTeclado(); mezclar(); avisarFuera();
 }
 function elegir(pid, cid){
   const cambiaPista = pid && pid !== sel.pista; if(pid) sel.pista = pid; if(cid) sel.cajon = cid;
   document.querySelectorAll('.fila[data-pista]').forEach(f => f.classList.toggle('sel', f.dataset.pista === sel.pista));
   document.querySelectorAll('.cc').forEach(f => f.classList.toggle('sel', f.dataset.cajon === sel.cajon));
   document.querySelectorAll('.celda').forEach(f => f.classList.toggle('sel', f.dataset.celda === sel.pista + '|' + sel.cajon));
-  pintarHerr(); if(cambiaPista) pintarTeclado();
+  pintarHerr(); if(cambiaPista) pintarTeclado(); avisarFuera();
   if(!rep) $('#posicion').textContent = `${cajonSel().nombre} · 1.1`;
 }
 
@@ -494,14 +551,14 @@ function abrirRollo(){
   $('#rolloTitulo').textContent = `${p.nombre} · ${cj.nombre}`;
   $('#rolloMandos').innerHTML = `
     ${bat ? '' : `<select id="rDur" aria-label="Duración de la nota nueva"><option value="1">1 casilla</option><option value="2" selected>2 casillas</option><option value="4">4 casillas</option><option value="8">8 casillas</option><option value="16">16 casillas</option></select>`}
-    <button class="btn sm" data-r="oir">▶ Oír el cajón</button>
+    <button class="btn sm" data-r="oir">▶ Oír la parte</button>
     <select id="rRej" aria-label="Rejilla para cuadrar"><option value="1" selected>Cuadrar a la casilla</option><option value="2">Cuadrar a corcheas</option><option value="4">Cuadrar a negras</option></select>
     <button class="btn contorno sm" data-r="cuadrar" title="Cuadra las notas elegidas (o todas si no hay ninguna elegida)">Cuadrar</button>
     ${bat ? '' : `<button class="btn contorno sm" data-r="tono">A la tonalidad</button><button class="btn contorno sm" data-r="oct-1">Octava −</button><button class="btn contorno sm" data-r="oct1">Octava +</button>`}
     <button class="btn contorno sm" data-r="silencio" title="Deja un hueco y avanza la línea amarilla">Silencio →</button>
     <button class="btn contorno sm" data-r="inicio" title="Lleva la línea amarilla al principio">⇤ Al principio</button>
     <button class="btn contorno sm" data-r="vaciar">Vaciar</button>`;
-  pintarRollo(true); $('#rollo').classList.add('abierto');
+  $('#rollo').classList.add('abierto'); pintarRollo(true);
 }
 function pintarRollo(centrar){
   const {p, cj, bat, filas, FH, CW} = rollo, P = CP(), cols = largo(cj) * P.sub, set = setEscala(), clip = asegurarClip(cj, p);
@@ -514,7 +571,7 @@ function pintarRollo(centrar){
   if(!bat) filas.forEach((m, i) => { const pc = m % 12; if(!set.has(pc)) h += `<div class="banda" style="top:${i * FH}px"></div>`; else if(pc === proy.tonica) h += `<div class="banda tono" style="top:${i * FH}px"></div>`; });
   clip.notas.forEach((n, i) => { const f = filas.indexOf(n.m); if(f < 0) return; h += `<div class="nota${rollo.sel.has(n) ? ' sel' : ''}" data-i="${i}" style="left:${n.p * P.sub * CW}px;top:${f * FH + 1}px;width:${Math.max(6, n.d * P.sub * CW - 1)}px"></div>`; });
   h += `<div class="paso" style="left:${Math.min(rollo.paso, cols) * CW}px" title="Aquí se escribe la próxima nota que toques"></div>`;
-  li.innerHTML = h;
+  li.innerHTML = h+'<div class="cursor-rep" id="cursorNotas"></div>';
   if(centrar && !bat){ const ms = clip.notas.map(n => n.m), medio = ms.length ? (Math.min(...ms) + Math.max(...ms)) / 2 : 60 + proy.tonica; vista.scrollTop = Math.max(0, filas.indexOf(Math.round(medio)) * FH - vista.clientHeight / 2); }
 }
 // ratón: clic en hueco = nota nueva; clic en nota = elegirla (Mayús o Ctrl suma); arrastrar en hueco = recuadro;
@@ -621,15 +678,106 @@ function accionRollo(a){
 
 /* ---------- pegar lo que viene del Atlas o del Termograma ---------- */
 const BAJO_INT = {'1':0,'m':3,'3':4,'5':7,'6':9,'7':10,'8':12};
-function leerFuera(){ try{ const x = JSON.parse(localStorage.getItem('altillolab-portapapeles') || 'null'); return x && (x.tipo === 'patron' || x.tipo === 'acordes') ? x : null; }catch(e){ return null; } }
-function avisarFuera(){
-  const x = leerFuera(), el = $('#avisoFuera'); if(!x){ el.hidden = true; return; }
-  el.hidden = false;
-  el.innerHTML = `<span>Tienes ${x.tipo === 'patron' ? `el patrón de <b>${esc(x.estilo)}</b>` : `<b>${x.acordes.length} acordes</b>`} del ${esc(x.origen)} listo para pegar en «${esc(cajonSel().nombre)}».</span><span class="botones"><button class="btn sm" id="pegarFuera">Pegar lo que viene de fuera</button><button class="btn contorno sm" id="tirarFuera">Descartar</button></span>`;
+let seleccionEnvio=location.hash.slice(1),importando=false;
+function leerFuera(){
+  const envios=LabEnvios.pendientes();
+  return envios.find(x=>x.clave===seleccionEnvio)||envios[0];
 }
+function avisarFuera(enfocar){
+  if(!proy||importando)return;
+  const el=$('#avisoFuera'),envios=LabEnvios.pendientes(),x=leerFuera();
+  el.hidden=!x;
+  if(!x){el.replaceChildren();return;}
+  seleccionEnvio=x.clave;
+  const opciones=envios.map(e=>'<option value="'+esc(e.clave)+'" '+(e.clave===x.clave?'selected':'')+'>'+esc(e.origen)+' · '+esc(LabEnvios.resumen(e))+'</option>').join('');
+  const partes=proy.cajones.map(c=>'<option value="'+esc(c.id)+'" '+(c===cajonSel()?'selected':'')+'>'+esc(c.nombre)+'</option>').join('');
+  const detalle=x.tipo==='patron'?'El ritmo se repite en esta parte. Si ya hay música, conserva el tempo de la canción.':
+    x.tipo==='acordes'?'Un acorde por compás. Elige una pista de cuerdas vacía si quieres que los toque.':
+    x.tipo==='voz'?'El audio irá en una pista de audio nueva.':'Cada instrumento tendrá su pista. Las notas conservarán su posición en segundos.';
+  el.innerHTML='<div><b>Ideas recibidas ('+envios.length+')</b><p>'+esc(x.origen)+' · '+esc(LabEnvios.resumen(x))+'</p></div>'+
+    (envios.length>1?'<label>Elegir idea<select class="txt" id="ideaRecibida">'+opciones+'</select></label>':'')+
+    '<label>Parte de «'+esc(proy.nombre)+'»<select class="txt" id="parteDestino">'+partes+'<option value="nueva">+ Parte nueva al final</option></select></label>'+
+    '<div class="botones"><button class="btn" id="pegarFuera">Añadir a la canción</button><button class="btn contorno" id="cancionVacia">Crear canción vacía</button><button class="btn contorno" id="tirarFuera">Descartar envío</button></div>'+
+    '<p>'+detalle+' Se respetan las pistas ocupadas. Puedes deshacer.</p>';
+  if(enfocar===true){el.focus({preventScroll:true});el.scrollIntoView({block:'center'});}
+}
+const melodica=p=>p.tipo==='midi'&&p.inst!=='bateria'&&p.inst!=='bajo';
+const ocupado=(cj,p)=>!!(cj.clips[p.id]?.audio||cj.clips[p.id]?.notas?.length);
+function parteNueva(nombre,compases,pos=proy.cajones.length){
+  const c={nombre,compases,id:uid(),clips:{}};
+  proy.cajones.splice(pos,0,c);return c;
+}
+function ampliarDesde(k,segundos){
+  let falta=segundos*proy.tempo/60-proy.cajones.slice(k).reduce((s,c)=>s+largo(c),0);
+  while(falta>1e-6){
+    const c=parteNueva('Parte '+(proy.cajones.length+1),Math.min(32,Math.ceil(falta/CP().pulsos)));
+    falta-=largo(c);
+  }
+  if(segundos>largo(proy.cajones[k])*60/proy.tempo)proy.bucle=false;
+}
+function notasRecibidas(x,k){
+  const r=proy.tempo/60;
+  ampliarDesde(k,x.notas.reduce((m,n)=>Math.max(m,n.t+n.d),0));
+  const pistas=new Map(),ini=inicios();
+  for(const n of x.notas){
+    const ins=S.INSTRUMENTOS.find(i=>i.id===n.inst)||S.INSTRUMENTOS[0];
+    if(!pistas.has(ins.id))pistas.set(ins.id,pistaCon(()=>false,{nombre:ins.nombre,inst:ins.id}));
+    const p=pistas.get(ins.id),pos=ini[k]+n.t*r;
+    let j=k;while(j+1<ini.length&&ini[j+1]<=pos+1e-7)j++;
+    asegurarClip(proy.cajones[j],p).notas.push({m:n.m,p:Math.max(0,pos-ini[j]),d:n.d*r,v:.78});
+  }
+  sel.pista=pistas.values().next().value.id;
+}
+async function importarIdea(b){
+  const x=leerFuera();if(!x||importando)return;
+  if(rep?.grabando){toast('Termina la grabación primero.');return;}
+  const destino=$('#parteDestino').value,proyecto=proy;
+  let audioId;
+  importando=true; b.disabled=true;
+  try{
+    parar();
+    if(x.tipo==='voz'){
+      const blob=await LabEnvios.datos(x.fichero);
+      const buffer=await ctx().decodeAudioData(await blob.arrayBuffer());
+      audioId=uid();
+      if(!await idb('audios','readwrite',s=>s.put(blob,audioId)))throw Error();
+      buffers.set(audioId,buffer);
+    }
+    if(proyecto!==proy||!LabEnvios.pendientes().some(e=>e.clave===x.clave))throw Error();
+    const anterior=proy.cajones.find(c=>c.id===destino);
+    if(!anterior&&destino!=='nueva')throw Error();
+    marcar();
+    const cj=anterior||parteNueva(x.origen, x.tipo==='acordes'?Math.min(32,x.acordes.length):2);
+    sel.cajon=cj.id; const k=proy.cajones.indexOf(cj);
+    if(audioId){
+      const dur=buffers.get(audioId).duration;
+      ampliarDesde(k,dur);
+      const p=pistaCon(()=>false,{tipo:'audio',nombre:String(x.titulo||'Voz').slice(0,24)});
+      sel.pista=p.id;repartirAudio(p,audioId,dur,k,false);
+    }else if(x.tipo==='notas')notasRecibidas(x,k);
+    else pegarFuera(x,true);
+    const guardado=guardarAhora();pintarTodo();
+    if(db&&!(await guardado)){
+      toast('La idea está en la canción, pero no se ha guardado. Conservamos el envío. Descarga el proyecto.',6500);
+      return;
+    }
+    if(!db){
+      toast('Añadido solo en memoria. Descarga el proyecto para conservarlo antes de salir.',6000);
+      return;
+    }
+    LabEnvios.quitar(x);
+    const el=$('.fila.sel .celda.sel');
+    el?.scrollIntoView({block:'center',inline:'center'});
+    if(el)seguir($('#lienzo'),el.offsetLeft,$('.cab-cajones .cabp').offsetWidth);
+    toast('Añadido en '+cj.nombre+' · '+pistaSel().nombre+'. Pulsa reproducir para escucharlo.',4800);
+  }catch{toast('No se pudo completar el envío. Revisa el archivo y el espacio disponible.',5000);}
+  finally{importando=false;b.disabled=false;avisarFuera();}
+}
+
 function pistaCon(cond, crear){ let p = proy.pistas.find(cond); if(!p){ p = Object.assign({id:uid(), tipo:'midi', vol:.8, mudo:false, solo:false}, crear); proy.pistas.push(p); } return p; }
-function pegarFuera(dado){
-  const x = dado || leerFuera(); if(!x) return; marcar();
+function pegarFuera(x,externo=false){
+  if(!x)return;
+  if(!externo){parar();marcar();}
   const cj = cajonSel(), P = CP(), menor = !['mayor','mixolidia','lidia','pmay','fdom'].includes(proy.escala);
   const vacio = proy.cajones.every(c => Object.values(c.clips).every(cl => !cl || (!cl.audio && !(cl.notas && cl.notas.length))));
   if(x.tipo === 'patron'){
@@ -642,22 +790,33 @@ function pegarFuera(dado){
       else if(ins === 'acorde') [0, menor ? 3 : 4, 7].forEach(iv => aco.push({p:pp, d:paso, m:48 + proy.tonica + iv, v:.6}));
       else { const z = S.PIEZAS.find(q => q.id === ins); if(z) bat.push({p:pp, d:paso, m:z.midi, v:ch === 'X' ? 1 : ch === 'o' ? .3 : .7}); }
     }));
-    if(bat.length) cj.clips[pistaCon(p => p.inst === 'bateria', {nombre:'Batería', inst:'bateria'}).id] = {notas:bat};
-    if(bajo.length) cj.clips[pistaCon(p => p.inst === 'bajo', {nombre:'Bajo', inst:'bajo'}).id] = {notas:bajo};
-    if(aco.length) cj.clips[pistaCon(p => p.tipo === 'midi' && p.inst !== 'bateria' && p.inst !== 'bajo', {nombre:'Acordes', inst:'cuerda'}).id] = {notas:aco};
+    const colocar=(cond,params,notas)=>{
+      if(!notas.length)return;
+      const p=pistaCon(q=>cond(q)&&(!externo||!ocupado(cj,q)),params);
+      cj.clips[p.id]={notas};
+      if(externo)sel.pista=p.id;
+    };
+    colocar(p=>p.inst==='bateria',{nombre:'Batería',inst:'bateria'},bat);
+    colocar(p=>p.inst==='bajo',{nombre:'Bajo',inst:'bajo'},bajo);
+    colocar(melodica,{nombre:'Acordes',inst:'cuerda'},aco);
     const cuadra = x.div === 1 || x.div === CP().sub || (x.div === 2 && CP().sub === 4);
     toast(`Pegado «${x.estilo}» en ${cj.nombre}${cuadra ? '' : '. Ojo: este patrón va en otro compás que tu canción y puede sonar cojo.'}`, 4200);
   }else{
-    const sp = pistaSel(), p = sp && sp.tipo === 'midi' && sp.inst !== 'bateria' && sp.inst !== 'bajo' ? sp : pistaCon(q => q.tipo === 'midi' && q.inst !== 'bateria' && q.inst !== 'bajo', {nombre:'Acordes', inst:'teclas'});
-    cj.compases = Math.min(32, Math.max(cj.compases, x.acordes.length));
-    const notas = []; x.acordes.forEach((a, i) => { if(i >= cj.compases) return; a.notas.forEach(m => notas.push({p:i * P.pulsos, d:P.pulsos * .95, m, v:.65})); });
-    cj.clips[p.id] = {notas}; toast(`Pegados ${x.acordes.length} acordes, uno por compás, en ${p.nombre}`);
+    const sp=pistaSel();
+    const p=sp&&melodica(sp)&&!ocupado(cj,sp)?sp:pistaCon(q=>melodica(q)&&!ocupado(cj,q),{nombre:'Acordes',inst:'teclas'});
+    sel.pista=p.id;
+    if(x.acordes.length>32)proy.bucle=false;
+    for(let i=0;i<x.acordes.length;i+=32){
+      const parte=i?parteNueva('Acordes '+(i/32+1),1,proy.cajones.indexOf(cj)+i/32):cj;
+      const grupo=x.acordes.slice(i,i+32);
+      parte.compases=Math.max(parte.compases,grupo.length);
+      parte.clips[p.id]={notas:grupo.flatMap((a,k)=>a.notas.map(m=>({p:k*P.pulsos,d:P.pulsos*.95,m,v:.65})))};
+    }
+    toast('Acordes añadidos a '+p.nombre+' · '+cj.nombre);
   }
-  if(!dado){ try{ localStorage.removeItem('altillolab-portapapeles'); }catch(e){} }
-  avisarFuera(); pintarTodo(); guardar();
+  if(!externo){pintarTodo();guardar();}
 }
 
-/* ---------- ideas: ritmos del Atlas, ruedas, transformaciones y forma de la canción ---------- */
 function ritmosAtlas(){
   const E = window.ATLAS_ESTILOS, F = window.ATLAS_FAMILIAS; if(!E || !F) return '';
   return F.map(f => `<optgroup label="${esc(f.nombre)}">${E.filter(e => e.familia === f.id).map(e => `<option value="${e.id}">${esc(e.nombre)} · ${esc(e.compas)}</option>`).join('')}</optgroup>`).join('');
@@ -687,6 +846,7 @@ const RUEDAS = [
   {n:'Dos acordes y aguanta (I – VII)', g:[0,6]}, {n:'Sorpréndeme', g:null}
 ];
 function ponerRueda(i){
+  parar();
   const r = RUEDAS[i]; if(!r) return;
   const g = r.g || [0, ...Array.from({length:3}, () => Math.floor(Math.random() * 7))];
   const P = CP(), sp = pistaSel(), cj = cajonSel();
@@ -728,6 +888,7 @@ const FORMAS = [
   {n:'Con puente (A B A B C B)', f:'ABABCB'}, {n:'Larga (A A B A B C B B)', f:'AABABCBB'}
 ];
 function montar(i){
+  parar();
   const F = FORMAS[i]; if(!F) return;
   const clon = c => JSON.parse(JSON.stringify(c, (kk, v) => kk[0] === '_' ? undefined : v));
   const base = {A:proy.cajones[0], B:proy.cajones[1], C:proy.cajones[2]};
@@ -737,7 +898,7 @@ function montar(i){
   const veces = {};
   proy.cajones = [...F.f].map(l => { const c = clon(base[l]); c.id = uid(); veces[l] = (veces[l] || 0) + 1; c.nombre = (base[l].nombre || l).replace(/ \d+$/, '') + (veces[l] > 1 ? ' ' + veces[l] : ''); return c; });
   sel.cajon = proy.cajones[0].id; proy.bucle = false;
-  pintarTodo(); guardar(); toast('Canción montada con tus primeros cajones. He quitado el bucle para que suene entera: dale al play.', 5200);
+  pintarTodo(); guardar(); toast('Canción montada con tus primeras partes. He quitado el bucle para que suene entera: dale al play.', 5200);
 }
 
 /* ---------- exportar ---------- */
@@ -814,13 +975,19 @@ function ordenTransporte(d){
   if(d.orden === 'play' && !rep) arrancar(false);
   if(d.orden === 'parar' && rep) parar();
 }
-window.addEventListener('message', e => ordenTransporte(e.data));
+window.addEventListener('message', e => {
+  if(e.origin!==location.origin || ![...document.querySelectorAll('#cajoneraCuerpo iframe')].some(f=>f.contentWindow===e.source))return;
+  if(e.data?.altillolab==='recibir'){
+    if(e.data.destino==='estudio'){if(rep&&!rep.grabando)parar();cerrarApp();seleccionEnvio=e.data.clave;avisarFuera(true);}
+    else if(e.data.destino==='teleprompter')abrirApp('teleprompter',true);
+  }else ordenTransporte(e.data);
+});
 if(canal) canal.onmessage = e => ordenTransporte(e.data);
 
 /* ---------- muelle y cajonera ---------- */
 let appAbierta = null;
 function pintarMuelle(){ $('#muelle').innerHTML = APPS.map(a => `<button data-app="${a.id}" aria-pressed="${appAbierta === a.id}">${a.nombre}</button>`).join(''); }
-function cerrarApp(){ appAbierta = null; $('#cajonera').classList.remove('abierta'); $('#cajonera').setAttribute('aria-hidden', 'true'); pintarMuelle(); }
+function cerrarApp(){ appAbierta = null; $('#cajonera').inert=true; $('#cajonera').classList.remove('abierta'); $('#cajonera').setAttribute('aria-hidden', 'true'); pintarMuelle(); }
 function abrirApp(id, recargar){
   const a = APPS.find(x => x.id === id), cuerpo = $('#cajoneraCuerpo'); if(!a) return;
   if(appAbierta === id && !recargar){ cerrarApp(); return; }
@@ -829,13 +996,13 @@ function abrirApp(id, recargar){
   [...cuerpo.children].forEach(x => x.hidden = true);
   let el = cuerpo.querySelector(`[data-panel="${id}"]`);
   if(a.url){
-    if(!el){ el = document.createElement('iframe'); el.dataset.panel = id; el.title = a.nombre; el.allow = 'microphone; midi'; el.src = a.url; cuerpo.appendChild(el); }
+    if(!el){ el = document.createElement('iframe'); el.dataset.panel = id; el.name='altillolab-estudio'; el.title = a.nombre; el.allow = 'microphone; midi'; el.src = a.url; cuerpo.appendChild(el); }
     else if(recargar) el.src = a.url;
   }else{
     if(!el){ el = document.createElement('div'); el.className = 'panel'; el.dataset.panel = id; cuerpo.appendChild(el); }
     if(id === 'afinador') panelAfinador(el); else panelAjustes(el);
   }
-  el.hidden = false; $('#cajonera').classList.add('abierta'); $('#cajonera').setAttribute('aria-hidden', 'false'); pintarMuelle();
+  el.hidden = false; $('#cajonera').inert=false; $('#cajonera').classList.add('abierta'); $('#cajonera').setAttribute('aria-hidden', 'false'); pintarMuelle();
 }
 function panelAfinador(el){
   el.innerHTML = `<p>Toca una cuerda o canta una nota larga cerca del micro. La aguja en el centro es afinada.</p>
@@ -915,13 +1082,28 @@ async function conectarMidi(callado){
 (async () => { try{ const q = navigator.permissions && await navigator.permissions.query({name:'midi'}); if(q && q.state === 'granted') conectarMidi(true); }catch(e){} })();
 
 /* ---------- eventos ---------- */
-function cambio(fn){ marcar(); fn(); pintarTodo(); guardar(); }
+function cambio(fn){ parar(); marcar(); fn(); pintarTodo(); guardar(); }
 document.addEventListener('click', async e => {
   const b = e.target.closest('button, .cc, label.btn'); if(!b) return;
   if(b.dataset.app){ abrirApp(b.dataset.app); return; }
   if(b.id === 'cajoneraCerrar'){ cerrarApp(); return; }
   if(b.id === 'guiaCerrar'){ $('#guia').hidden = true; try{ localStorage.setItem('altillolab-estudio-guia', '1'); }catch(err){} return; }
   if(b.id === 'guiaVer'){ $('#guia').hidden = false; $('#guia').scrollIntoView({behavior:'smooth', block:'center'}); return; }
+  if(b.id==='opciones'){const t=$('#avanzado'); t.hidden=!t.hidden; b.setAttribute('aria-expanded',!t.hidden); return;}
+  if(b.id==='masCuerdas'){
+    cambio(()=>{const p={id:uid(),tipo:'midi',nombre:'Cuerdas',inst:'cuerdas',vol:.75,mudo:false,solo:false};
+      proy.pistas.push(p);sel.pista=p.id;});
+    $('.fila.sel').scrollIntoView({block:'center'});
+    toast('Prueba el teclado o elige una rueda de acordes.');return;
+  }
+  if(b.id==='aCine'){
+    if(rep?.grabando){toast('Termina la grabación antes de enviar.');return;}
+    parar(); b.disabled=true;b.textContent='Preparando mezcla…';
+    try{const titulo=proy.nombre;
+      await LabEnvios.enviar({tipo:'mezcla',destino:'cine',titulo,origen:'Estudio'},S.wavDeBuffer(await renderizar()));
+    }catch{toast('No se pudo crear la mezcla. Prueba con menos compases.');}
+    finally{b.disabled=false;b.textContent='Enviar mezcla a Cine';}return;
+  }
   if(b.id === 'bPlay'){ rep ? parar() : arrancar(false); return; }
   if(b.id === 'bRec'){
     if(rep && rep.grabando){ parar(); return; }
@@ -948,20 +1130,27 @@ document.addEventListener('click', async e => {
     const p = pistaSel(), cj = cajonSel(), k = proy.cajones.indexOf(cj);
     switch(b.dataset.h){
       case 'editar': abrirRollo(); break;
-      case 'copiar': porta = {tipo:p.tipo, clip:JSON.parse(JSON.stringify(cj.clips[p.id], (kk, v) => kk[0] === '_' ? undefined : v)), compases:cj.compases}; pintarHerr(); toast('Copiado. Elige otro cajón y pega.'); break;
+      case 'copiar': porta = {tipo:p.tipo, clip:JSON.parse(JSON.stringify(cj.clips[p.id], (kk, v) => kk[0] === '_' ? undefined : v)), compases:cj.compases}; pintarHerr(); toast('Copiado. Elige otra parte y pega.'); break;
       case 'pegar': cambio(() => { const cl = JSON.parse(JSON.stringify(porta.clip)), L = largo(cj); if(cl.notas) cl.notas = cl.notas.filter(n => n.p < L - 1e-7); cj.clips[p.id] = cl; }); break;
       case 'vaciar': cambio(() => { delete cj.clips[p.id]; }); break;
       case 'duplicar': cambio(() => { const c = JSON.parse(JSON.stringify(cj, (kk, v) => kk[0] === '_' ? undefined : v)); c.id = uid(); c.nombre = cj.nombre + ' 2'; proy.cajones.splice(k + 1, 0, c); sel.cajon = c.id; }); break;
       case 'izq': cambio(() => { proy.cajones.splice(k, 1); proy.cajones.splice(k - 1, 0, cj); }); break;
       case 'der': cambio(() => { proy.cajones.splice(k, 1); proy.cajones.splice(k + 1, 0, cj); }); break;
-      case 'borrar-cajon': if(await dialogo(`¿Quitar el cajón «${cj.nombre}» entero?`)) cambio(() => { proy.cajones.splice(k, 1); sel.cajon = proy.cajones[Math.max(0, k - 1)].id; }); break;
+      case 'borrar-cajon': if(await dialogo(`¿Quitar la parte «${cj.nombre}» entera?`)) cambio(() => { proy.cajones.splice(k, 1); sel.cajon = proy.cajones[Math.max(0, k - 1)].id; }); break;
     }
     return;
   }
   if(b.dataset.r){ accionRollo(b.dataset.r); return; }
   if(b.id === 'rolloCerrar'){ $('#rollo').classList.remove('abierto'); rollo = null; return; }
-  if(b.id === 'pegarFuera'){ pegarFuera(); return; }
-  if(b.id === 'tirarFuera'){ try{ localStorage.removeItem('altillolab-portapapeles'); }catch(err){} avisarFuera(); return; }
+  if(b.id==='cancionVacia'){
+    parar();
+    if(!(await guardarAhora())){toast('Guarda una copia antes de cambiar de canción.');return;}
+    proy=proyectoNuevo(false);proy.nombre='Mi canción '+(indice.length+1);
+    olvidarHistoria();pintarTodo();guardarAhora();avisarFuera(true);
+    toast('Canción vacía lista. Pulsa «Añadir a la canción» para colocar tu idea.');return;
+  }
+  if(b.id === 'pegarFuera'){ await importarIdea(b); return; }
+  if(b.id === 'tirarFuera'){ const x=leerFuera(); if(x)LabEnvios.quitar(x); avisarFuera(); return; }
   if(b.id === 'afinEncender' || b.id === 'ajMicro'){ if(flujo && b.id === 'ajMicro') apagarMicro(); else await micro(); abrirApp(appAbierta, true); return; }
   if(b.dataset.ref){ const c = ctx(); S.voz(c, master, 'organo', +b.dataset.ref, c.currentTime, 2.2, .8); return; }
   if(b.id === 'ajLatTocarAuto'){ ajustes.latTocar = -1; guardarAjustes(); $('#ajLatTocar').value = retrasoTocarMs(); return; }
@@ -971,14 +1160,14 @@ document.addEventListener('click', async e => {
   if(b.id === 'xPistas'){ toast('Sacando cada pista…', 12000); for(const p of proy.pistas){ bajar(S.wavDeBuffer(await renderizar(p.id)), archivo() + '_' + p.nombre.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase() + '.wav'); await new Promise(r => setTimeout(r, 500)); } toast('Pistas listas: mira en Descargas'); return; }
   if(b.id === 'aRevision'){ aRevision(); return; }
   if(b.id === 'bajarProy'){ bajarProyecto(); return; }
-  if(b.id === 'nuevoProy'){ parar(); clearTimeout(guardar.t); await idb('proyectos', 'readwrite', s => s.put(limpio(), proy.id)); proy = proyectoNuevo(false); olvidarHistoria(); pintarTodo(); guardar(); toast('Canción nueva'); return; }
+  if(b.id === 'nuevoProy'){ parar(); await guardarAhora(); proy = proyectoNuevo(false); olvidarHistoria(); pintarTodo(); guardar(); toast('Canción nueva'); return; }
   if(b.id === 'borrarProy'){ if(!(await dialogo(`¿Borrar «${proy.nombre}» de este navegador? No se puede deshacer.`))) return; parar(); clearTimeout(guardar.t); await idb('proyectos', 'readwrite', s => s.delete(proy.id)); indice = indice.filter(i => i.id !== proy.id); const otro = indice[0] && await idb('proyectos', 'readonly', s => s.get(indice[0].id)); proy = otro ? JSON.parse(otro) : proyectoNuevo(true); olvidarHistoria(); await cargarAudios(); pintarTodo(); guardar(); return; }
 });
 document.addEventListener('dblclick', e => { const c = e.target.closest('.celda'); if(c){ const p = pistaSel(); if(p && p.tipo === 'midi') abrirRollo(); } });
 document.addEventListener('input', e => {
   const t = e.target;
   if(t.dataset.vol){ pistaDe(t.dataset.vol).vol = +t.value; mezclar(); guardar(); }
-  if(t.id === 'nombreProy'){ proy.nombre = t.value; guardar(); }
+  if(t.id === 'nombreProy'){ proy.nombre = t.value; guardar(); avisarFuera(); }
   if(t.dataset.nombrePista){ pistaDe(t.dataset.nombrePista).nombre = t.value; guardar(); }
   if(t.dataset.nombreCajon){ proy.cajones.find(c => c.id === t.dataset.nombreCajon).nombre = t.value; guardar(); }
   if(t.id === 'ajLatTocar'){ ajustes.latTocar = Math.max(0, +t.value || 0); guardarAjustes(); }
@@ -986,20 +1175,22 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async e => {
   const t = e.target;
+  if(t.id==='ideaRecibida'){seleccionEnvio=t.value;avisarFuera();return;}
+  if(t.id==='parteDestino'){if(t.value==='nueva')return; elegir(null,t.value);return;}
   if(t.id === 'tempo'){ const v = Math.max(40, Math.min(240, Math.round(+t.value) || proy.tempo)); const hayAudio = proy.cajones.some(c => Object.values(c.clips).some(cl => cl && cl.audio)); marcar(); proy.tempo = v; t.value = v; if(rep) arrancar(false); guardar(); pintarTabla(); if(hayAudio) toast('El audio grabado no cambia de tempo: solo las notas.', 3800); }
   if(t.id === 'compas'){ parar(); cambio(() => { proy.compas = t.value; }); }
   if(t.id === 'tonica'){ proy.tonica = +t.value; pintarTeclado(); guardar(); }
   if(t.id === 'ritmoAtlas' && t.value){ ponerRitmo(t.value); }
   if(t.id === 'ruedaIdea' && t.value){ ponerRueda(+t.value); }
   if(t.id === 'transformar' && t.value){ transformar(t.value); }
-  if(t.id === 'montar' && t.value){ const v = +t.value; t.value = ''; if(proy.cajones.length <= 3 || await dialogo('Voy a rehacer la fila de cajones con los tres primeros. Los demás se quitan (Deshacer los devuelve). ¿Sigo?')) montar(v); }
+  if(t.id === 'montar' && t.value){ const v = +t.value; t.value = ''; if(proy.cajones.length <= 3 || await dialogo('Voy a rehacer la fila de partes con las tres primeras. Las demás se quitan (Deshacer los devuelve). ¿Sigo?')) montar(v); }
   if(t.id === 'escala'){ proy.escala = t.value; pintarTeclado(); guardar(); }
   if(t.id === 'cuadrar'){ proy.cuadrar = +t.value; guardar(); }
-  if(t.dataset.inst){ pistaDe(t.dataset.inst).inst = t.value; pintarTabla(); pintarTeclado(); guardar(); }
-  if(t.dataset.nombrePista || t.dataset.nombreCajon){ pintarHerr(); }
+  if(t.dataset.inst){ marcar(); pistaDe(t.dataset.inst).inst = t.value; pintarTabla(); pintarHerr(); pintarTeclado(); guardar(); }
+  if(t.dataset.nombrePista || t.dataset.nombreCajon){ pintarHerr(); avisarFuera(); }
   if(t.id === 'rDur' && rollo){ rollo.dur = +t.value; }
   if(t.id === 'rRej' && rollo){ rollo.rej = +t.value; }
-  if(t.id === 'listaProy' && t.value){ parar(); clearTimeout(guardar.t); await idb('proyectos', 'readwrite', s => s.put(limpio(), proy.id)); const x = await idb('proyectos', 'readonly', s => s.get(t.value)); if(x){ proy = JSON.parse(x); olvidarHistoria(); await cargarAudios(); pintarTodo(); guardar(); } }
+  if(t.id === 'listaProy' && t.value){ parar(); await guardarAhora(); const x = await idb('proyectos', 'readonly', s => s.get(t.value)); if(x){ proy = JSON.parse(x); olvidarHistoria(); await cargarAudios(); pintarTodo(); guardar(); } }
   if(t.id === 'subirProy' && t.files[0]){ abrirProyecto(t.files[0]); t.value = ''; }
   if(t.id === 'traerAudio' && t.files[0]){ traerAudio(t.files[0]); }
   if(t.id === 'ajEntrada'){ ajustes.entrada = t.value; guardarAjustes(); if(flujo){ apagarMicro(); await micro(); } }
@@ -1029,7 +1220,7 @@ function notaDeTecla(k){
 }
 document.addEventListener('keyup', e => { if(e.code === 'Space' && e.target.tagName === 'BUTTON') e.preventDefault(); }, true);
 document.addEventListener('keydown', e => {
-  if(e.target.matches('input, select, textarea')) return;
+  if(e.target.matches('input, select, textarea')||document.querySelector('.lab-recibo[open]')) return;
   const mod = e.metaKey || e.ctrlKey, kk = e.key.toLowerCase();
   if(mod && !e.altKey && (kk === 'z' || kk === 'y')){ e.preventDefault(); (kk === 'y' || e.shiftKey) ? rehacer() : deshacer(); return; }
   if(rollo && mod && kk === 'a'){ e.preventDefault(); rollo.sel = new Set(asegurarClip(rollo.cj, rollo.p).notas); pintarRollo(); return; }
@@ -1038,7 +1229,7 @@ document.addEventListener('keydown', e => {
   if(rollo && kk === 'escape' && rollo.sel.size){ rollo.sel = new Set(); pintarRollo(); return; }
   if(mod || e.altKey) return;
   const k = e.key.toLowerCase();
-  if(e.code === 'Space'){ e.preventDefault(); if(document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur(); rep ? parar() : arrancar(false); return; }
+  if(e.code === 'Space'){ e.preventDefault(); if(e.repeat)return; if(document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur(); rep ? parar() : arrancar(false); return; }
   if(e.repeat) return;
   if(k === 'r'){ $('#bRec').click(); return; }
   if(k === 'z' || k === 'x'){ octava = Math.max(1, Math.min(6, octava + (k === 'x' ? 1 : -1))); pintarTeclado(); return; }
@@ -1048,8 +1239,8 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('keyup', e => { if(/^[1-7]$/.test(e.key)) acordeFuera('k' + e.key); });
 document.addEventListener('keyup', e => { const k = e.key.toLowerCase(); if(teclasAbajo[k] != null){ notaFuera(teclasAbajo[k]); delete teclasAbajo[k]; } });
-window.addEventListener('storage', e => { if(e.key === 'altillolab-portapapeles') avisarFuera(); });
-window.addEventListener('focus', avisarFuera);
+window.addEventListener('storage', e=>{if(!e.key||e.key===LabEnvios.anterior||e.key.startsWith(LabEnvios.prefix))avisarFuera();});
+window.addEventListener('focus', ()=>{if(!$('#avisoFuera').contains(document.activeElement))avisarFuera();});
 
 /* ---------- arranque ---------- */
 // el navegador solo deja encender el sonido tras un gesto: lo despertamos con el primero, así la primera nota ya no llega tarde
@@ -1060,7 +1251,7 @@ window.addEventListener('focus', avisarFuera);
   const ultimo = await idb('meta', 'readonly', s => s.get('ultimo')), txt = ultimo && await idb('proyectos', 'readonly', s => s.get(ultimo));
   try{ proy = txt ? JSON.parse(txt) : null; }catch(e){ proy = null; }
   if(!proy) proy = proyectoNuevo(true);
-  pintarMuelle(); pintarTodo(); avisarFuera();
+  pintarMuelle(); pintarTodo(); avisarFuera(!!seleccionEnvio);
   try{ $('#guia').hidden = !!localStorage.getItem('altillolab-estudio-guia'); }catch(e){ $('#guia').hidden = false; }
   if(txt){ await cargarAudios(); pintarTabla(); }
   if(!txt) guardar();
