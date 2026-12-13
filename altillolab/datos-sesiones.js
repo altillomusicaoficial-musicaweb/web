@@ -17,8 +17,8 @@ window.ALTILLO_LAB = {
   bloques: {
     arraigo: { nombre: 'Arraigo',          color: '#E8694F', tinta: '#17140f', figura: 'figura-burro.webp',
                gancho: 'Tu abuela también hacía producción musical. Sin saberlo.',
-               desc: 'Palos, ritmos, cantes y coplas de aquí y de allá como cantera, para que suenes a ti y a tu sitio.',
-               tellevas: 'un tema con tradición', tocamos: 'ritmo, compás, sampleo y voz' },
+               desc: 'Lo que traes de casa, de tu sitio y de las músicas de raíz que te rodean, como punto de partida para canciones de hoy. No es una clase de folclore: es escuchar de dónde vienes y crear desde ahí.',
+               tellevas: 'un tema con raíz', tocamos: 'escucha, ritmo, sampleo y voz' },
     deseo:   { nombre: 'Deseo',            color: '#F5B700', tinta: '#17140f', figura: 'figura-cerdita.webp',
                gancho: 'Aquí se viene a querer cosas en voz alta.',
                desc: 'Escuchamos canciones que desean fuerte, desmontamos cómo lo hacen y escribes la tuya desde ahí.',
@@ -33,29 +33,28 @@ window.ALTILLO_LAB = {
                tellevas: '', tocamos: '' }
   },
   sesiones: [
-    { n: 1, bloque: 'arraigo', fecha: '2027-01-13', titulo: 'Palos y compases',
-      resumen: 'Abrimos el arraigo: palos, compases y cantes como materia prima para canciones de hoy.',
+    { n: 1, bloque: 'arraigo', fecha: '2027-01-13', titulo: 'De dónde vengo',
+      resumen: 'Abrimos el arraigo: nos conocemos y ponemos sobre la mesa las músicas que cada persona trae.',
       videos: [{ t: 'Grabación de la sesión 1', url: '', dur: '2 h' }],
-      pdfs:   [{ t: 'Cancionero de raíz', url: '', pags: 18 }],
-      textos: [{ t: 'Apuntes', html: '<p>Un compás de doce no es una fórmula matemática: es una manera de respirar. Escucha, palmea y luego escribe.</p>' }],
-      fisico: [{ t: 'Cuaderno del altillo', desc: 'Lo repartimos en la primera clase.', pdf: '' },
-               { t: 'Cancionero de raíz impreso', desc: 'Encuadernado, para anotar a lápiz.', pdf: '' }] },
+      pdfs:   [{ t: 'Mapa de mis músicas (plantilla)', url: '', pags: 2 }],
+      textos: [{ t: 'Apuntes', html: '<p>Antes de escribir, escucha. Antes de escuchar, respira. Apunta en la bitácora tres sonidos que te recuerden a casa.</p>' }],
+      fisico: [{ t: 'Cuaderno del altillo', desc: 'Lo repartimos en la primera clase.', pdf: '' }] },
 
-    { n: 2, bloque: 'arraigo', fecha: '2027-01-20', titulo: 'Ritmo, sampleo y percusión',
-      resumen: 'Grabamos sonidos de casa y de la calle y los convertimos en ritmo.',
+    { n: 2, bloque: 'arraigo', fecha: '2027-01-20', titulo: 'Recoger, ordenar, mezclar',
+      resumen: 'Traemos sonidos, palabras y grabaciones y les ponemos reglas de juego para convertirlos en ritmo.',
       videos: [{ t: 'Grabación de la sesión 2', url: '', dur: '2 h' }],
-      pdfs:   [{ t: 'Samples de campo (carpeta)', url: '', pags: null }],
+      pdfs:   [{ t: 'Sonidos del grupo (carpeta)', url: '', pags: null }],
       textos: [],
       fisico: [] },
 
-    { n: 3, bloque: 'arraigo', fecha: '2027-01-27', titulo: 'La voz que viene de atrás',
-      resumen: 'Cante, copla y voz: qué heredas cuando cantas y qué haces con ello.',
+    { n: 3, bloque: 'arraigo', fecha: '2027-01-27', titulo: 'La voz que traes',
+      resumen: 'Una tarde más pausada: voz, letra y lo que te mueve, para cerrar el primer esbozo de canción.',
       videos: [{ t: 'Grabación de la sesión 3', url: '', dur: '2 h' }],
-      pdfs:   [{ t: 'Referencias de cante', url: '', pags: 6 }],
+      pdfs:   [{ t: 'Referencias de la sesión', url: '', pags: null }],
       textos: [],
-      fisico: [{ t: 'Letras para intervenir', desc: 'Coplas tradicionales para reescribir a tu manera.', pdf: '' }] },
+      fisico: [{ t: 'Textos para intervenir', desc: 'Letras y textos encontrados para reescribir a tu manera.', pdf: '' }] },
 
-    { n: 4, bloque: 'deseo', fecha: '2027-02-03', titulo: 'Qué deseas cuando escribes',
+    { n: 4, bloque: 'deseo', fecha: '2027-02-03', titulo: 'Querer en voz alta',
       resumen: 'Arrancamos escuchando canciones que desean fuerte y buscando qué quieres decir tú antes de buscar cómo.',
       videos: [{ t: 'Grabación de la sesión 4', url: '', dur: '2 h' }],
       pdfs:   [{ t: 'Playlist comentada: canciones que desean', url: '', pags: 4 }],
@@ -76,7 +75,7 @@ window.ALTILLO_LAB = {
       textos: [],
       fisico: [{ t: 'Hoja de escucha', desc: 'Para escuchar las maquetas del grupo con oído de productora.', pdf: '' }] },
 
-    { n: 7, bloque: 'contra', fecha: '2027-02-24', titulo: 'Contraste entre letra y música',
+    { n: 7, bloque: 'contra', fecha: '2027-02-24', titulo: 'Lo que chirría',
       resumen: 'Cuando la letra dice una cosa y la música otra, pasa algo interesante.',
       videos: [{ t: 'Grabación de la sesión 7', url: '', dur: '2 h' }],
       pdfs:   [{ t: 'Ejercicios de contradicción', url: '', pags: 3 }],
@@ -90,8 +89,8 @@ window.ALTILLO_LAB = {
       textos: [],
       fisico: [] },
 
-    { n: 9, bloque: 'contra', fecha: '2027-03-10', titulo: 'Mezcla para no ingenieros',
-      resumen: 'Lo justo de mezcla para que tu tema suene a tema.',
+    { n: 9, bloque: 'contra', fecha: '2027-03-10', titulo: 'Tesis y mezcla',
+      resumen: 'Cada persona enseña lo que ha investigado y aprendemos lo justo de mezcla para que tu tema suene a tema.',
       videos: [{ t: 'Grabación de la sesión 9', url: '', dur: '2 h' }],
       pdfs:   [{ t: 'Plantilla de mezcla', url: '', pags: null }],
       textos: [],
@@ -111,28 +110,52 @@ window.ALTILLO_LAB = {
       textos: [],
       fisico: [] }
   ],
-  /* TEMARIO COMPLETO (temario.html) ----------------------------------------
-     Lo que de verdad vamos a ver en cada sesión. Mientras un campo esté vacío,
-     la página lo enseña como «pendiente». Cuando una sesión esté cerrada, pon listo: true.
-       titulo       -> nombre de la sesión
-       trabajamos   -> lista de contenidos: ['Compás de amalgama', 'Copla como letra', ...]
-       juego        -> el juego o resorte creativo de la sesión
-       escucha      -> canciones o referencias: ['Artista · Tema', ...]
-       herramientas -> apps o programas que se usan: ['Coetus', 'Ableton', ...]
-       tellevas     -> lo que sale de la sesión
+  /* TEMARIO PÚBLICO (temario.html) -------------------------------------------
+     Es un temario de forma, no de recetas: cuenta qué tipo de juego y qué objetivo
+     tiene cada sesión, sin nombres de piezas, estilos ni técnicas concretas.
+       juegos  -> los cuatro tipos de juego (gérmenes):  {nombre, que, sale}
+       tarde   -> una tarde tipo de 18 a 21 h por franjas: {de, a, nombre, que, objetivo}
+       temario -> una ficha por sesión: {n, titulo, objetivo, juego, trabajamos: [], tellevas}
+     Lo que se deje vacío no se pinta.
      ------------------------------------------------------------------------ */
+  juegos: [
+    { nombre: 'Estímulo', que: 'Juegos para abrir la cabeza: sonoros, teatrales, con imágenes, objetos o situaciones. No buscan un resultado, buscan despertar.', sale: 'ideas sueltas y ganas' },
+    { nombre: 'Organizativo', que: 'Juntar, mezclar y ordenar materiales (palabras, sonidos, textos encontrados) con reglas o al azar, hasta que aparecen pautas para escribir y producir.', sale: 'pautas y bocetos' },
+    { nombre: 'Investigativo', que: 'Tirar de un hilo: de dónde viene una música, un ritmo, una palabra o una historia de familia. Aprendemos un método para ordenar lo que encuentras.', sale: 'una pequeña tesis (y, si llega, una canción)' },
+    { nombre: 'Dramático', que: 'Más pausado. Partimos de una emoción o de algo que te ha pasado esta semana y lo llevamos a verso, melodía, riff o ritmo.', sale: 'material con verdad' }
+  ],
+  tarde: [
+    { de: '18:00', a: '18:20', nombre: 'Llegar y despertar', que: 'Calentamos cuerpo, voz y oído con juegos cortos.', objetivo: 'soltar el día y ponernos en el mismo pulso' },
+    { de: '18:20', a: '18:50', nombre: 'Escucha con lupa', que: 'Escuchamos música juntas y desmontamos lo que pasa dentro.', objetivo: 'entender una decisión concreta: por qué esto funciona' },
+    { de: '18:50', a: '19:40', nombre: 'El juego de la tarde', que: 'La dinámica principal de la sesión, según el tipo de juego que toque.', objetivo: 'generar material sin juzgarlo' },
+    { de: '19:40', a: '19:50', nombre: 'Pausa', que: 'Agua, charla y estirar las piernas.', objetivo: 'respirar' },
+    { de: '19:50', a: '20:35', nombre: 'Crear y producir', que: 'En parejas, en grupo o a solas, del material a la canción, con instrumentos, voz, ordenador y nuestras apps.', objetivo: 'dar un paso concreto: una letra, una melodía, un ritmo, una maqueta' },
+    { de: '20:35', a: '20:55', nombre: 'Enseñar y escuchar', que: 'Ponemos en común lo que ha salido y nos devolvemos impresiones con cuidado.', objetivo: 'escuchar y que te escuchen' },
+    { de: '20:55', a: '21:00', nombre: 'Bitácora y reto', que: 'Apuntamos lo que no se puede perder y te llevas un reto pequeño para la semana.', objetivo: 'que el laboratorio siga en tu casa' }
+  ],
   temario: [
-    { n: 1, listo: false, titulo: '', trabajamos: [], juego: '', escucha: [], herramientas: [], tellevas: '' },
-    { n: 2, listo: false, titulo: '', trabajamos: [], juego: '', escucha: [], herramientas: [], tellevas: '' },
-    { n: 3, listo: false, titulo: '', trabajamos: [], juego: '', escucha: [], herramientas: [], tellevas: '' },
-    { n: 4, listo: false, titulo: '', trabajamos: [], juego: '', escucha: [], herramientas: [], tellevas: '' },
-    { n: 5, listo: false, titulo: '', trabajamos: [], juego: '', escucha: [], herramientas: [], tellevas: '' },
-    { n: 6, listo: false, titulo: '', trabajamos: [], juego: '', escucha: [], herramientas: [], tellevas: '' },
-    { n: 7, listo: false, titulo: '', trabajamos: [], juego: '', escucha: [], herramientas: [], tellevas: '' },
-    { n: 8, listo: false, titulo: '', trabajamos: [], juego: '', escucha: [], herramientas: [], tellevas: '' },
-    { n: 9, listo: false, titulo: '', trabajamos: [], juego: '', escucha: [], herramientas: [], tellevas: '' },
-    { n: 10, listo: false, titulo: '', trabajamos: [], juego: '', escucha: [], herramientas: [], tellevas: '' },
-    { n: 11, listo: false, titulo: '', trabajamos: [], juego: '', escucha: [], herramientas: [], tellevas: '' }
+    { n: 1, titulo: 'De dónde vengo', juego: 'Estímulo', objetivo: 'Conocernos y poner sobre la mesa las músicas, sonidos y palabras que cada persona trae de casa.',
+      trabajamos: ['Juegos de escucha y ritmo con el cuerpo', 'Mapa personal de músicas', 'Arranca una investigación en grupo'], tellevas: 'tu mapa de músicas y un punto de partida' },
+    { n: 2, titulo: 'Recoger, ordenar, mezclar', juego: 'Organizativo', objetivo: 'Convertir lo que hemos recogido (sonidos, palabras, grabaciones) en un primer material rítmico.',
+      trabajamos: ['Reglas y azar para combinar materiales', 'Grabar con lo que haya, móvil incluido', 'Primeros bucles'], tellevas: 'un esbozo rítmico o sonoro' },
+    { n: 3, titulo: 'La voz que traes', juego: 'Dramático', objetivo: 'Bajar el ritmo, escuchar lo que te mueve y darle voz y letra.',
+      trabajamos: ['Voz y escritura desde una emoción', 'Juntar letra y ritmo', 'Escuchar al grupo'], tellevas: 'el primer esbozo de un tema con raíz' },
+    { n: 4, titulo: 'Querer en voz alta', juego: 'Estímulo', objetivo: 'Nombrar lo que deseas y elegir algo que llevas tiempo queriendo explorar.',
+      trabajamos: ['Juegos para decir lo que quieres', 'Escucha de canciones que desean fuerte', 'Cada persona elige su tema de investigación'], tellevas: 'tus frases de deseo y tu tema a investigar' },
+    { n: 5, titulo: 'Melodía y forma', juego: 'Organizativo', objetivo: 'Pasar del tarareo a una melodía y de la melodía a una canción con forma.',
+      trabajamos: ['Motivos pequeños que sostienen canciones', 'Restricciones como resorte', 'Estructura de la canción'], tellevas: 'una canción con principio y final' },
+    { n: 6, titulo: 'Primera maqueta', juego: 'Dramático', objetivo: 'Grabar lo que tenemos, aunque no esté perfecto.',
+      trabajamos: ['Grabación de voz e instrumentos', 'Producción básica en el ordenador', 'Escuchar maquetas con oído de productora'], tellevas: 'una primera maqueta' },
+    { n: 7, titulo: 'Lo que chirría', juego: 'Estímulo', objetivo: 'Jugar con el contraste entre lo que dices y cómo suena, y mirar de frente lo que no te atrae.',
+      trabajamos: ['Juegos de contraste', 'Cambiar el sentido de una canción sin cambiar la letra', 'Cada persona elige qué investigar a contracorriente'], tellevas: 'ideas a contracorriente' },
+    { n: 8, titulo: 'Arreglo y tensión', juego: 'Organizativo', objetivo: 'Aprender a crear y soltar tensión con el arreglo.',
+      trabajamos: ['Quitar, mover y repetir', 'Tensión y descanso', 'Arreglos en grupo'], tellevas: 'un arreglo de tu tema' },
+    { n: 9, titulo: 'Tesis y mezcla', juego: 'Investigativo', objetivo: 'Enseñar lo que ha salido de tu investigación y dejar tu tema sonando a tema.',
+      trabajamos: ['Presentación de las investigaciones', 'Mezcla para no ingenieros', 'Revisión de versiones'], tellevas: 'tu tesis y una producción cerrada' },
+    { n: 10, titulo: 'Ensayo general', juego: 'Todo junto', objetivo: 'Pasar la muestra de principio a fin y ajustar lo que haga falta.',
+      trabajamos: ['Orden y transiciones', 'Estar en escena', 'Sonido en directo'], tellevas: 'la muestra lista' },
+    { n: 11, titulo: 'Muestra final', juego: 'Directo', objetivo: 'Enseñar al público todo lo que ha salido del laboratorio.',
+      trabajamos: ['Concierto y presentación de lo creado'], tellevas: 'tus canciones fuera del altillo' }
   ],
   herramientas: [
     { t: 'Coetus', url: 'apps/coetus/index.html', para: 'Todo el curso',
