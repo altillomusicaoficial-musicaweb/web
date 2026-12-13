@@ -6,7 +6,7 @@
 <meta name="description" content="Monta los vídeos de tu móvil y toca una banda sonora mientras los ves. Un taller de AltilloLAB.">
 <title>Cine · AltilloLAB</title>
 <link rel="stylesheet" href="../marca.css">
-<link rel="stylesheet" href="cine.css?v=escala1">
+<link rel="stylesheet" href="cine.css?v=visor2">
 </head>
 <body>
 <header class="lab-bar"><div class="wrap">
@@ -20,106 +20,108 @@
   </div>
   <div id="incoming" hidden></div>
   <div class="desk">
-    <section class="viewer" aria-label="Visor">
-      <div class="screen">
-        <canvas id="screen" width="1280" height="720" aria-label="Vista previa del montaje"></canvas>
-        <span id="badge">Escena de práctica</span>
-      </div>
-      <div class="transport">
-        <button id="rewind" aria-label="Volver al inicio" title="Volver al inicio"><svg viewBox="0 0 24 24"><path d="M5 5h2v14H5zM19 5v14L8 12z"/></svg></button>
-        <button id="play" class="play" aria-label="Reproducir">▶</button>
-        <output id="now">0:00.0</output>
-        <input id="seek" type="range" min="0" max="12" value="0" step=".01" aria-label="Posición del vídeo">
-        <output id="length">0:12.0</output>
-      </div>
-      <div id="framing" hidden>
-        <div class="row frame-controls">
-          <label for="scale">Tamaño</label>
-          <input type="range" id="scale" min="25" max="600" step="1" value="100">
-          <output id="scaleValue" for="scale">100 %</output>
-          <button id="fitImage" title="Centrar y mostrar la imagen completa">Ajustar</button>
-          <button id="fillImage" title="Cubrir todo el cuadro, recortando los márgenes">Llenar</button>
+    <div class="composicion">
+      <section class="viewer" aria-label="Visor">
+        <div class="screen">
+          <canvas id="screen" width="1280" height="720" aria-label="Vista previa del montaje"></canvas>
+          <span id="badge">Escena de práctica</span>
         </div>
-        <div class="row frame-meta">
-          <span>Arrastra la imagen para encuadrar.</span>
-          <select id="format" aria-label="Formato de todo el montaje">
-            <option value="horizontal">Horizontal · 16:9</option>
-            <option value="vertical">Vertical · 9:16</option>
-            <option value="cuadrado">Cuadrado · 1:1</option>
-          </select>
+        <div class="transport">
+          <button id="rewind" aria-label="Volver al inicio" title="Volver al inicio"><svg viewBox="0 0 24 24"><path d="M5 5h2v14H5zM19 5v14L8 12z"/></svg></button>
+          <button id="play" class="play" aria-label="Reproducir">▶</button>
+          <output id="now">0:00.0</output>
+          <input id="seek" type="range" min="0" max="12" value="0" step=".01" aria-label="Posición del vídeo">
+          <output id="length">0:12.0</output>
         </div>
-      </div>
-    </section>
-    <section class="music panel" aria-labelledby="composer">
-      <div class="row between"><h2 id="composer">Banda sonora</h2><button id="record" aria-pressed="false"><i></i> Grabar notas</button></div>
-      <div class="modo-musica" role="group" aria-label="Componer la banda sonora">
-        <button id="verEditor" aria-pressed="true" aria-controls="editorMusical">Estudio</button>
-        <button id="verTeclado" aria-pressed="false" aria-controls="tecladoDirecto">Teclado</button>
-      </div>
-      <div class="row controls">
-        <select id="instrument" aria-label="Instrumento"></select>
-        <div class="row range" aria-label="Octava"><button id="down" aria-label="Bajar octava">−</button><span id="oct">Oct. 4</span><button id="up" aria-label="Subir octava">+</button></div>
-      </div>
-      <div class="tono-cine">
-        <select id="tonicaCine" aria-label="Tónica" title="Tónica"></select>
-        <select id="escalaCine" aria-label="Escala" title="Escala"></select>
-        <button id="soloCine" aria-pressed="false" title="Ocultar las demás filas sin borrar ni silenciar notas">Solo escala</button>
-      </div>
-      <div class="guia-tonal" id="notasEscala" aria-label="Notas de la escala"></div>
-      <div id="editorMusical" aria-label="Estudio de la banda sonora">
-        <div class="pulso-cine">
-          <label>Tempo <input id="tempoCine" type="number" value="96" min="40" max="240" step="1" title="Ajusta la rejilla sin mover las notas del vídeo"></label>
-          <select id="durCine" aria-label="Duración de la nota nueva">
-            <option value=".5">½ pulso</option><option value="1" selected>1 pulso</option>
-            <option value="2">2 pulsos</option><option value="4">4 pulsos</option>
-          </select>
-          <button id="antesNotas" aria-label="Dos compases antes" title="Dos compases antes">‹</button>
-          <button id="despuesNotas" aria-label="Dos compases después" title="Dos compases después">›</button>
-        </div>
-        <div id="vistaMusical">
-          <div class="filaTiempo"><output id="compases"></output><div id="tiempoCine" title="Toca la regla para ir a ese momento"></div></div>
-          <div class="cuerpoNotas">
-            <div id="alturas"></div>
-            <div id="rejillaCine" tabindex="0" role="group" aria-label="Escribir notas. Usa las flechas para elegir y pulsa Intro para escribir.">
-              <div id="fondoNotas"></div><div id="eventosCine"></div><i id="punteroNota"></i><i id="cursorCine"></i>
-            </div>
+        <div id="framing" hidden>
+          <div class="row frame-controls">
+            <label for="scale">Tamaño</label>
+            <input type="range" id="scale" min="25" max="600" step="1" value="100">
+            <output id="scaleValue" for="scale">100 %</output>
+            <button id="fitImage" title="Centrar y mostrar la imagen completa">Ajustar</button>
+            <button id="fillImage" title="Cubrir todo el cuadro, recortando los márgenes">Llenar</button>
+          </div>
+          <div class="row frame-meta">
+            <span>Arrastra la imagen para encuadrar.</span>
+            <select id="format" aria-label="Formato de todo el montaje">
+              <option value="horizontal">Horizontal · 16:9</option>
+              <option value="vertical">Vertical · 9:16</option>
+              <option value="cuadrado">Cuadrado · 1:1</option>
+            </select>
           </div>
         </div>
-        <div id="pistasCine" aria-label="Pistas por instrumento"></div>
-        <div id="edicionNota" hidden><output id="detalleNota"></output>
-          <button id="menosNota" aria-label="Acortar nota">−</button><button id="masNota" aria-label="Alargar nota">+</button>
-          <button id="borrarNota">Borrar</button>
+      </section>
+      <section class="music panel" aria-labelledby="composer">
+        <div class="row between"><h2 id="composer">Banda sonora</h2><button id="record" aria-pressed="false"><i></i> Grabar notas</button></div>
+        <div class="modo-musica" role="group" aria-label="Componer la banda sonora">
+          <button id="verEditor" aria-pressed="true" aria-controls="editorMusical">Estudio</button>
+          <button id="verTeclado" aria-pressed="false" aria-controls="tecladoDirecto">Teclado</button>
         </div>
-        <small id="ocultasCine" role="status"></small>
-      </div>
-      <div id="tecladoDirecto" hidden>
-        <div class="keys" id="keys" aria-label="Teclado musical"></div>
-        <div class="chords" id="chords" aria-label="Acordes"></div>
-      </div>
-      <p id="guide"></p>
-      <div class="row mix">
-        <label>Notas<input type="range" id="notesVol" min="0" max="1" value=".82" step=".01"></label>
-        <label>Pistas añadidas<input type="range" id="baseVol" min="0" max="1" value=".7" step=".01"></label>
-      </div>
-      <div class="row bottom">
-        <button id="loadBase">+ Archivo de audio</button>
-        <button class="soft" id="fromApps" aria-expanded="false" aria-controls="appAudio">+ Desde otras apps</button>
-        <button id="send">Enviar notas a Estudio</button>
-      </div>
-      <div id="appAudio" hidden>
-        <p>Abre una app y pulsa «Enviar a Cine» junto al sonido que quieras usar. Al volver, elige «Añadir pista».</p>
-        <nav aria-label="Crear sonido en otra app">
-          <a href="../estudio/index.html">Estudio · Mezcla</a>
-          <a href="../bitacora/index.html">Bitácora · Voz</a>
-          <a href="../revision/index.html">Revisión · Versión</a>
-          <a href="../atlas/index.html">Atlas · Ritmo</a>
-          <a href="../armonia/index.html">Armonía · Acordes</a>
-          <a href="../termograma/index.html">Termograma · Frase</a>
-          <a href="../coetus/index.html">Coetus · Partitura</a>
-          <a href="../teleprompter/index.html">Teleprompter · Audio</a>
-        </nav>
-      </div>
-    </section>
+        <div class="row controls">
+          <select id="instrument" aria-label="Instrumento"></select>
+          <div class="row range" aria-label="Octava"><button id="down" aria-label="Bajar octava">−</button><span id="oct">Oct. 4</span><button id="up" aria-label="Subir octava">+</button></div>
+        </div>
+        <div class="tono-cine">
+          <select id="tonicaCine" aria-label="Tónica" title="Tónica"></select>
+          <select id="escalaCine" aria-label="Escala" title="Escala"></select>
+          <button id="soloCine" aria-pressed="false" title="Ocultar las demás filas sin borrar ni silenciar notas">Solo escala</button>
+        </div>
+        <div class="guia-tonal" id="notasEscala" aria-label="Notas de la escala"></div>
+        <div id="editorMusical" aria-label="Estudio de la banda sonora">
+          <div class="pulso-cine">
+            <label>Tempo <input id="tempoCine" type="number" value="96" min="40" max="240" step="1" title="Ajusta la rejilla sin mover las notas del vídeo"></label>
+            <select id="durCine" aria-label="Duración de la nota nueva">
+              <option value=".5">½ pulso</option><option value="1" selected>1 pulso</option>
+              <option value="2">2 pulsos</option><option value="4">4 pulsos</option>
+            </select>
+            <button id="antesNotas" aria-label="Dos compases antes" title="Dos compases antes">‹</button>
+            <button id="despuesNotas" aria-label="Dos compases después" title="Dos compases después">›</button>
+          </div>
+          <div id="vistaMusical">
+            <div class="filaTiempo"><output id="compases"></output><div id="tiempoCine" title="Toca la regla para ir a ese momento"></div></div>
+            <div class="cuerpoNotas">
+              <div id="alturas"></div>
+              <div id="rejillaCine" tabindex="0" role="group" aria-label="Escribir notas. Usa las flechas para elegir y pulsa Intro para escribir.">
+                <div id="fondoNotas"></div><div id="eventosCine"></div><i id="punteroNota"></i><i id="cursorCine"></i>
+              </div>
+            </div>
+          </div>
+          <div id="pistasCine" aria-label="Pistas por instrumento"></div>
+          <div id="edicionNota" hidden><output id="detalleNota"></output>
+            <button id="menosNota" aria-label="Acortar nota">−</button><button id="masNota" aria-label="Alargar nota">+</button>
+            <button id="borrarNota">Borrar</button>
+          </div>
+          <small id="ocultasCine" role="status"></small>
+        </div>
+        <div id="tecladoDirecto" hidden>
+          <div class="keys" id="keys" aria-label="Teclado musical"></div>
+          <div class="chords" id="chords" aria-label="Acordes"></div>
+        </div>
+        <p id="guide"></p>
+        <div class="row mix">
+          <label>Notas<input type="range" id="notesVol" min="0" max="1" value=".82" step=".01"></label>
+          <label>Pistas añadidas<input type="range" id="baseVol" min="0" max="1" value=".7" step=".01"></label>
+        </div>
+        <div class="row bottom">
+          <button id="loadBase">+ Archivo de audio</button>
+          <button class="soft" id="fromApps" aria-expanded="false" aria-controls="appAudio">+ Desde otras apps</button>
+          <button id="send">Enviar notas a Estudio</button>
+        </div>
+        <div id="appAudio" hidden>
+          <p>Abre una app y pulsa «Enviar a Cine» junto al sonido que quieras usar. Al volver, elige «Añadir pista».</p>
+          <nav aria-label="Crear sonido en otra app">
+            <a href="../estudio/index.html">Estudio · Mezcla</a>
+            <a href="../bitacora/index.html">Bitácora · Voz</a>
+            <a href="../revision/index.html">Revisión · Versión</a>
+            <a href="../atlas/index.html">Atlas · Ritmo</a>
+            <a href="../armonia/index.html">Armonía · Acordes</a>
+            <a href="../termograma/index.html">Termograma · Frase</a>
+            <a href="../coetus/index.html">Coetus · Partitura</a>
+            <a href="../teleprompter/index.html">Teleprompter · Audio</a>
+          </nav>
+        </div>
+      </section>
+    </div>
     <section class="panel edit" id="editPanel" aria-labelledby="montaje">
       <div class="row between"><h2 id="montaje">Montaje</h2><div class="row"><button id="capture">Grabar vídeo</button><button class="main" id="add">+ Añadir vídeos</button></div></div>
       <div class="row between tools" id="tools" hidden>

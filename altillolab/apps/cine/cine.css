@@ -20,7 +20,9 @@ button:hover:enabled,select:hover{border-color:#b9c1cb}
 .main:hover,.play:hover{background:#ffdb85}
 .soft{background:transparent;color:var(--aqua);border-color:#38746d}
 :focus-visible{outline:3px solid var(--aqua);outline-offset:3px}
-.desk{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(410px,1fr);gap:16px;align-items:stretch}
+.desk{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+/* El visor solo sigue al editor musical. Montaje queda fuera de su límite de desplazamiento. */
+.composicion{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:inherit;min-width:0;isolation:isolate}
 .panel,.viewer,#incoming,dialog{border:1px solid var(--line);border-radius:17px;background:var(--panel);min-width:0}
 .panel,dialog{padding:18px}
 .viewer{display:flex;flex-direction:column;overflow:hidden}
@@ -157,7 +159,6 @@ progress{width:100%;margin-bottom:14px;accent-color:var(--aqua)}
 .lab-sigue a b,.lab-sigue h2 i{color:var(--coral)}
 .lab-sigue a{border-radius:12px;box-shadow:none;border-color:var(--line)}
 @media(max-width:930px){
- .desk{grid-template-columns:minmax(0,1fr)}
  .viewer{position:sticky;top:0;z-index:5;box-shadow:0 4px 14px #0006}
  #screen{height:min(50vw,33dvh);max-height:320px}
  .keys{height:112px}
@@ -201,17 +202,17 @@ progress{width:100%;margin-bottom:14px;accent-color:var(--aqua)}
  .bottom button{font-size:.84rem;padding:.5rem}
  #badge{font-size:.77rem;top:8px;left:8px}
 }
-@media(max-height:590px){.viewer{position:static}#screen{height:43vh}}
 
 /* Estudio de la banda sonora */
 .guia-tonal{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .guia-tonal span{flex:1 0 auto;min-width:31px;padding:4px 7px;background:#1e403a;border:1px solid #386a5e;border-radius:7px;text-align:center;color:#99efd7;font-size:.86rem;font-weight:650;line-height:1.3}
 .guia-tonal .raiz{background:#49381a;color:#ffda7d;border-color:#967630}
 @media(min-width:931px){
-  .desk{grid-template-columns:minmax(0,1.22fr) minmax(410px,1fr);align-items:start}
+  .composicion{grid-template-columns:minmax(0,1.22fr) minmax(410px,1fr)}
   .viewer{position:sticky;top:10px}
   .screen{min-height:min(36vw,51vh)}
 }
+@media(max-height:590px){.viewer{position:static}#screen{height:43vh}}
 .music{gap:9px;justify-content:flex-start;--fila:22px;--nombre:59px}
 .music button,.music select,.pulso-cine input{font-size:.89rem;min-height:36px;border-radius:8px;padding:.47em .7em;min-width:0}
 .music .range button{font-size:1.13rem;padding:0}
