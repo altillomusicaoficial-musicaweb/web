@@ -507,6 +507,65 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-1.5deg);box-shadow:6px 6px 0
   .portada .botones{margin-top:-24px}
   .portada .p-mono{display:none}
 }
+/* canasta del teléfono: flota a la izquierda; el número cae dentro al enviarlo */
+.canasta{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:70;width:250px;display:flex;flex-direction:column;align-items:flex-start;pointer-events:none;animation:can-entra 1s 1.2s cubic-bezier(.3,1.5,.5,1) both}
+.canasta>*{pointer-events:auto}
+.canasta.video{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+@keyframes can-entra{0%{transform:translate(-120%,40px) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}
+.can-cartel{position:relative;width:calc(100% - 8px);margin:0 0 -8px 6px;background:var(--papel);border:1.5px solid var(--tinta);box-shadow:5px 5px 0 var(--tomate);padding:16px 14px 26px;transform:rotate(-2.5deg);transform-origin:50% 100%;z-index:1}
+.can-cartel::before{content:"";position:absolute;top:-9px;left:50%;width:64px;height:18px;transform:translateX(-50%) rotate(3deg);background:rgba(245,183,0,.85);border:1px solid rgba(23,20,15,.25)}
+.can-cartel .can-txt{font:italic 400 1.22rem/1.08 var(--serif);color:var(--tinta);padding-right:22px}
+.can-cartel .can-txt b{font:400 1.05em/1 var(--display);text-transform:uppercase;font-style:normal;color:var(--tomate);letter-spacing:.01em}
+.can-cartel .can-txt s{text-decoration:none;background:linear-gradient(var(--tomate),var(--tomate)) 0 58%/100% 2px no-repeat}
+.can-form{display:grid;gap:8px;margin-top:12px}
+.can-form>*{min-width:0}
+.can-tel{display:flex;align-items:center;gap:6px;background:var(--crema);border:1.5px solid var(--tinta);padding:0 0 0 10px;transform:rotate(1deg)}
+.can-tel span{font:700 .9rem/1 var(--mono);color:var(--tomate)}
+.can-tel input{flex:1;min-width:0;width:100%;font:700 1.1rem/1 var(--mono);letter-spacing:.04em;color:var(--tinta);background:transparent;border:0;padding:12px 8px 12px 0;outline:0}
+.can-tel:focus-within{box-shadow:3px 3px 0 var(--tinta)}
+.can-form .btn{min-height:44px;padding:.6em 1em;font-size:.78rem;box-shadow:3px 3px 0 var(--tinta)}
+.can-form .btn:hover{box-shadow:1px 1px 0 var(--tinta)}
+.can-peq{font:400 .68rem/1.3 var(--mono);color:#5b5244}
+.can-msg{font:700 .74rem/1.3 var(--mono);color:var(--tomate);min-height:0}
+.can-msg:empty{display:none}
+.can-trampa{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
+.can-plegar{position:absolute;top:6px;right:6px;width:30px;height:30px;border:1.5px solid var(--tinta);background:var(--crema);font:400 1.1rem/1 var(--display);cursor:pointer;display:grid;place-items:center;padding:0}
+.can-plegar:hover{background:var(--tinta);color:var(--crema)}
+.can-gracias{display:none;text-align:left;padding-right:24px}
+.can-gracias .display{display:block;font-size:1.65rem;line-height:.95;color:var(--tomate)}
+.can-gracias .script{display:block;font-size:2rem;color:var(--tinta);transform:rotate(-3deg);margin-top:6px}
+.canasta.hecho .can-form,.canasta.hecho .can-cartel>.can-txt{display:none}
+.canasta.hecho .can-gracias{display:block;animation:can-pop .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes can-pop{0%{transform:scale(.6) rotate(-6deg);opacity:0}100%{transform:none;opacity:1}}
+/* la canasta: el número cae entre el fondo y el frente */
+.can-cesta{position:relative;width:170px;height:134px;margin-left:36px;border:0;background:none;padding:0;cursor:pointer;animation:can-flota 3.6s ease-in-out infinite;transform-origin:50% 100%}
+.can-cesta svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.can-cesta .atras{z-index:1} .can-cesta .delante{z-index:3}
+.can-cesta .dentro{position:absolute;z-index:2;left:50px;top:26px;width:70px;height:28px;background:var(--crema);border:1.5px solid var(--tinta);transform:rotate(-14deg);opacity:0;font:700 .5rem/24px var(--mono);text-align:center;color:var(--tomate);overflow:hidden;white-space:nowrap}
+.canasta.hecho .dentro{opacity:1}
+.can-cesta.plof{animation:can-plof .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes can-flota{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+@keyframes can-plof{0%{transform:scale(1)}30%{transform:scale(1.14,.8)}60%{transform:scale(.94,1.08)}100%{transform:scale(1)}}
+.can-cesta .chispa{position:absolute;z-index:4;left:50%;top:18px;width:3px;height:16px;background:var(--tomate);border-radius:2px;opacity:0;pointer-events:none}
+.can-cesta.plof .chispa{animation:can-chispa .55s ease-out}
+@keyframes can-chispa{0%{opacity:1;transform:rotate(var(--a)) translateY(-6px) scaleY(.4)}100%{opacity:0;transform:rotate(var(--a)) translateY(-34px) scaleY(1)}}
+.can-etiqueta{display:none;margin:0 0 -10px 22px;background:var(--tomate);color:var(--crema);font:400 .95rem/1 var(--display);text-transform:uppercase;letter-spacing:.03em;padding:7px 10px;border:1.5px solid var(--tinta);transform:rotate(-4deg);position:relative;z-index:4;cursor:pointer}
+.can-cae{position:absolute;z-index:2;margin:0;pointer-events:none;will-change:transform}
+/* plegada: solo la canasta con su etiqueta */
+.canasta.plegada .can-cartel{display:none}
+.canasta.plegada .can-etiqueta{display:block}
+.canasta.plegada .can-cesta{width:112px;height:88px;margin-left:10px}
+.canasta.plegada .dentro{left:33px;top:16px;width:46px;height:20px;line-height:18px;font-size:.4rem}
+@media (max-width:720px){
+  .canasta{width:min(290px,calc(100vw - 28px))}
+  .can-cartel .can-txt{font-size:1.1rem}
+  .canasta.plegada .can-cesta{width:84px;height:66px;margin-left:4px}
+  .canasta.plegada .dentro{left:25px;top:12px;width:34px;height:15px;line-height:13px;font-size:.3rem}
+  .canasta.plegada .can-etiqueta{font-size:.78rem;padding:6px 8px;margin-left:10px}
+  .can-cesta{width:120px;height:94px;margin-left:30px}
+  .canasta:not(.plegada) .can-cesta .dentro{left:35px;top:17px;width:50px}
+}
+@media (prefers-reduced-motion:reduce){ .can-cesta{animation-duration:8s} }
 </style>
 <link rel="canonical" href="https://altillomusica.com/altillolab/">
 <script type="application/ld+json">
@@ -990,6 +1049,49 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-1.5deg);box-shadow:6px 6px 0
     </form>
   </div>
 </dialog>
+<!-- canasta del teléfono: flota a la izquierda; el teléfono se guarda en la hoja «AltilloLAB · Inscripciones 2027» (pestaña Teléfonos web) -->
+<aside class="canasta plegada" id="canasta" aria-label="Déjanos tu teléfono">
+  <div class="can-cartel" id="can-cartel">
+    <button class="can-plegar" type="button" data-can-plegar aria-label="Recoger la canasta">×</button>
+    <p class="can-txt">Lo de la <b>web</b> <s>muy bonito todo</s>, pero nos gusta más que <b>hablemos por teléfono</b> y nos conozcamos, así que <b>deja aquí tu teléfono</b>.</p>
+    <form class="can-form" id="can-form" novalidate>
+      <label class="can-tel" id="can-tel"><span>+34</span><input id="can-num" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="600 000 000" maxlength="20" aria-label="Tu teléfono" required></label>
+      <input class="can-trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn" type="submit">¡A la canasta!</button>
+      <p class="can-msg" id="can-msg" role="status"></p>
+      <p class="can-peq">Solo lo usamos para llamarte por el AltilloLAB. Nada de spam.</p>
+    </form>
+    <div class="can-gracias" id="can-gracias" role="status">
+      <span class="display">¡Nos pondremos en contacto cuanto antes!</span>
+      <span class="script">¡Gracias!</span>
+    </div>
+  </div>
+  <span class="can-etiqueta" data-can-abrir>¡Deja tu teléfono!</span>
+  <button class="can-cesta" id="can-cesta" type="button" data-can-abrir aria-label="Abrir la canasta para dejar tu teléfono">
+    <svg class="atras" viewBox="0 0 150 118" aria-hidden="true">
+      <path d="M22 46 C22 -6 128 -6 128 46" fill="none" stroke="#17140f" stroke-width="9" stroke-linecap="round"/>
+      <path d="M22 46 C22 -6 128 -6 128 46" fill="none" stroke="#d4261a" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 6"/>
+      <ellipse cx="75" cy="44" rx="64" ry="11" fill="#9e1810" stroke="#17140f" stroke-width="2.5"/>
+    </svg>
+    <span class="dentro" id="can-dentro">☎</span>
+    <svg class="delante" viewBox="0 0 150 118" aria-hidden="true">
+      <defs>
+        <pattern id="can-mimbre" width="16" height="12" patternUnits="userSpaceOnUse">
+          <rect width="16" height="12" fill="#F5B700"/>
+          <path d="M0 3 Q4 0 8 3 T16 3 M0 9 Q4 12 8 9 T16 9" fill="none" stroke="#17140f" stroke-width="1.4" opacity=".55"/>
+          <path d="M8 0 V12" stroke="#17140f" stroke-width="1" opacity=".3"/>
+        </pattern>
+      </defs>
+      <path d="M11 46 Q75 62 139 46 L124 106 Q75 120 26 106 Z" fill="url(#can-mimbre)" stroke="#17140f" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M11 46 Q75 62 139 46" fill="none" stroke="#17140f" stroke-width="9" stroke-linecap="round"/>
+      <path d="M11 46 Q75 62 139 46" fill="none" stroke="#ede5d0" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="6 7"/>
+      <path d="M28 84 Q75 96 122 84" fill="none" stroke="#d4261a" stroke-width="5"/>
+      <rect x="62" y="72" width="26" height="26" fill="#ede5d0" stroke="#17140f" stroke-width="2" transform="rotate(-6 75 85)"/>
+      <path d="M66 76h9v9h-9zM75 85h9v9h-9z" fill="#d4261a" transform="rotate(-6 75 85)"/>
+    </svg>
+    <i class="chispa" style="--a:-60deg"></i><i class="chispa" style="--a:-25deg"></i><i class="chispa" style="--a:25deg"></i><i class="chispa" style="--a:60deg"></i>
+  </button>
+</aside>
 <script>
 (function(){
   var d = document.getElementById('precios');
@@ -1208,6 +1310,75 @@ a.herr:hover{transform:translate(-3px,-3px) rotate(-1.5deg);box-shadow:6px 6px 0
   if('IntersectionObserver' in window){
     new IntersectionObserver(function(es){ es.forEach(function(e){ if(!e.isIntersecting && !v.paused) v.pause(); }); },{threshold:.25}).observe(sec);
   }
+})();
+</script>
+<script>
+/* canasta del teléfono: el número y su casilla caen dentro y se guardan en la hoja de inscripciones (Apps Script, doPost) */
+(function(){
+  var URL_HOJA = 'https://script.google.com/macros/s/AKfycbxwOP8AcGdfj1w9xaDoP0jB2MbT035atAuh1ArfgZlmaVE_cBUERtSQe9JJH5y5WY14/exec';
+  var c = document.getElementById('canasta'); if(!c) return;
+  var form = document.getElementById('can-form'), num = document.getElementById('can-num'), caja = document.getElementById('can-tel'),
+      cesta = document.getElementById('can-cesta'), msg = document.getElementById('can-msg'), gracias = document.getElementById('can-gracias'),
+      dentro = document.getElementById('can-dentro');
+  var mem = {}; try{ mem = JSON.parse(localStorage.getItem('altillolab-canasta')||'{}'); }catch(e){}
+  function guarda(k,v){ mem[k]=v; try{ localStorage.setItem('altillolab-canasta', JSON.stringify(mem)); }catch(e){} }
+  if(mem.hecho){ c.classList.add('hecho'); dentro.textContent = '…' + mem.hecho; }
+  else if(!mem.plegada && window.innerWidth >= 1100) c.classList.remove('plegada');
+  function abrir(){ c.classList.remove('plegada'); if(!c.classList.contains('hecho')) setTimeout(function(){ num.focus({preventScroll:true}); }, 60); }
+  function plegar(){ c.classList.add('plegada'); guarda('plegada', 1); }
+  c.querySelectorAll('[data-can-abrir]').forEach(function(b){ b.addEventListener('click', function(){ c.classList.contains('plegada') ? abrir() : plegar(); }); });
+  c.querySelector('[data-can-plegar]').addEventListener('click', plegar);
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !c.classList.contains('plegada') && c.contains(document.activeElement)) plegar(); });
+  /* mientras suena el vídeo de la portada, la canasta se aparta */
+  var vid = document.getElementById('video');
+  if(vid && 'MutationObserver' in window) new MutationObserver(function(){ c.classList.toggle('video', vid.classList.contains('reproduciendo')); }).observe(vid, {attributes:true, attributeFilter:['class']});
+
+  function envia(tel){
+    var body = new URLSearchParams({accion:'telefono', tel:tel, web:form.web.value, pagina:location.href.slice(0,300)});
+    var ctl = window.AbortController ? new AbortController() : null, t = ctl && setTimeout(function(){ ctl.abort(); }, 15000);
+    return fetch(URL_HOJA, {method:'POST', body:body, signal: ctl ? ctl.signal : undefined})
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if(t) clearTimeout(t); return !!(j && j.ok); })
+      .catch(function(){ return false; });
+  }
+  function cae(texto){
+    return new Promise(function(fin){
+      var rc = c.getBoundingClientRect(), r0 = caja.getBoundingClientRect(), rb = cesta.getBoundingClientRect();
+      var copia = caja.cloneNode(true); copia.removeAttribute('id'); copia.classList.add('can-cae');
+      var inp = copia.querySelector('input'); inp.removeAttribute('id'); inp.value = texto; inp.tabIndex = -1;
+      copia.style.left = (r0.left - rc.left) + 'px'; copia.style.top = (r0.top - rc.top) + 'px'; copia.style.width = r0.width + 'px';
+      c.appendChild(copia); caja.style.visibility = 'hidden';
+      var dx = (rb.left + rb.width/2) - (r0.left + r0.width/2), dy = (rb.top + rb.height*0.36) - (r0.top + r0.height/2);
+      if(!copia.animate){ copia.remove(); fin(); return; }
+      var a = copia.animate([
+        {transform:'translate(0,0) rotate(1deg) scale(1)', offset:0, easing:'cubic-bezier(.2,.7,.4,1)'},
+        {transform:'translate('+(dx*.15)+'px,-46px) rotate(-10deg) scale(1.05)', offset:.28, easing:'cubic-bezier(.55,0,.9,.45)'},
+        {transform:'translate('+dx+'px,'+(dy-8)+'px) rotate(24deg) scale(.42)', offset:.86, opacity:1},
+        {transform:'translate('+dx+'px,'+(dy+26)+'px) rotate(30deg) scale(.36)', offset:1, opacity:0}
+      ], {duration:1150, fill:'forwards'});
+      a.onfinish = function(){ copia.remove(); fin(); };
+    });
+  }
+  form.addEventListener('submit', function(e){
+    e.preventDefault(); msg.textContent = '';
+    var tel = num.value.replace(/[^\d+]/g,''), cifras = tel.replace(/\D/g,'');
+    if(cifras.length < 9 || cifras.length > 15){ msg.textContent = 'Ese número no parece completo. Revísalo, porfa.'; num.focus(); return; }
+    form.querySelector('button').disabled = true;
+    var llega = envia(num.value.trim());
+    cae(num.value.trim()).then(function(){
+      cesta.classList.remove('plof'); void cesta.offsetWidth; cesta.classList.add('plof'); setTimeout(function(){ cesta.classList.remove('plof'); }, 650);
+      dentro.textContent = '…' + cifras.slice(-3);
+      c.classList.add('hecho');
+      return llega;
+    }).then(function(ok){
+      if(ok){ guarda('hecho', cifras.slice(-3)); setTimeout(function(){ if(!c.matches(':hover')) plegar(); }, 9000); return; }
+      /* no ha llegado a la hoja: se lo manda por WhatsApp a Ariana para no perderlo */
+      var wa = 'https://wa.me/34629788980?text=' + encodeURIComponent('¡Hola! Os dejo mi teléfono para hablar del AltilloLAB: ' + num.value.trim());
+      gracias.innerHTML = '<span class="display">Uy, la canasta tiene un agujero</span>'
+        + '<p class="can-peq" style="margin:8px 0">Tu número no nos ha llegado. Mándanoslo por WhatsApp con un toque:</p>'
+        + '<a class="btn sm" target="_blank" rel="noopener" href="' + wa + '">Enviar por WhatsApp</a>';
+    });
+  });
 })();
 </script>
 </body>
