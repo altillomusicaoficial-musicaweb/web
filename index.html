@@ -285,6 +285,17 @@ h1,h2,h3,p,ul,ol,dl{margin:0}
 .sudadera .girar:hover{background:var(--tinta);color:var(--crema)}
 .sudadera h4{font-family:var(--serif);font-style:italic;font-weight:400;font-size:1.35rem;line-height:1;margin:4px 0 0}
 .sudadera p{font-size:.82rem;line-height:1.4;margin:0;flex:1}
+.sudadera .talla{flex:0;font-size:.78rem;color:var(--tinta);opacity:.85}
+.packs{border:1.5px solid var(--tinta);border-top:0;padding:clamp(18px,2.5vw,30px);background:var(--crema-2)}
+.packs h3{font-family:var(--serif);font-style:italic;font-size:clamp(1.7rem,2.4vw,2.3rem);line-height:1;margin-bottom:.9rem}
+.packs ul{list-style:none;margin:0 0 .8rem;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.packs li{border:1.5px solid var(--tinta);background:var(--crema);padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:baseline}
+.packs li span{grid-column:1/-1;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:.82rem}
+.packs li s{color:var(--tinta);opacity:.6;font-size:.9rem}
+.packs li strong{font-family:var(--display);font-weight:400;font-size:1.7rem;color:var(--tomate);grid-row:2;grid-column:2}
+.packs li a{grid-column:1/-1;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--tinta);justify-self:start;margin-top:4px}
+.packs li a:hover{color:var(--tomate);border-color:var(--tomate)}
+.packs p{font-size:.82rem}
 .sudadera .btn{align-self:flex-start;min-height:40px;padding:.6em 1.1em;font-size:.78rem}
 
 /* 05 conócenos */
@@ -751,7 +762,7 @@ html:not(.motion-on) .cinta-pista,html:not(.motion-on) .damero,html:not(.motion-
         <div>
           <h3>Marcos NFC</h3>
           <p>Una ventana a nuestro universo visual: acerca tu teléfono al centro del cuadro y te dará acceso directo a las sofisticadas minifilms de Ariana Patricia y Davilberg.</p>
-          <p class="precio">8,00 €</p>
+          <p class="precio">9,00 €</p>
           <a class="btn" href="pedido.html?producto=marco">Comprar <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2h11v11h-2V5.4L3.7 13.7 2.3 12.3 10.6 4H3z"/></svg></a>
         </div>
       </article>
@@ -760,7 +771,7 @@ html:not(.motion-on) .cinta-pista,html:not(.motion-on) .damero,html:not(.motion-
         <div>
           <h3>Cassette</h3>
           <p>Cassette reciclado sorpresa desde el que acceder digitalmente al LP Cualquier Cosa Combina. Tecnología NFC y QR. Podrás descargar nuestra música o escucharla en nuestro reproductor. ¿Qué hay grabado en la cinta? Cada una es única, puedes encontrar a nuestros referentes o cualquier cosilla que nos da la gente. Cuéntanos qué te ha tocado, nos encanta saberlo.</p>
-          <p class="precio">15,00 €</p>
+          <p class="precio">16,00 €</p>
           <div class="acciones" style="margin-top:0">
             <a class="btn" href="pedido.html?producto=cassette">Comprar <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2h11v11h-2V5.4L3.7 13.7 2.3 12.3 10.6 4H3z"/></svg></a>
             <button class="btn contorno" type="button" id="abrir-cassette">Ver de cerca</button>
@@ -797,6 +808,7 @@ html:not(.motion-on) .cinta-pista,html:not(.motion-on) .damero,html:not(.motion-
         <div>
           <h3>Sudaderas recicladas</h3>
           <p>Recicladas y estampadas a mano: no hay dos iguales 🙂 Con la compra te regalamos un minifanzine y una estampita-calendario de Nuestra Señora del Jolgorio o del Niño Ciborg, a elegir.</p>
+          <p>Algunas no tienen etiqueta o tienen la talla cortada (cosas del reciclaje), por eso te las enseñamos puestas. Si dudas, escríbenos y te pasamos medidas.</p>
         </div>
         <div>
           <p class="regalo">Sudadera + minifanzine + calendario A7</p>
@@ -805,48 +817,58 @@ html:not(.motion-on) .cinta-pista,html:not(.motion-on) .damero,html:not(.motion-
       </div>
       <ul class="sudaderas-lista">
         <li class="sudadera">
-          <figure><img src="assets/img/merch/sud-rosa-capucha-1.webp" alt="Sudadera rosa con capucha de ALTILLO estampada a mano" width="720" height="900" decoding="async" loading="lazy"><img src="assets/img/merch/sud-rosa-capucha-2.webp" alt="Sudadera rosa con capucha de ALTILLO, otra vista" width="720" height="900" decoding="async" loading="lazy"><button class="girar" type="button" aria-label="Ver la otra cara de la sudadera rosa con capucha">Darle la vuelta</button></figure>
-          <h4>Rosa con capucha</h4>
-          <p>Logo grande de ALTILLO delante.</p>
+          <figure><img src="assets/img/merch/sud-rosa-capucha-1.webp" alt="Sudadera rosa palo con capucha de ALTILLO estampada a mano" width="720" height="900" decoding="async" loading="lazy"><img src="assets/img/merch/sud-rosa-capucha-2.webp" alt="Sudadera rosa palo con capucha de ALTILLO, otra vista" width="720" height="900" decoding="async" loading="lazy"><button class="girar" type="button" aria-label="Ver la otra cara de la sudadera rosa palo con capucha">Darle la vuelta</button></figure>
+          <h4>Rosa palo con capucha</h4>
+          <p>Logo grande delante y tres marquitos en el bajo de la espalda.</p>
+          <p class="talla"><strong>Talla:</strong> Sin etiqueta, talla grande (tipo L).</p>
           <a class="btn" href="pedido.html?producto=sudadera&amp;modelo=rosa-capucha">La quiero <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2h11v11h-2V5.4L3.7 13.7 2.3 12.3 10.6 4H3z"/></svg></a>
         </li>
         <li class="sudadera">
-          <figure><img src="assets/img/merch/sud-negra-1.webp" alt="Sudadera gris marengo de ALTILLO estampada a mano" width="720" height="900" decoding="async" loading="lazy"><img src="assets/img/merch/sud-negra-2.webp" alt="Sudadera gris marengo de ALTILLO, otra vista" width="720" height="900" decoding="async" loading="lazy"><button class="girar" type="button" aria-label="Ver la otra cara de la sudadera gris marengo">Darle la vuelta</button></figure>
-          <h4>Gris marengo</h4>
+          <figure><img src="assets/img/merch/sud-negra-1.webp" alt="Sudadera negra de ALTILLO estampada a mano" width="720" height="900" decoding="async" loading="lazy"><img src="assets/img/merch/sud-negra-2.webp" alt="Sudadera negra de ALTILLO, otra vista" width="720" height="900" decoding="async" loading="lazy"><button class="girar" type="button" aria-label="Ver la otra cara de la sudadera negra">Darle la vuelta</button></figure>
+          <h4>Negra</h4>
           <p>Marquito con camafeo y rosa delante, logo grande detrás.</p>
+          <p class="talla"><strong>Talla:</strong> L de Pull&amp;Bear, pero tira a pequeña.</p>
           <a class="btn" href="pedido.html?producto=sudadera&amp;modelo=negra">La quiero <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2h11v11h-2V5.4L3.7 13.7 2.3 12.3 10.6 4H3z"/></svg></a>
         </li>
         <li class="sudadera">
           <figure><img src="assets/img/merch/sud-verde-1.webp" alt="Sudadera verde salvia de ALTILLO estampada a mano" width="720" height="900" decoding="async" loading="lazy"><img src="assets/img/merch/sud-verde-2.webp" alt="Sudadera verde salvia de ALTILLO, otra vista" width="720" height="900" decoding="async" loading="lazy"><button class="girar" type="button" aria-label="Ver la otra cara de la sudadera verde salvia">Darle la vuelta</button></figure>
           <h4>Verde salvia</h4>
           <p>Mangas abullonadas. Marquito de flores azules delante, logo grande detrás.</p>
+          <p class="talla"><strong>Talla:</strong> Talla cortada en la etiqueta. 65 % algodón, 35 % poliéster.</p>
           <a class="btn" href="pedido.html?producto=sudadera&amp;modelo=verde">La quiero <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2h11v11h-2V5.4L3.7 13.7 2.3 12.3 10.6 4H3z"/></svg></a>
         </li>
         <li class="sudadera">
           <figure><img src="assets/img/merch/sud-lila-1.webp" alt="Sudadera lila de ALTILLO estampada a mano" width="720" height="900" decoding="async" loading="lazy"><img src="assets/img/merch/sud-lila-2.webp" alt="Sudadera lila de ALTILLO, otra vista" width="720" height="900" decoding="async" loading="lazy"><button class="girar" type="button" aria-label="Ver la otra cara de la sudadera lila">Darle la vuelta</button></figure>
           <h4>Lila</h4>
           <p>Logo grande delante y marquito de flores azules en la nuca.</p>
+          <p class="talla"><strong>Talla:</strong> Sin etiqueta: mírala puesta en las fotos.</p>
           <a class="btn" href="pedido.html?producto=sudadera&amp;modelo=lila">La quiero <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2h11v11h-2V5.4L3.7 13.7 2.3 12.3 10.6 4H3z"/></svg></a>
         </li>
         <li class="sudadera">
-          <figure><img src="assets/img/merch/sud-rosa-palo-1.webp" alt="Sudadera rosa palo de ALTILLO estampada a mano" width="720" height="900" decoding="async" loading="lazy"></figure>
-          <h4>Rosa palo</h4>
-          <p>Tres marquitos en el bajo de la espalda.</p>
-          <a class="btn" href="pedido.html?producto=sudadera&amp;modelo=rosa-palo">La quiero <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2h11v11h-2V5.4L3.7 13.7 2.3 12.3 10.6 4H3z"/></svg></a>
-        </li>
-        <li class="sudadera">
-          <figure><img src="assets/img/merch/sud-crema-1.webp" alt="Sudadera crema, corte corto de ALTILLO estampada a mano" width="720" height="900" decoding="async" loading="lazy"><img src="assets/img/merch/sud-crema-2.webp" alt="Sudadera crema, corte corto de ALTILLO, otra vista" width="720" height="900" decoding="async" loading="lazy"><button class="girar" type="button" aria-label="Ver la otra cara de la sudadera crema, corte corto">Darle la vuelta</button></figure>
-          <h4>Crema, corte corto</h4>
+          <figure><img src="assets/img/merch/sud-crema-1.webp" alt="Sudadera beige, corta y ancha de ALTILLO estampada a mano" width="720" height="900" decoding="async" loading="lazy"><img src="assets/img/merch/sud-crema-2.webp" alt="Sudadera beige, corta y ancha de ALTILLO, otra vista" width="720" height="900" decoding="async" loading="lazy"><button class="girar" type="button" aria-label="Ver la otra cara de la sudadera beige, corta y ancha">Darle la vuelta</button></figure>
+          <h4>Beige, corta y ancha</h4>
           <p>Logo delante y marquito con amapola en la nuca.</p>
+          <p class="talla"><strong>Talla:</strong> Made in Italy, 80 % algodón, 20 % poliéster.</p>
           <a class="btn" href="pedido.html?producto=sudadera&amp;modelo=crema">La quiero <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2h11v11h-2V5.4L3.7 13.7 2.3 12.3 10.6 4H3z"/></svg></a>
         </li>
         <li class="sudadera">
           <figure><img src="assets/img/merch/sud-blanca-1.webp" alt="Sudadera blanca de ALTILLO estampada a mano" width="720" height="900" decoding="async" loading="lazy"><img src="assets/img/merch/sud-blanca-2.webp" alt="Sudadera blanca de ALTILLO, otra vista" width="720" height="900" decoding="async" loading="lazy"><button class="girar" type="button" aria-label="Ver la otra cara de la sudadera blanca">Darle la vuelta</button></figure>
           <h4>Blanca</h4>
-          <p>Lisa delante, logo grande detrás.</p>
+          <p>Estampada solo detrás: por delante la tela tiene agujeritos y no admite estampado.</p>
+          <p class="talla"><strong>Talla:</strong> S de Pull&amp;Bear.</p>
           <a class="btn" href="pedido.html?producto=sudadera&amp;modelo=blanca">La quiero <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2h11v11h-2V5.4L3.7 13.7 2.3 12.3 10.6 4H3z"/></svg></a>
         </li>
       </ul>
+    </div>
+    <div class="packs">
+      <h3>Packs</h3>
+      <ul>
+        <li><span>Cassette + imán</span><s>25 €</s><strong>19 €</strong><a href="pedido.html?producto=pack-cassette-iman">Pedir</a></li>
+        <li><span>2 cassettes</span><s>32 €</s><strong>24 €</strong><a href="pedido.html?producto=pack-2-cassettes">Pedir</a></li>
+        <li><span>Sudadera + cassette</span><s>41 €</s><strong>36 €</strong><a href="#sudaderas">Elige sudadera</a></li>
+        <li><span>Sudadera + imán</span><s>34 €</s><strong>28 €</strong><a href="#sudaderas">Elige sudadera</a></li>
+      </ul>
+      <p>El imán es el marco NFC. Los packs también llevan el envío incluido. Los packs de sudadera se eligen en el pedido, al escoger la sudadera.</p>
     </div>
     <div class="disco-linea">
       <img src="assets/img/disco-estuche.webp" alt="Estuche del disco Cualquier cosa combina de ALTILLO" width="784" height="1200" decoding="async" loading="lazy">

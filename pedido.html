@@ -138,18 +138,23 @@ h1,h2,h3,p{margin:0}
         <img id="img-sudadera" src="assets/img/merch/sud-verde-1.webp" alt="Sudadera reciclada de ALTILLO">
         <div class="fila">
           <span class="marca"><input type="checkbox" id="chk-sudadera" name="sudadera" value="1" data-precio="25"> Sudadera + minifanzine + calendario</span>
-          <span class="precio">25,00 €</span>
+          <span class="precio" id="precio-sudadera">25,00 €</span>
         </div>
         <div class="selects">
           <span>Sudadera
             <select id="sel-sudadera" aria-label="Elige la sudadera">
-              <option value="rosa-capucha">Rosa con capucha</option>
-              <option value="negra">Gris marengo</option>
-              <option value="verde" selected>Verde salvia</option>
-              <option value="lila">Lila</option>
-              <option value="rosa-palo">Rosa palo</option>
-              <option value="crema">Crema, corte corto</option>
-              <option value="blanca">Blanca</option>
+              <option value="rosa-capucha">Rosa palo con capucha (sin etiqueta, tipo L)</option>
+              <option value="negra">Negra (L, tira a pequeña)</option>
+              <option value="verde" selected>Verde salvia (talla cortada)</option>
+              <option value="lila">Lila (sin etiqueta)</option>
+              <option value="crema">Beige, corta y ancha</option>
+              <option value="blanca">Blanca (S)</option>
+            </select></span>
+          <span>Pack
+            <select id="sel-pack" aria-label="Añadir un pack a la sudadera">
+              <option value="0" data-precio="25" data-txt="">Solo sudadera · 25 €</option>
+              <option value="cassette" data-precio="36" data-txt=" + cassette">+ cassette · 36 €</option>
+              <option value="iman" data-precio="28" data-txt=" + imán (marco NFC)">+ imán · 28 €</option>
             </select></span>
           <span>Estampita de regalo
             <select id="sel-regalo" aria-label="Elige la estampita-calendario de regalo">
@@ -161,8 +166,8 @@ h1,h2,h3,p{margin:0}
       <label class="prod" for="chk-marco">
         <img src="assets/img/marco-nfc.webp" alt="Marco dorado NFC de ALTILLO">
         <div class="fila">
-          <span class="marca"><input type="checkbox" id="chk-marco" name="marco" value="1" data-precio="8"> Marcos NFC</span>
-          <span class="precio">8,00 €</span>
+          <span class="marca"><input type="checkbox" id="chk-marco" name="marco" value="1" data-precio="9"> Marcos NFC (imán)</span>
+          <span class="precio">9,00 €</span>
         </div>
         <div class="cantidad">
           Cantidad
@@ -172,8 +177,8 @@ h1,h2,h3,p{margin:0}
       <label class="prod" for="chk-cassette">
         <img src="assets/img/cassette-cara-a.webp" alt="Cassette de ALTILLO, Cualquier cosa combina">
         <div class="fila">
-          <span class="marca"><input type="checkbox" id="chk-cassette" name="cassette" value="1" data-precio="15"> Cassette</span>
-          <span class="precio">15,00 €</span>
+          <span class="marca"><input type="checkbox" id="chk-cassette" name="cassette" value="1" data-precio="16"> Cassette</span>
+          <span class="precio">16,00 €</span>
         </div>
         <div class="cantidad">
           Cantidad
@@ -211,6 +216,28 @@ h1,h2,h3,p{margin:0}
         <div class="cantidad">
           Cantidad
           <input type="number" id="cant-cal-ciborg" min="1" max="20" value="1" disabled aria-label="Cantidad de calendarios del Niño Ciborg">
+        </div>
+      </label>
+      <label class="prod" for="chk-pack-ci">
+        <img src="assets/img/cassette-cara-a.webp" alt="Pack de cassette e imán de ALTILLO">
+        <div class="fila">
+          <span class="marca"><input type="checkbox" id="chk-pack-ci" name="pack-ci" value="1" data-precio="19"> Pack cassette + imán</span>
+          <span class="precio">19,00 €</span>
+        </div>
+        <div class="cantidad">
+          Cantidad
+          <input type="number" id="cant-pack-ci" min="1" max="20" value="1" disabled aria-label="Cantidad de packs cassette + imán">
+        </div>
+      </label>
+      <label class="prod" for="chk-pack-2c">
+        <img src="assets/img/cassette-cara-b.webp" alt="Pack de dos cassettes de ALTILLO">
+        <div class="fila">
+          <span class="marca"><input type="checkbox" id="chk-pack-2c" name="pack-2c" value="1" data-precio="24"> Pack 2 cassettes</span>
+          <span class="precio">24,00 €</span>
+        </div>
+        <div class="cantidad">
+          Cantidad
+          <input type="number" id="cant-pack-2c" min="1" max="20" value="1" disabled aria-label="Cantidad de packs de 2 cassettes">
         </div>
       </label>
     </div>
@@ -278,13 +305,15 @@ const $ = s => document.querySelector(s);
 const ENLACE_PAGO = 'https://revolut.me/r/3pso9Xx9it';
 
 const productos = [
-  { chk: '#chk-marco', cant: '#cant-marco', nombre: 'Marco NFC', precio: 8 },
-  { chk: '#chk-cassette', cant: '#cant-cassette', nombre: 'Cassette', precio: 15 },
+  { chk: '#chk-marco', cant: '#cant-marco', nombre: 'Marco NFC (imán)', precio: 9 },
+  { chk: '#chk-cassette', cant: '#cant-cassette', nombre: 'Cassette', precio: 16 },
   { chk: '#chk-fanzine', cant: '#cant-fanzine', nombre: 'Minifanzine', precio: 7 },
   { chk: '#chk-cal-jolgorio', cant: '#cant-cal-jolgorio', nombre: 'Calendario A7 Nuestra Señora del Jolgorio', precio: 6 },
   { chk: '#chk-cal-ciborg', cant: '#cant-cal-ciborg', nombre: 'Calendario A7 El Niño Ciborg', precio: 6 },
-  { chk: '#chk-sudadera', nombre: 'Sudadera', precio: 25,
-    detalle: () => `${$('#sel-sudadera').selectedOptions[0].text} + minifanzine + calendario ${$('#sel-regalo').value}` }
+  { chk: '#chk-pack-ci', cant: '#cant-pack-ci', nombre: 'Pack cassette + imán', precio: 19 },
+  { chk: '#chk-pack-2c', cant: '#cant-pack-2c', nombre: 'Pack 2 cassettes', precio: 24 },
+  { chk: '#chk-sudadera', nombre: 'Sudadera', get precio() { return Number($('#sel-pack').selectedOptions[0].dataset.precio); },
+    detalle: () => `${$('#sel-sudadera').selectedOptions[0].text} + minifanzine + calendario ${$('#sel-regalo').value}${$('#sel-pack').selectedOptions[0].dataset.txt}` }
 ];
 
 // Preselecciona el producto según ?producto=marco / ?producto=cassette
@@ -294,6 +323,8 @@ if (preseleccion === 'marco') $('#chk-marco').checked = true;
 if (preseleccion === 'cassette') $('#chk-cassette').checked = true;
 if (preseleccion === 'fanzine') $('#chk-fanzine').checked = true;
 if (preseleccion === 'calendario') $('#chk-cal-jolgorio').checked = true;
+if (preseleccion === 'pack-cassette-iman') $('#chk-pack-ci').checked = true;
+if (preseleccion === 'pack-2-cassettes') $('#chk-pack-2c').checked = true;
 if (preseleccion === 'sudadera') {
   $('#chk-sudadera').checked = true;
   const modelo = params.get('modelo');
@@ -301,6 +332,10 @@ if (preseleccion === 'sudadera') {
 }
 function fotoSudadera() { $('#img-sudadera').src = `assets/img/merch/sud-${$('#sel-sudadera').value}-1.webp`; }
 $('#sel-sudadera').addEventListener('change', fotoSudadera);
+$('#sel-pack').addEventListener('change', () => {
+  $('#precio-sudadera').textContent = $('#sel-pack').selectedOptions[0].dataset.precio + ',00 €';
+  actualizar();
+});
 fotoSudadera();
 if (preseleccion) document.querySelector('.productos').scrollIntoView({ block: 'start' });
 
