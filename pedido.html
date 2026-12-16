@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hacer un pedido — ALTILLO</title>
-<meta name="description" content="Encarga el Marco NFC o el Cassette de ALTILLO. Os contestamos por correo con el importe final y cómo pagar (Bizum o transferencia).">
+<meta name="description" content="Encarga sudaderas, minifanzines, estampitas-calendario, marcos NFC y cassettes de ALTILLO. Envío incluido en el precio.">
 <meta name="theme-color" content="#d4261a">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ALTILLO">
 <meta property="og:locale" content="es_ES">
 <meta property="og:title" content="Hacer un pedido — ALTILLO">
-<meta property="og:description" content="Encarga el Marco NFC o el Cassette de ALTILLO.">
+<meta property="og:description" content="Sudaderas, minifanzines, calendarios, marcos NFC y cassettes de ALTILLO.">
 <meta property="og:url" content="https://altillomusica.com/pedido.html">
 <meta property="og:image" content="https://altillomusica.com/assets/img/og-altillo-web.jpg">
 <meta property="og:image:width" content="1200">
@@ -71,6 +71,15 @@ h1,h2,h3,p{margin:0}
 .cantidad{display:flex;align-items:center;gap:10px;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
 .cantidad input{width:56px;padding:6px 8px;border:1.5px solid var(--tinta);background:var(--crema);font-family:var(--mono);text-align:center}
 .cantidad input:disabled{opacity:.4}
+.prod-ancho{grid-column:1/-1}
+.prod-ancho img{aspect-ratio:4/3;object-fit:contain;background:var(--crema)}
+.prod .precio{white-space:nowrap}
+.selects{display:flex;flex-wrap:wrap;gap:14px;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+.selects span{display:flex;flex-direction:column;gap:6px}
+.selects span{min-width:0;max-width:100%}
+.selects select{max-width:100%;width:100%;font-family:var(--mono);font-size:.9rem;text-transform:none;letter-spacing:0;padding:6px 8px;border:1.5px solid var(--tinta);background:var(--crema)}
+.selects select:disabled{opacity:.4}
+.aviso-envio{font-size:.9rem;border-left:4px solid var(--tomate);padding-left:12px;margin-top:1rem}
 
 .total{display:flex;justify-content:space-between;align-items:baseline;border-top:1.5px dotted var(--linea);border-bottom:1.5px dotted var(--linea);padding:14px 2px;margin-bottom:28px;font-family:var(--display);font-size:1.4rem}
 .total span:last-child{color:var(--tomate)}
@@ -118,15 +127,48 @@ h1,h2,h3,p{margin:0}
       por correo y después puedes pagarlo aquí mismo con tarjeta, Apple Pay o
       Google Pay a través de Revolut. Si prefieres Bizum o transferencia,
       también vale.</p>
+    <p class="aviso-envio"><strong>Todos los precios llevan incluidos los 4 € de gastos de envío.</strong>
+      Si quieres recogerlo en mano, comprar packs que no están en la web o varias
+      unidades de un mismo producto, escríbenos a altillomusica.oficial@gmail.com
+      y lo gestionamos por ahí.</p>
   </header>
 
   <form id="form-pedido">
     <div class="productos">
-      <label class="prod" for="chk-marco">
-        <img src="assets/img/marco-nfc.webp" alt="Marco dorado NFC de ALTILLO">
+      <label class="prod prod-ancho" for="chk-sudadera">
+        <img id="img-sudadera" src="assets/img/merch/sud-verde-1.webp" alt="Sudadera reciclada de ALTILLO">
         <div class="fila">
-          <span class="marca"><input type="checkbox" id="chk-marco" name="marco" value="1" data-precio="8"> Marcos NFC</span>
-          <span class="precio">8,00 €</span>
+          <span class="marca"><input type="checkbox" id="chk-sudadera" name="sudadera" value="1" data-precio="25"> Sudadera + minifanzine + calendario</span>
+          <span class="precio" id="precio-sudadera">25,00 €</span>
+        </div>
+        <div class="selects">
+          <span>Sudadera
+            <select id="sel-sudadera" aria-label="Elige la sudadera">
+              <option value="rosa-capucha">Rosa palo con capucha (sin etiqueta, tipo L)</option>
+              <option value="negra">Negra (L, tira a pequeña)</option>
+              <option value="verde" selected>Verde salvia (talla cortada)</option>
+              <option value="lila">Lila (sin etiqueta)</option>
+              <option value="crema">Beige, corta y ancha</option>
+              <option value="blanca">Blanca (S)</option>
+            </select></span>
+          <span>Pack
+            <select id="sel-pack" aria-label="Añadir un pack a la sudadera">
+              <option value="0" data-precio="25" data-txt="">Solo sudadera · 25 €</option>
+              <option value="cassette" data-precio="36" data-txt=" + cassette">+ cassette · 36 €</option>
+              <option value="iman" data-precio="28" data-txt=" + imán (marco NFC)">+ imán · 28 €</option>
+            </select></span>
+          <span>Estampita de regalo
+            <select id="sel-regalo" aria-label="Elige la estampita-calendario de regalo">
+              <option>Nuestra Señora del Jolgorio</option>
+              <option>El Niño Ciborg</option>
+            </select></span>
+        </div>
+      </label>
+      <label class="prod" for="chk-marco">
+        <img src="assets/img/merch/iman-2.webp" alt="Imanes marco NFC de ALTILLO en la nevera">
+        <div class="fila">
+          <span class="marca"><input type="checkbox" id="chk-marco" name="marco" value="1" data-precio="9"> Imán marco NFC</span>
+          <span class="precio">9,00 €</span>
         </div>
         <div class="cantidad">
           Cantidad
@@ -136,17 +178,72 @@ h1,h2,h3,p{margin:0}
       <label class="prod" for="chk-cassette">
         <img src="assets/img/cassette-cara-a.webp" alt="Cassette de ALTILLO, Cualquier cosa combina">
         <div class="fila">
-          <span class="marca"><input type="checkbox" id="chk-cassette" name="cassette" value="1" data-precio="15"> Cassette</span>
-          <span class="precio">15,00 €</span>
+          <span class="marca"><input type="checkbox" id="chk-cassette" name="cassette" value="1" data-precio="16"> Cassette</span>
+          <span class="precio">16,00 €</span>
         </div>
         <div class="cantidad">
           Cantidad
           <input type="number" id="cant-cassette" min="1" max="20" value="1" disabled aria-label="Cantidad de cassettes">
         </div>
       </label>
+      <label class="prod" for="chk-fanzine">
+        <img src="assets/img/merch/fanzine-2.webp" alt="Minifanzine de ALTILLO">
+        <div class="fila">
+          <span class="marca"><input type="checkbox" id="chk-fanzine" name="fanzine" value="1" data-precio="7"> Minifanzine</span>
+          <span class="precio">7,00 €</span>
+        </div>
+        <div class="cantidad">
+          Cantidad
+          <input type="number" id="cant-fanzine" min="1" max="20" value="1" disabled aria-label="Cantidad de minifanzines">
+        </div>
+      </label>
+      <label class="prod" for="chk-cal-jolgorio">
+        <img src="assets/img/merch/calendario-1.webp" alt="Estampita-calendario Nuestra Señora del Jolgorio">
+        <div class="fila">
+          <span class="marca"><input type="checkbox" id="chk-cal-jolgorio" name="cal-jolgorio" value="1" data-precio="6"> Calendario · Jolgorio</span>
+          <span class="precio">6,00 €</span>
+        </div>
+        <div class="cantidad">
+          Cantidad
+          <input type="number" id="cant-cal-jolgorio" min="1" max="20" value="1" disabled aria-label="Cantidad de calendarios del Jolgorio">
+        </div>
+      </label>
+      <label class="prod" for="chk-cal-ciborg">
+        <img src="assets/img/merch/calendario-2.webp" alt="Estampita-calendario El Niño Ciborg">
+        <div class="fila">
+          <span class="marca"><input type="checkbox" id="chk-cal-ciborg" name="cal-ciborg" value="1" data-precio="6"> Calendario · Niño Ciborg</span>
+          <span class="precio">6,00 €</span>
+        </div>
+        <div class="cantidad">
+          Cantidad
+          <input type="number" id="cant-cal-ciborg" min="1" max="20" value="1" disabled aria-label="Cantidad de calendarios del Niño Ciborg">
+        </div>
+      </label>
+      <label class="prod" for="chk-pack-ci">
+        <img src="assets/img/cassette-cara-a.webp" alt="Pack de cassette e imán de ALTILLO">
+        <div class="fila">
+          <span class="marca"><input type="checkbox" id="chk-pack-ci" name="pack-ci" value="1" data-precio="19"> Pack cassette + imán</span>
+          <span class="precio">19,00 €</span>
+        </div>
+        <div class="cantidad">
+          Cantidad
+          <input type="number" id="cant-pack-ci" min="1" max="20" value="1" disabled aria-label="Cantidad de packs cassette + imán">
+        </div>
+      </label>
+      <label class="prod" for="chk-pack-2c">
+        <img src="assets/img/cassette-cara-b.webp" alt="Pack de dos cassettes de ALTILLO">
+        <div class="fila">
+          <span class="marca"><input type="checkbox" id="chk-pack-2c" name="pack-2c" value="1" data-precio="24"> Pack 2 cassettes</span>
+          <span class="precio">24,00 €</span>
+        </div>
+        <div class="cantidad">
+          Cantidad
+          <input type="number" id="cant-pack-2c" min="1" max="20" value="1" disabled aria-label="Cantidad de packs de 2 cassettes">
+        </div>
+      </label>
     </div>
 
-    <div class="total"><span>Total estimado</span><span id="total-precio">0,00 €</span></div>
+    <div class="total"><span>Total (envío incluido)</span><span id="total-precio">0,00 €</span></div>
 
     <div class="formulario">
       <div class="fila2">
@@ -194,7 +291,7 @@ h1,h2,h3,p{margin:0}
 
   <div class="pasos">
     <p><strong>1.</strong> Eliges lo que quieres llevarte y nos envías el pedido por correo.</p>
-    <p><strong>2.</strong> Pagas con el botón de Revolut (o por Bizum / transferencia si lo prefieres). Te confirmamos el total final, con gastos de envío si los hay.</p>
+    <p><strong>2.</strong> Pagas con el botón de Revolut (o por Bizum / transferencia si lo prefieres). Los precios ya incluyen el envío.</p>
     <p><strong>3.</strong> En cuanto vemos el pago, te lo enviamos o quedamos para dártelo en mano.</p>
   </div>
 </main>
@@ -209,8 +306,15 @@ const $ = s => document.querySelector(s);
 const ENLACE_PAGO = 'https://revolut.me/r/3pso9Xx9it';
 
 const productos = [
-  { chk: '#chk-marco', cant: '#cant-marco', nombre: 'Marco NFC', precio: 8 },
-  { chk: '#chk-cassette', cant: '#cant-cassette', nombre: 'Cassette', precio: 15 }
+  { chk: '#chk-marco', cant: '#cant-marco', nombre: 'Marco NFC (imán)', precio: 9 },
+  { chk: '#chk-cassette', cant: '#cant-cassette', nombre: 'Cassette', precio: 16 },
+  { chk: '#chk-fanzine', cant: '#cant-fanzine', nombre: 'Minifanzine', precio: 7 },
+  { chk: '#chk-cal-jolgorio', cant: '#cant-cal-jolgorio', nombre: 'Calendario A7 Nuestra Señora del Jolgorio', precio: 6 },
+  { chk: '#chk-cal-ciborg', cant: '#cant-cal-ciborg', nombre: 'Calendario A7 El Niño Ciborg', precio: 6 },
+  { chk: '#chk-pack-ci', cant: '#cant-pack-ci', nombre: 'Pack cassette + imán', precio: 19 },
+  { chk: '#chk-pack-2c', cant: '#cant-pack-2c', nombre: 'Pack 2 cassettes', precio: 24 },
+  { chk: '#chk-sudadera', nombre: 'Sudadera', get precio() { return Number($('#sel-pack').selectedOptions[0].dataset.precio); },
+    detalle: () => `${$('#sel-sudadera').selectedOptions[0].text} + minifanzine + calendario ${$('#sel-regalo').value}${$('#sel-pack').selectedOptions[0].dataset.txt}` }
 ];
 
 // Preselecciona el producto según ?producto=marco / ?producto=cassette
@@ -218,13 +322,30 @@ const params = new URLSearchParams(location.search);
 const preseleccion = params.get('producto');
 if (preseleccion === 'marco') $('#chk-marco').checked = true;
 if (preseleccion === 'cassette') $('#chk-cassette').checked = true;
+if (preseleccion === 'fanzine') $('#chk-fanzine').checked = true;
+if (preseleccion === 'calendario') $('#chk-cal-jolgorio').checked = true;
+if (preseleccion === 'pack-cassette-iman') $('#chk-pack-ci').checked = true;
+if (preseleccion === 'pack-2-cassettes') $('#chk-pack-2c').checked = true;
+if (preseleccion === 'sudadera') {
+  $('#chk-sudadera').checked = true;
+  const modelo = params.get('modelo');
+  if (modelo && $(`#sel-sudadera option[value="${CSS.escape(modelo)}"]`)) $('#sel-sudadera').value = modelo;
+}
+function fotoSudadera() { $('#img-sudadera').src = `assets/img/merch/sud-${$('#sel-sudadera').value}-1.webp`; }
+$('#sel-sudadera').addEventListener('change', fotoSudadera);
+$('#sel-pack').addEventListener('change', () => {
+  $('#precio-sudadera').textContent = $('#sel-pack').selectedOptions[0].dataset.precio + ',00 €';
+  actualizar();
+});
+fotoSudadera();
+if (preseleccion) document.querySelector('.productos').scrollIntoView({ block: 'start' });
 
 function actualizar() {
   let total = 0;
   productos.forEach(p => {
-    const chk = $(p.chk), cant = $(p.cant);
-    cant.disabled = !chk.checked;
-    if (chk.checked) total += p.precio * (parseInt(cant.value, 10) || 1);
+    const chk = $(p.chk), cant = p.cant ? $(p.cant) : null;
+    if (cant) cant.disabled = !chk.checked;
+    if (chk.checked) total += p.precio * (cant ? (parseInt(cant.value, 10) || 1) : 1);
   });
   $('#total-precio').textContent = total.toLocaleString('es-ES', { minimumFractionDigits: 2 }) + ' €';
   $('#btn-enviar').disabled = total === 0;
@@ -232,7 +353,7 @@ function actualizar() {
 
 productos.forEach(p => {
   $(p.chk).addEventListener('change', actualizar);
-  $(p.cant).addEventListener('input', actualizar);
+  if (p.cant) $(p.cant).addEventListener('input', actualizar);
 });
 actualizar();
 
@@ -244,10 +365,11 @@ $('#form-pedido').addEventListener('submit', e => {
   const lineas = [];
   let total = 0;
   productos.forEach(p => {
-    const chk = $(p.chk), cant = $(p.cant);
+    const chk = $(p.chk), cant = p.cant ? $(p.cant) : null;
     if (chk.checked) {
-      const n = parseInt(cant.value, 10) || 1;
-      lineas.push(`- ${p.nombre} x${n} (${(p.precio * n).toLocaleString('es-ES', {minimumFractionDigits:2})} €)`);
+      const n = cant ? (parseInt(cant.value, 10) || 1) : 1;
+      const nombre = p.detalle ? `${p.nombre}: ${p.detalle()}` : p.nombre;
+      lineas.push(`- ${nombre} x${n} (${(p.precio * n).toLocaleString('es-ES', {minimumFractionDigits:2})} €)`);
       total += p.precio * n;
     }
   });
@@ -261,7 +383,7 @@ $('#form-pedido').addEventListener('submit', e => {
   const cuerpo = [
     'Pedido:',
     ...lineas,
-    `Total estimado: ${total.toLocaleString('es-ES', {minimumFractionDigits:2})} €`,
+    `Total (envío incluido): ${total.toLocaleString('es-ES', {minimumFractionDigits:2})} €`,
     '',
     `Nombre: ${nombre}`,
     `Contacto: ${contacto}`,
