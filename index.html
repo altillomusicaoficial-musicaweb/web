@@ -277,12 +277,19 @@ h1,h2,h3,p,ul,ol,dl{margin:0}
 .sudaderas-cab .precio{font-family:var(--display);font-size:1.9rem;color:var(--tomate);margin:0}
 .sudaderas-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:clamp(14px,2vw,22px)}
 .sudadera{display:flex;flex-direction:column;gap:8px}
-.sudadera figure{margin:0;position:relative;aspect-ratio:4/5;overflow:hidden;border:1.5px solid var(--tinta);background:var(--crema-2)}
-.sudadera figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s ease}
-.sudadera figure img+img{opacity:0}
-.sudadera figure.vuelta img+img{opacity:1}
-.sudadera .girar{position:absolute;right:8px;bottom:8px;z-index:2;border:1.5px solid var(--tinta);background:var(--crema);font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;padding:5px 9px}
-.sudadera .girar:hover{background:var(--tinta);color:var(--crema)}
+.galeria{margin:0}
+.galeria .foto{aspect-ratio:4/5;overflow:hidden;border:1.5px solid var(--tinta);background:var(--crema-2)}
+.galeria .foto img{width:100%;height:100%;object-fit:cover}
+.minis{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.minis .mini{padding:0;border:1.5px solid var(--linea);background:none;width:44px;aspect-ratio:4/5;overflow:hidden;opacity:.7}
+.minis .mini img{width:100%;height:100%;object-fit:cover}
+.minis .mini.activa,.minis .mini:hover{border-color:var(--tomate);opacity:1}
+.producto .galeria{align-self:start}
+.producto .galeria .foto img{transition:none}
+.producto:hover .galeria .foto img{transform:none}
+.producto figure.galeria{background:transparent;overflow:visible}
+.producto figure.galeria .foto img,.producto figure.galeria .mini img{aspect-ratio:auto;height:100%}
+.producto .credito{font-size:.75rem;letter-spacing:.04em;opacity:.75}
 .sudadera h4{font-family:var(--serif);font-style:italic;font-weight:400;font-size:1.35rem;line-height:1;margin:4px 0 0}
 .sudadera p{font-size:.82rem;line-height:1.4;margin:0;flex:1}
 .sudadera .talla{flex:0;font-size:.78rem;color:var(--tinta);opacity:.85}
@@ -758,9 +765,9 @@ html:not(.motion-on) .cinta-pista,html:not(.motion-on) .damero,html:not(.motion-
     <p class="mercadillo-aviso"><strong>TODOS LOS PRECIOS</strong> llevan incluidos los 4 € de gastos de envío. Si quieres recogerlo en mano, comprar packs de productos que no están en la web o varias unidades de un mismo producto, contáctanos en <a href="mailto:altillomusica.oficial@gmail.com">altillomusica.oficial@gmail.com</a> y lo gestionamos por ahí.</p>
     <div class="mercadillo">
       <article class="producto" data-anim="sube">
-        <figure class="producto-real"><img src="assets/img/marco-nfc.webp" alt="Marco dorado NFC de ALTILLO, fotografía del producto real" width="402" height="535" decoding="async" loading="lazy" data-producto="marco"></figure>
+        <figure class="galeria cuadrada" data-alt="Imanes marco NFC de ALTILLO en la nevera"><div class="foto"><img class="principal" src="assets/img/merch/iman-2.webp" alt="Imanes marco NFC de ALTILLO en la nevera, foto 1 de 4" width="720" height="900" decoding="async" loading="lazy"></div><div class="minis"><button type="button" class="mini activa" data-src="assets/img/merch/iman-2.webp" aria-label="Ver foto 1 de 4" aria-pressed="true"><img src="assets/img/merch/iman-2.webp" alt="" width="72" height="90" loading="lazy"></button><button type="button" class="mini" data-src="assets/img/merch/iman-3.webp" aria-label="Ver foto 2 de 4" aria-pressed="false"><img src="assets/img/merch/iman-3.webp" alt="" width="72" height="90" loading="lazy"></button><button type="button" class="mini" data-src="assets/img/merch/iman-1.webp" aria-label="Ver foto 3 de 4" aria-pressed="false"><img src="assets/img/merch/iman-1.webp" alt="" width="72" height="90" loading="lazy"></button><button type="button" class="mini" data-src="assets/img/marco-nfc.webp" aria-label="Ver foto 4 de 4" aria-pressed="false"><img src="assets/img/marco-nfc.webp" alt="" width="72" height="90" loading="lazy"></button></div></figure>
         <div>
-          <h3>Marcos NFC</h3>
+          <h3>Imanes marco NFC</h3>
           <p>Una ventana a nuestro universo visual: acerca tu teléfono al centro del cuadro y te dará acceso directo a las sofisticadas minifilms de Ariana Patricia y Davilberg.</p>
           <p class="precio">9,00 €</p>
           <a class="btn" href="pedido.html?producto=marco">Comprar <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2h11v11h-2V5.4L3.7 13.7 2.3 12.3 10.6 4H3z"/></svg></a>
@@ -781,7 +788,7 @@ html:not(.motion-on) .cinta-pista,html:not(.motion-on) .damero,html:not(.motion-
     </div>
     <div class="mercadillo">
       <article class="producto" data-anim="sube">
-        <figure><img src="assets/img/merch/fanzine-1.webp" alt="Minifanzine de ALTILLO desplegado con las letras de las canciones" width="720" height="900" decoding="async" loading="lazy"></figure>
+        <figure class="galeria cuadrada" data-alt="Minifanzine de ALTILLO"><div class="foto"><img class="principal" src="assets/img/merch/fanzine-1.webp" alt="Minifanzine de ALTILLO, foto 1 de 5" width="720" height="900" decoding="async" loading="lazy"></div><div class="minis"><button type="button" class="mini activa" data-src="assets/img/merch/fanzine-1.webp" aria-label="Ver foto 1 de 5" aria-pressed="true"><img src="assets/img/merch/fanzine-1.webp" alt="" width="72" height="90" loading="lazy"></button><button type="button" class="mini" data-src="assets/img/merch/fanzine-2.webp" aria-label="Ver foto 2 de 5" aria-pressed="false"><img src="assets/img/merch/fanzine-2.webp" alt="" width="72" height="90" loading="lazy"></button><button type="button" class="mini" data-src="assets/img/merch/fanzine-3.webp" aria-label="Ver foto 3 de 5" aria-pressed="false"><img src="assets/img/merch/fanzine-3.webp" alt="" width="72" height="90" loading="lazy"></button><button type="button" class="mini" data-src="assets/img/merch/fanzine-4.webp" aria-label="Ver foto 4 de 5" aria-pressed="false"><img src="assets/img/merch/fanzine-4.webp" alt="" width="72" height="90" loading="lazy"></button><button type="button" class="mini" data-src="assets/img/merch/fanzine-5.webp" aria-label="Ver foto 5 de 5" aria-pressed="false"><img src="assets/img/merch/fanzine-5.webp" alt="" width="72" height="90" loading="lazy"></button></div></figure>
         <div>
           <h3>Minifanzines</h3>
           <p>Incluye las letras de las canciones y un QR para descargar el disco o escucharlo en nuestro reproductor. Si lo despliegas, por la otra cara tienes un póster to guapo de la portada del <em>Cualquier Cosa Combina</em>.</p>
@@ -790,7 +797,7 @@ html:not(.motion-on) .cinta-pista,html:not(.motion-on) .damero,html:not(.motion-
         </div>
       </article>
       <article class="producto" data-anim="sube">
-        <figure><img src="assets/img/merch/calendario-1.webp" alt="Estampitas-calendario A7 de ALTILLO: Nuestra Señora del Jolgorio y el Niño Ciborg" width="720" height="900" decoding="async" loading="lazy"></figure>
+        <figure class="galeria cuadrada" data-alt="Estampitas-calendario A7 de ALTILLO"><div class="foto"><img class="principal" src="assets/img/merch/calendario-1.webp" alt="Estampitas-calendario A7 de ALTILLO, foto 1 de 2" width="720" height="900" decoding="async" loading="lazy"></div><div class="minis"><button type="button" class="mini activa" data-src="assets/img/merch/calendario-1.webp" aria-label="Ver foto 1 de 2" aria-pressed="true"><img src="assets/img/merch/calendario-1.webp" alt="" width="72" height="90" loading="lazy"></button><button type="button" class="mini" data-src="assets/img/merch/calendario-2.webp" aria-label="Ver foto 2 de 2" aria-pressed="false"><img src="assets/img/merch/calendario-2.webp" alt="" width="72" height="90" loading="lazy"></button></div></figure>
         <div>
           <h3>Estampitas-calendario A7</h3>
           <p>Todo el 2027 de un vistazo. En tu bolsillo. No incluye las fases de la luna, no las necesitas. ¡Mira al cielo, leche!</p>
@@ -798,6 +805,8 @@ html:not(.motion-on) .cinta-pista,html:not(.motion-on) .damero,html:not(.motion-
             <li><strong>Nuestra Señora del Jolgorio</strong>, que atrae el delirio a tu vida.</li>
             <li><strong>El Niño Ciborg</strong>, para que tengas wifi en cualquier lao.</li>
           </ul>
+          <p>Además quedan divinas en tu mesa camilla.</p>
+          <p class="credito">Diseño: Robin Díez. Fotos: Laura Martínez Lombardía y Laura G. Muñoz.</p>
           <p class="precio">6,00 €</p>
           <a class="btn" href="pedido.html?producto=calendario">Comprar <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2h11v11h-2V5.4L3.7 13.7 2.3 12.3 10.6 4H3z"/></svg></a>
         </div>
@@ -817,42 +826,42 @@ html:not(.motion-on) .cinta-pista,html:not(.motion-on) .damero,html:not(.motion-
       </div>
       <ul class="sudaderas-lista">
         <li class="sudadera">
-          <figure><img src="assets/img/merch/sud-rosa-capucha-1.webp" alt="Sudadera rosa palo con capucha de ALTILLO estampada a mano" width="720" height="900" decoding="async" loading="lazy"><img src="assets/img/merch/sud-rosa-capucha-2.webp" alt="Sudadera rosa palo con capucha de ALTILLO, otra vista" width="720" height="900" decoding="async" loading="lazy"><button class="girar" type="button" aria-label="Ver la otra cara de la sudadera rosa palo con capucha">Darle la vuelta</button></figure>
+          <figure class="galeria" data-alt="Sudadera rosa palo con capucha de ALTILLO"><div class="foto"><img class="principal" src="assets/img/merch/sud-rosa-capucha-1.webp" alt="Sudadera rosa palo con capucha de ALTILLO, foto 1 de 4" width="720" height="900" decoding="async" loading="lazy"></div><div class="minis"><button type="button" class="mini activa" data-src="assets/img/merch/sud-rosa-capucha-1.webp" aria-label="Ver foto 1 de 4" aria-pressed="true"><img src="assets/img/merch/sud-rosa-capucha-1.webp" alt="" width="72" height="90" loading="lazy"></button><button type="button" class="mini" data-src="assets/img/merch/sud-rosa-capucha-2.webp" aria-label="Ver foto 2 de 4" aria-pressed="false"><img src="assets/img/merch/sud-rosa-capucha-2.webp" alt="" width="72" height="90" loading="lazy"></button><button type="button" class="mini" data-src="assets/img/merch/sud-rosa-capucha-3.webp" aria-label="Ver foto 3 de 4" aria-pressed="false"><img src="assets/img/merch/sud-rosa-capucha-3.webp" alt="" width="72" height="90" loading="lazy"></button><button type="button" class="mini" data-src="assets/img/merch/sud-rosa-capucha-4.webp" aria-label="Ver foto 4 de 4" aria-pressed="false"><img src="assets/img/merch/sud-rosa-capucha-4.webp" alt="" width="72" height="90" loading="lazy"></button></div></figure>
           <h4>Rosa palo con capucha</h4>
           <p>Logo grande delante y tres marquitos en el bajo de la espalda.</p>
           <p class="talla"><strong>Talla:</strong> Sin etiqueta, talla grande (tipo L).</p>
           <a class="btn" href="pedido.html?producto=sudadera&amp;modelo=rosa-capucha">La quiero <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2h11v11h-2V5.4L3.7 13.7 2.3 12.3 10.6 4H3z"/></svg></a>
         </li>
         <li class="sudadera">
-          <figure><img src="assets/img/merch/sud-negra-1.webp" alt="Sudadera negra de ALTILLO estampada a mano" width="720" height="900" decoding="async" loading="lazy"><img src="assets/img/merch/sud-negra-2.webp" alt="Sudadera negra de ALTILLO, otra vista" width="720" height="900" decoding="async" loading="lazy"><button class="girar" type="button" aria-label="Ver la otra cara de la sudadera negra">Darle la vuelta</button></figure>
+          <figure class="galeria" data-alt="Sudadera negra de ALTILLO"><div class="foto"><img class="principal" src="assets/img/merch/sud-negra-1.webp" alt="Sudadera negra de ALTILLO, foto 1 de 3" width="720" height="900" decoding="async" loading="lazy"></div><div class="minis"><button type="button" class="mini activa" data-src="assets/img/merch/sud-negra-1.webp" aria-label="Ver foto 1 de 3" aria-pressed="true"><img src="assets/img/merch/sud-negra-1.webp" alt="" width="72" height="90" loading="lazy"></button><button type="button" class="mini" data-src="assets/img/merch/sud-negra-2.webp" aria-label="Ver foto 2 de 3" aria-pressed="false"><img src="assets/img/merch/sud-negra-2.webp" alt="" width="72" height="90" loading="lazy"></button><button type="button" class="mini" data-src="assets/img/merch/sud-negra-3.webp" aria-label="Ver foto 3 de 3" aria-pressed="false"><img src="assets/img/merch/sud-negra-3.webp" alt="" width="72" height="90" loading="lazy"></button></div></figure>
           <h4>Negra</h4>
           <p>Marquito con camafeo y rosa delante, logo grande detrás.</p>
           <p class="talla"><strong>Talla:</strong> L de Pull&amp;Bear, pero tira a pequeña.</p>
           <a class="btn" href="pedido.html?producto=sudadera&amp;modelo=negra">La quiero <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2h11v11h-2V5.4L3.7 13.7 2.3 12.3 10.6 4H3z"/></svg></a>
         </li>
         <li class="sudadera">
-          <figure><img src="assets/img/merch/sud-verde-1.webp" alt="Sudadera verde salvia de ALTILLO estampada a mano" width="720" height="900" decoding="async" loading="lazy"><img src="assets/img/merch/sud-verde-2.webp" alt="Sudadera verde salvia de ALTILLO, otra vista" width="720" height="900" decoding="async" loading="lazy"><button class="girar" type="button" aria-label="Ver la otra cara de la sudadera verde salvia">Darle la vuelta</button></figure>
+          <figure class="galeria" data-alt="Sudadera verde salvia de ALTILLO"><div class="foto"><img class="principal" src="assets/img/merch/sud-verde-1.webp" alt="Sudadera verde salvia de ALTILLO, foto 1 de 3" width="720" height="900" decoding="async" loading="lazy"></div><div class="minis"><button type="button" class="mini activa" data-src="assets/img/merch/sud-verde-1.webp" aria-label="Ver foto 1 de 3" aria-pressed="true"><img src="assets/img/merch/sud-verde-1.webp" alt="" width="72" height="90" loading="lazy"></button><button type="button" class="mini" data-src="assets/img/merch/sud-verde-2.webp" aria-label="Ver foto 2 de 3" aria-pressed="false"><img src="assets/img/merch/sud-verde-2.webp" alt="" width="72" height="90" loading="lazy"></button><button type="button" class="mini" data-src="assets/img/merch/sud-verde-3.webp" aria-label="Ver foto 3 de 3" aria-pressed="false"><img src="assets/img/merch/sud-verde-3.webp" alt="" width="72" height="90" loading="lazy"></button></div></figure>
           <h4>Verde salvia</h4>
           <p>Mangas abullonadas. Marquito de flores azules delante, logo grande detrás.</p>
           <p class="talla"><strong>Talla:</strong> Talla cortada en la etiqueta. 65 % algodón, 35 % poliéster.</p>
           <a class="btn" href="pedido.html?producto=sudadera&amp;modelo=verde">La quiero <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2h11v11h-2V5.4L3.7 13.7 2.3 12.3 10.6 4H3z"/></svg></a>
         </li>
         <li class="sudadera">
-          <figure><img src="assets/img/merch/sud-lila-1.webp" alt="Sudadera lila de ALTILLO estampada a mano" width="720" height="900" decoding="async" loading="lazy"><img src="assets/img/merch/sud-lila-2.webp" alt="Sudadera lila de ALTILLO, otra vista" width="720" height="900" decoding="async" loading="lazy"><button class="girar" type="button" aria-label="Ver la otra cara de la sudadera lila">Darle la vuelta</button></figure>
+          <figure class="galeria" data-alt="Sudadera lila de ALTILLO"><div class="foto"><img class="principal" src="assets/img/merch/sud-lila-1.webp" alt="Sudadera lila de ALTILLO, foto 1 de 2" width="720" height="900" decoding="async" loading="lazy"></div><div class="minis"><button type="button" class="mini activa" data-src="assets/img/merch/sud-lila-1.webp" aria-label="Ver foto 1 de 2" aria-pressed="true"><img src="assets/img/merch/sud-lila-1.webp" alt="" width="72" height="90" loading="lazy"></button><button type="button" class="mini" data-src="assets/img/merch/sud-lila-2.webp" aria-label="Ver foto 2 de 2" aria-pressed="false"><img src="assets/img/merch/sud-lila-2.webp" alt="" width="72" height="90" loading="lazy"></button></div></figure>
           <h4>Lila</h4>
           <p>Logo grande delante y marquito de flores azules en la nuca.</p>
           <p class="talla"><strong>Talla:</strong> Sin etiqueta: mírala puesta en las fotos.</p>
           <a class="btn" href="pedido.html?producto=sudadera&amp;modelo=lila">La quiero <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2h11v11h-2V5.4L3.7 13.7 2.3 12.3 10.6 4H3z"/></svg></a>
         </li>
         <li class="sudadera">
-          <figure><img src="assets/img/merch/sud-crema-1.webp" alt="Sudadera beige, corta y ancha de ALTILLO estampada a mano" width="720" height="900" decoding="async" loading="lazy"><img src="assets/img/merch/sud-crema-2.webp" alt="Sudadera beige, corta y ancha de ALTILLO, otra vista" width="720" height="900" decoding="async" loading="lazy"><button class="girar" type="button" aria-label="Ver la otra cara de la sudadera beige, corta y ancha">Darle la vuelta</button></figure>
+          <figure class="galeria" data-alt="Sudadera beige, corta y ancha de ALTILLO"><div class="foto"><img class="principal" src="assets/img/merch/sud-crema-1.webp" alt="Sudadera beige, corta y ancha de ALTILLO, foto 1 de 3" width="720" height="900" decoding="async" loading="lazy"></div><div class="minis"><button type="button" class="mini activa" data-src="assets/img/merch/sud-crema-1.webp" aria-label="Ver foto 1 de 3" aria-pressed="true"><img src="assets/img/merch/sud-crema-1.webp" alt="" width="72" height="90" loading="lazy"></button><button type="button" class="mini" data-src="assets/img/merch/sud-crema-2.webp" aria-label="Ver foto 2 de 3" aria-pressed="false"><img src="assets/img/merch/sud-crema-2.webp" alt="" width="72" height="90" loading="lazy"></button><button type="button" class="mini" data-src="assets/img/merch/sud-crema-3.webp" aria-label="Ver foto 3 de 3" aria-pressed="false"><img src="assets/img/merch/sud-crema-3.webp" alt="" width="72" height="90" loading="lazy"></button></div></figure>
           <h4>Beige, corta y ancha</h4>
           <p>Logo delante y marquito con amapola en la nuca.</p>
           <p class="talla"><strong>Talla:</strong> Made in Italy, 80 % algodón, 20 % poliéster.</p>
           <a class="btn" href="pedido.html?producto=sudadera&amp;modelo=crema">La quiero <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2h11v11h-2V5.4L3.7 13.7 2.3 12.3 10.6 4H3z"/></svg></a>
         </li>
         <li class="sudadera">
-          <figure><img src="assets/img/merch/sud-blanca-1.webp" alt="Sudadera blanca de ALTILLO estampada a mano" width="720" height="900" decoding="async" loading="lazy"><img src="assets/img/merch/sud-blanca-2.webp" alt="Sudadera blanca de ALTILLO, otra vista" width="720" height="900" decoding="async" loading="lazy"><button class="girar" type="button" aria-label="Ver la otra cara de la sudadera blanca">Darle la vuelta</button></figure>
+          <figure class="galeria" data-alt="Sudadera blanca de ALTILLO"><div class="foto"><img class="principal" src="assets/img/merch/sud-blanca-1.webp" alt="Sudadera blanca de ALTILLO, foto 1 de 2" width="720" height="900" decoding="async" loading="lazy"></div><div class="minis"><button type="button" class="mini activa" data-src="assets/img/merch/sud-blanca-1.webp" aria-label="Ver foto 1 de 2" aria-pressed="true"><img src="assets/img/merch/sud-blanca-1.webp" alt="" width="72" height="90" loading="lazy"></button><button type="button" class="mini" data-src="assets/img/merch/sud-blanca-2.webp" aria-label="Ver foto 2 de 2" aria-pressed="false"><img src="assets/img/merch/sud-blanca-2.webp" alt="" width="72" height="90" loading="lazy"></button></div></figure>
           <h4>Blanca</h4>
           <p>Estampada solo detrás: por delante la tela tiene agujeritos y no admite estampado.</p>
           <p class="talla"><strong>Talla:</strong> S de Pull&amp;Bear.</p>
@@ -1229,7 +1238,11 @@ window.ALTILLO = {
 })();
 </script>
 <script>
-document.querySelectorAll('.sudadera .girar').forEach(b=>b.addEventListener('click',()=>b.closest('figure').classList.toggle('vuelta')));
+document.querySelectorAll('.galeria .mini').forEach(b=>b.addEventListener('click',()=>{
+  const fig=b.closest('.galeria'), img=fig.querySelector('.principal'), minis=[...fig.querySelectorAll('.mini')], i=minis.indexOf(b);
+  img.src=b.dataset.src; img.alt=`${fig.dataset.alt}, foto ${i+1} de ${minis.length}`;
+  minis.forEach(m=>{m.classList.toggle('activa',m===b);m.setAttribute('aria-pressed',m===b);});
+}));
 </script>
 </body>
 </html>
