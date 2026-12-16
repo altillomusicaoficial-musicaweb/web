@@ -76,7 +76,8 @@ h1,h2,h3,p{margin:0}
 .prod .precio{white-space:nowrap}
 .selects{display:flex;flex-wrap:wrap;gap:14px;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
 .selects span{display:flex;flex-direction:column;gap:6px}
-.selects select{font-family:var(--mono);font-size:.9rem;text-transform:none;letter-spacing:0;padding:6px 8px;border:1.5px solid var(--tinta);background:var(--crema)}
+.selects span{min-width:0;max-width:100%}
+.selects select{max-width:100%;width:100%;font-family:var(--mono);font-size:.9rem;text-transform:none;letter-spacing:0;padding:6px 8px;border:1.5px solid var(--tinta);background:var(--crema)}
 .selects select:disabled{opacity:.4}
 .aviso-envio{font-size:.9rem;border-left:4px solid var(--tomate);padding-left:12px;margin-top:1rem}
 
