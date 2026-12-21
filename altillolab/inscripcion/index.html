@@ -16,15 +16,29 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../tipos/local.css">
 <style>
 html,body{margin:0;height:100%;background:#ede5d0}
-iframe{display:block;border:0;width:100%;height:100%}
+body{display:flex;flex-direction:column;height:100dvh;color:#17140f;font:14px/1.4 "Courier Prime","Courier New",monospace}
+iframe{display:block;border:0;width:100%;flex:1;min-height:0}
+.barra{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:space-between;align-items:center;padding:9px 16px;border-bottom:1.5px solid #17140f}
+.barra a{color:#17140f;font-weight:700;text-underline-offset:3px}.barra p{margin:0}
+.barra a:focus-visible{outline:3px dashed;outline-offset:3px}
+#pista-online{background:#F5B700;padding:8px 16px;margin:0;font-weight:700}
+#pista-online[hidden]{display:none}
+@media(max-width:600px){body{font-size:12.5px}.barra{padding:8px 12px}}
 noscript a,.respaldo{font:16px "Courier New",monospace;color:#d4261a}
 </style>
 <link rel="canonical" href="https://altillomusica.com/altillolab/inscripcion/">
 </head>
 <body>
+<div class="barra"><a href="../#precios">← AltilloLAB</a>
+<p>¿No se ve la ficha? <a id="ficha-wa" href="https://wa.me/34629788980?text=%C2%A1Hola%21%20No%20me%20carga%20la%20ficha%20de%20AltilloLAB%20y%20quiero%20apuntarme." target="_blank" rel="noopener">Pídela por WhatsApp</a> o <a href="mailto:altillolab@gmail.com?subject=Ficha%20de%20AltilloLAB">por correo</a></p></div>
+<p id="pista-online" hidden>Para la modalidad online, elige «Solo online» en el primer apartado.</p>
 <!-- URL de la aplicación web de Apps Script (hoja AltilloLAB · Inscripciones 2027) -->
 <iframe id="form" src="https://script.google.com/macros/s/AKfycbxwOP8AcGdfj1w9xaDoP0jB2MbT035atAuh1ArfgZlmaVE_cBUERtSQe9JJH5y5WY14/exec" title="Ficha de inscripción AltilloLAB" allow="clipboard-write"></iframe>
+<script>
+if(new URLSearchParams(location.search).get('modo') === 'online') document.getElementById('pista-online').hidden = false;
+</script>
 </body>
 </html>

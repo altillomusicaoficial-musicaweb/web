@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alumnado · AltilloLAB</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="tipos/local.css"><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="lab.css"><style>
+/* cronograma */
+.crono{margin-top:34px;background:var(--crema);color:var(--tinta);border:1.5px solid var(--crema);padding:clamp(16px,3vw,28px)}
+.crono .head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px 24px;align-items:end}
+.crono .head h3{font-size:clamp(2.4rem,5vw,4.2rem)}
+.crono .head h3 .script{display:block;text-transform:none;color:var(--tomate);font-size:.5em}
+.leyenda{display:flex;flex-wrap:wrap;gap:8px 18px;font:700 .72rem/1 var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.leyenda span{display:inline-flex;align-items:center;gap:8px}
+.leyenda i{width:16px;height:16px;display:inline-block;border:1.5px solid var(--tinta)}
+.lg-ya{background:var(--coral)}
+.lg-ahora{background:var(--mostaza);box-shadow:0 0 10px 2px var(--mostaza)}
+.lg-luego{background:#c9c4b8;filter:blur(1px)}
+.simula{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px 16px;align-items:center;margin-top:18px;border:1.5px solid var(--tinta);background:var(--papel);padding:12px 14px}
+.simula label{font:700 .72rem/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.simula input[type=range]{width:100%;accent-color:var(--tomate)}
+.simula output{font:400 1.5rem/1 var(--display);text-transform:uppercase;white-space:nowrap;color:var(--tomate)}
+.simula .pie{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.85rem}
+.scroller{overflow-x:auto;margin-top:16px;border:1.5px solid var(--tinta);background:#fbf7ec}
+.grid-c{display:grid;grid-template-columns:140px repeat(11,minmax(170px,1fr));position:relative;min-width:max-content}
+.grid-c .lane{position:sticky;left:0;z-index:4;background:#fbf7ec;border-right:1.5px solid var(--tinta);border-bottom:1px dotted var(--linea);padding:12px;font:400 1.15rem/1 var(--display);text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.grid-c .lane i{width:12px;height:12px;flex:none;border:1.5px solid var(--tinta)}
+.grid-c .corner{position:sticky;left:0;z-index:5;background:#fbf7ec;border-right:1.5px solid var(--tinta)}
+.grid-c .corner.b{border-bottom:1.5px solid var(--tinta);font:700 .68rem/1 var(--mono);text-transform:uppercase;letter-spacing:.1em;padding:10px 12px;display:flex;align-items:end}
+.grid-c .band{padding:9px 10px;font:400 1rem/1 var(--display);letter-spacing:.04em;text-transform:uppercase;border-bottom:1.5px solid var(--tinta)}
+.b-deseo{background:var(--mostaza)} .b-arraigo{background:var(--coral)} .b-contra{background:var(--tomate);color:var(--crema)} .b-cierre{background:var(--tinta);color:var(--crema)}
+.grid-c .ses{padding:10px;border-bottom:1.5px solid var(--tinta);border-left:1px dotted var(--linea)}
+.grid-c .ses b{font:400 1.35rem/1 var(--display);text-transform:uppercase;display:block}
+.grid-c .ses span{font:italic 400 1rem/1.2 var(--serif)}
+.grid-c a.ses{text-decoration:none;color:inherit;display:block;transition:background .2s}
+.grid-c a.ses:hover{background:var(--tinta);color:var(--crema)}
+.grid-c .ses em{display:block;font:700 .62rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;font-style:normal;color:var(--tomate);margin-top:6px}
+.grid-c a.ses:hover em{color:var(--mostaza)}
+.cell{padding:8px;border-left:1px dotted var(--linea);border-bottom:1px dotted var(--linea);min-width:0;position:relative;z-index:2}
+.rec{display:block;text-decoration:none;color:var(--tinta);background:var(--papel);border:1.5px solid var(--tinta);padding:9px 10px;font-size:.85rem;line-height:1.25;transition:filter .6s, opacity .6s, box-shadow .4s, transform .2s, background .4s}
+.rec .k{display:inline-block;font:700 .62rem/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:3px 5px;margin-bottom:6px;border:1px solid var(--tinta)}
+.rec small{display:block;font:italic 400 .95rem/1.1 var(--serif);margin-top:5px;color:var(--tomate)}
+.rec.ya{box-shadow:4px 4px 0 var(--tinta)}
+.rec.ya:hover{transform:translate(-2px,-2px) rotate(-1deg);box-shadow:6px 6px 0 var(--tomate)}
+.rec.ahora{background:#fff5cf;box-shadow:0 0 0 3px var(--mostaza),0 0 22px 6px rgba(245,183,0,.75);animation:latido 1.8s ease-in-out infinite}
+@keyframes latido{50%{box-shadow:0 0 0 3px var(--mostaza),0 0 34px 10px rgba(245,183,0,.95)}}
+.rec.luego{filter:grayscale(1) blur(1.5px);opacity:.42;pointer-events:none}
+.rec .estado{display:none;font:700 .62rem/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--tomate);margin-top:6px}
+.rec.ahora .estado,.rec.luego .estado{display:block}
+.hoyline{position:absolute;top:0;bottom:0;width:2px;background:var(--tomate);z-index:1;pointer-events:none}
+.hoyline::before{content:"HOY";position:absolute;top:0;left:4px;font:700 .62rem/1 var(--mono);color:var(--crema);background:var(--tomate);padding:4px 5px}
+
+.recursos h1{font:400 clamp(3.4rem,9vw,8.4rem)/1 var(--display);text-transform:uppercase}.recursos h1 .script{display:block;text-transform:none;color:var(--tomate);font-size:.42em}
+.simula[hidden]{display:none}.panel.recursos{margin-top:0;border-radius:0}
+</style>
+</head>
+<body class="subpagina"><nav class="nav"><div class="wrap"><a class="nav-logo display" href="index.html">Altillo <span class="script">lab</span></a><a class="label" href="index.html">← El curso</a></div></nav><main>
+  <!-- 07 recursos -->
+  <section class="panel pt recursos" id="recursos" data-sec>
+    <div class="wrap">
+      <div class="cab label"><span class="damero crema"></span><span>Solo para la gente del lab</span></div>
+      <h1 class="display"><span class="script">el altillo de</span>Recursos</h1>
+      <p class="lead">Temario, material y grabaciones, ordenados en el tiempo. Lo que ya ha pasado se queda a color, lo de esta semana brilla y lo que viene espera en blanco y negro. Las apps van aparte, en una caja de herramientas que está abierta desde el primer día.</p>
+      <div class="login" id="login-box">
+        <form class="form" id="f-login" novalidate>
+          <div class="modo" role="group" aria-label="Modalidad">
+            <button type="button" id="m-pres" aria-pressed="true">Presencial</button>
+            <button type="button" id="m-online" aria-pressed="false">Online</button>
+          </div>
+          <label for="l-user">Usuario o email<input id="l-user" autocomplete="username" placeholder="tu@correo.com"></label>
+          <label for="l-pass">Clave<input id="l-pass" type="password" autocomplete="current-password" placeholder="••••••"></label>
+          <button class="btn" type="submit">Abrir el altillo</button>
+          <p class="msg" id="l-msg" role="status"></p>
+        </form>
+        <ul class="que-hay">
+          <li><span class="damero crema"></span><b>Temario</b><span>Lo que toca cada sesión, para saber dónde estás.</span></li>
+          <li><span class="damero crema"></span><b>Material</b><span>Digital (Drive) y físico: cuadernos, cancioneros impresos.</span></li>
+          <li><span class="damero crema"></span><b>Herramientas</b><span>Las apps del lab, abiertas todo el curso.</span></li>
+          <li><span class="damero crema"></span><b>Grabaciones</b><span>Cada clase en vídeo, para repasar o ponerte al día.</span></li>
+        </ul>
+      </div>
+
+      <div class="crono" id="crono" hidden>
+        <div class="head">
+          <h3 class="display"><span class="script" id="c-hola">Hola. Esto es tu altillo presencial</span>Cronograma del lab</h3>
+          <div class="leyenda" aria-label="Leyenda">
+            <span><i class="lg-ya"></i>Ya disponible</span>
+            <span><i class="lg-ahora"></i>Esta semana</span>
+            <span><i class="lg-luego"></i>Próximamente</span>
+          </div>
+        </div>
+        <div class="simula" hidden>
+          <label for="sim">Ver el altillo como si fuera el</label>
+          <input type="range" id="sim" min="0" max="70" step="1" value="29">
+          <output id="sim-out" for="sim">4 feb 2027</output>
+          <div class="pie">
+            <span>En la web real manda la fecha de hoy; aquí puedes moverla para ver cómo cambia.</span>
+            <button class="btn contorno sm" type="button" id="sim-hoy">Usar la fecha de hoy</button>
+            
+          </div>
+        </div>
+        <p style="margin:14px 0"><button class="btn contorno sm" type="button" id="c-out">Cerrar el altillo</button></p>
+        <div class="scroller" tabindex="0" aria-label="Cronograma, desplázalo en horizontal">
+          <div class="grid-c" id="grid-c"></div>
+        </div>
+        <div class="caja" id="herramientas">
+          <div class="cab-c">
+            <h3 class="display"><span class="script">abierta todo el curso</span>Caja de herramientas</h3>
+            <p>Estas no van por sesiones: úsalas desde el primer miércoles hasta mucho después de la muestra. <a href="apps/index.html">Ver la caja entera ↗</a></p>
+          </div>
+          <div class="herrs" id="herrs"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+<footer><div class="wrap"><a href="index.html">AltilloLAB · 2027</a><a href="mailto:altillolab@gmail.com">altillolab@gmail.com</a></div></footer><script src="datos-sesiones.js"></script>
+<script>
+(function(){
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* ---------- cronograma de recursos (datos en datos-sesiones.js) ---------- */
+  var LAB = window.ALTILLO_LAB || {sesiones:[], bloques:{}};
+  function aFecha(iso){ var p = iso.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+  var SES = LAB.sesiones.map(function(s){ return {n:s.n, fecha:aFecha(s.fecha), tbc:!!s.fechaPorConfirmar, d:s}; });
+  var LANES = [
+    {k:'tem', t:'Temario', col:'#d4261a', sec:'resumen', pick:function(d){ return d.titulo; }},
+    {k:'dig', t:'Material digital', col:'#17140f', sec:'pdf', pick:function(d){ return (d.pdfs[0]||d.textos[0]||{}).t; }},
+    {k:'fis', t:'Material físico', col:'#E8694F', sec:'fisico', pick:function(d){ return (d.fisico[0]||{}).t; }},
+    {k:'vid', t:'Grabación', col:'#ede5d0', sec:'video', pick:function(d){ return (d.videos[0]||{}).t; }}
+  ];
+  var KIND = {tem:'Temario', dig:'PDF y Drive', fis:'Para llevar', vid:'Vídeo'};
+  var MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  function fmt(d){ return d.getDate()+' '+MES[d.getMonth()]; }
+  function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  var grid = document.getElementById('grid-c');
+  (function construye(){
+    var h = '<div class="corner"></div>', cuenta = {};
+    SES.forEach(function(s){ cuenta[s.d.bloque] = (cuenta[s.d.bloque]||0) + 1; });
+    var cls = {deseo:'b-deseo', arraigo:'b-arraigo', contra:'b-contra', cierre:'b-cierre'};
+    Object.keys(cuenta).forEach(function(k){
+      h += '<div class="band '+(cls[k]||'')+'" style="grid-column:span '+cuenta[k]+'">'+esc((LAB.bloques[k]||{}).nombre||k)+'</div>';
+    });
+    h += '<div class="corner b">Sesión</div>';
+    SES.forEach(function(s){ h += '<a class="ses" href="sesion.html#s'+s.n+'"><b>'+(s.n===10?'Ensayo':s.n===11?'Muestra':'Sesión '+s.n)+'</b><span>'+(s.tbc?'fecha por confirmar':'miércoles '+fmt(s.fecha))+'</span><em>Abrir el cajón →</em></a>'; });
+    LANES.forEach(function(L){
+      h += '<div class="lane"><i style="background:'+L.col+'"></i>'+L.t+'</div>';
+      SES.forEach(function(s){
+        var txt = L.pick(s.d);
+        h += '<div class="cell">';
+        if(txt){
+          var claro = (L.k==='vid'||L.k==='fis');
+          h += '<a class="rec" href="sesion.html#s'+s.n+'-'+L.sec+'" data-n="'+s.n+'"><span class="k" style="background:'+L.col+';color:'+(claro?'#17140f':'#ede5d0')+'">'+KIND[L.k]+'</span><br>'+esc(txt)+'<small>ejemplo</small><span class="estado"></span></a>';
+        }
+        h += '</div>';
+      });
+    });
+    h += '<div class="hoyline" id="hoyline" aria-hidden="true"></div>';
+    grid.innerHTML = h;
+    document.getElementById('herrs').innerHTML = (LAB.herramientas||[]).map(function(x, i){
+      var tag = x.url ? 'a' : 'div', attr = x.url ? ' href="'+esc(x.url)+'"' : ' aria-disabled="true"';
+      return '<'+tag+' class="herr'+(x.estado?' obras':'')+'"'+attr+'>'+(x.estado?'<span class="provisional est">'+esc(x.estado)+'</span>':'')+'<span class="n">'+String(i+1).padStart(2,'0')+'</span><b>'+esc(x.t)+'</b>'+(x.para?'<span class="para">'+esc(x.para)+'</span>':'')+'<span class="d">'+esc(x.desc)+'</span>'+(x.url?'<span class="ir">Abrir →</span>':'')+'</'+tag+'>';
+    }).join('');
+  })();
+
+  var sim = document.getElementById('sim'), out = document.getElementById('sim-out');
+  var BASE = new Date(2027,0,6), usarHoy = true;
+  function fechaSim(){ var d = new Date(BASE); d.setDate(d.getDate() + parseInt(sim.value,10)); return d; }
+  function pinta(){
+    var hoy = usarHoy ? new Date() : fechaSim();
+    try{ localStorage.setItem('altillolab-fecha', usarHoy ? '' : hoy.toISOString()); }catch(e){}
+    out.textContent = (usarHoy ? 'hoy · ' : '') + fmt(hoy) + ' ' + hoy.getFullYear();
+    grid.querySelectorAll('.rec').forEach(function(a){
+      var s = SES[parseInt(a.dataset.n,10)-1], ini = s.fecha, fin = new Date(ini); fin.setDate(fin.getDate()+7);
+      var st = hoy < ini ? 'luego' : hoy < fin ? 'ahora' : 'ya';
+      a.classList.remove('ya','ahora','luego'); a.classList.add(st);
+      a.querySelector('.estado').textContent = st==='ahora' ? 'Esta semana' : st==='luego' ? (s.tbc ? 'Fecha por confirmar' : 'Se abre el '+fmt(ini)) : '';
+      a.setAttribute('aria-disabled', st==='luego'); a.tabIndex = st==='luego' ? -1 : 0;
+    });
+    var cols = grid.querySelectorAll('.ses'), line = document.getElementById('hoyline'), idx = -1;
+    for(var i=0;i<SES.length;i++){ if(hoy >= SES[i].fecha) idx = i; }
+    if(idx < 0){ line.hidden = true; return; }
+    var dias = (hoy - SES[idx].fecha)/864e5;
+    if(idx === SES.length-1 && dias > 7){ line.hidden = true; return; }
+    var gap = idx < SES.length-1 ? (SES[idx+1].fecha - SES[idx].fecha)/864e5 : 7;
+    var c = cols[idx]; line.hidden = false; line.style.left = (c.offsetLeft + c.offsetWidth*Math.min(1, dias/gap))+'px';
+  }
+  sim.addEventListener('input', function(){ usarHoy = false; pinta(); });
+  document.getElementById('sim-hoy').onclick = function(){ usarHoy = true; pinta(); };
+  window.addEventListener('resize', function(){ if(!document.getElementById('crono').hidden) pinta(); });
+
+  /* login de maqueta */
+  var modo = 'presencial', bP = document.getElementById('m-pres'), bO = document.getElementById('m-online');
+  function setModo(m){ modo = m; bP.setAttribute('aria-pressed', m==='presencial'); bO.setAttribute('aria-pressed', m==='online'); }
+  bP.onclick = function(){ setModo('presencial'); }; bO.onclick = function(){ setModo('online'); };
+  var crono = document.getElementById('crono'), fl = document.getElementById('f-login'), lm = document.getElementById('l-msg');
+  fl.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    if(document.getElementById('l-pass').value.trim().toLowerCase() !== 'altillo'){ lm.textContent = 'Esa clave no abre el altillo.'; return; }
+    lm.textContent = '';
+    document.getElementById('c-hola').textContent = modo==='online' ? 'Hola. Esto es tu altillo online' : 'Hola. Esto es tu altillo presencial';
+    document.getElementById('login-box').hidden = true;
+    try{ localStorage.setItem('altillolab-dentro', modo); }catch(e){}
+    crono.hidden = false; pinta();
+    if(crono.animate){
+      crono.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)'}], {duration:900, easing:'cubic-bezier(.7,0,.2,1)'});
+      grid.querySelectorAll('.rec').forEach(function(a, i){
+        a.animate([{transform:'translateY(18px) scale(.92)'},{transform:'none'}], {duration:450, delay:400 + i*18, easing:'cubic-bezier(.2,1.4,.4,1)', fill:'backwards'});
+      });
+    }
+    crono.scrollIntoView({behavior: reduce?'auto':'smooth', block:'start'});
+  });
+  document.getElementById('c-out').onclick = function(){ try{ localStorage.removeItem('altillolab-dentro'); }catch(e){} crono.hidden = true; document.getElementById('login-box').hidden = false; fl.reset(); };
+
+  try{
+    var dentro = localStorage.getItem('altillolab-dentro');
+    if(dentro){ setModo(dentro); document.getElementById('c-hola').textContent = dentro==='online' ? 'Hola. Esto es tu altillo online' : 'Hola. Esto es tu altillo presencial'; document.getElementById('login-box').hidden = true; crono.hidden = false;
+      var f = localStorage.getItem('altillolab-fecha'); if(f){ var d = new Date(f); sim.value = Math.max(0, Math.min(70, Math.round((d - BASE)/864e5))); } else { usarHoy = true; }
+      pinta(); }
+  }catch(e){}
+
+})();
+</script>
+</body>
+</html>
